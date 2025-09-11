@@ -13,6 +13,7 @@ default:
     - cd frontend
     - npm config set cache ./.npm
     - npm ci --cache ./.npm
+    - cd ..
 
 frontend-build-job:   
   image: node:latest
