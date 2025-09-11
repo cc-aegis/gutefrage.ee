@@ -12,7 +12,7 @@ const likeState = ref<string | null>('liked')
       @click="likeState = likeState === 'liked' ? null : 'liked'"
       variant="ghost"
       size="icon"
-      class="rounded-l-2xl"
+      class="rounded-l-2xl focus-visible:ring-orange-200"
     >
       <ThumbsUp
         :data-pressed="likeState === 'liked'"
@@ -24,7 +24,7 @@ const likeState = ref<string | null>('liked')
       @click="likeState = likeState === 'disliked' ? null : 'disliked'"
       variant="ghost"
       size="icon"
-      class="rounded-r-2xl"
+      class="rounded-r-2xl focus-visible:ring-purple-200"
     >
       <ThumbsDown
         :data-pressed="likeState === 'disliked'"
