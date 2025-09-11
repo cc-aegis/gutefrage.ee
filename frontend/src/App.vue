@@ -4,8 +4,15 @@ import { RouterView } from 'vue-router'
 
 <template>
   <header class="flex justify-between">
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
-    <span>vertikal rotierender fisch</span>
+    <div class="overflow-hidden">
+      <img
+        alt="gutefrage"
+        class="aspect-square -rotate-90 w-full h-full object-contain max-h-30"
+        src="@/assets/fish-spin.gif"
+        width="100"
+        height="100"
+      />
+    </div>
     <span>options</span>
   </header>
 
