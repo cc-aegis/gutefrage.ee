@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import AvatarSettings from '@/components/usermenu/AvatarSettings.vue'
 </script>
 
 <template>
@@ -13,7 +14,7 @@ import { RouterView } from 'vue-router'
         height="100"
       />
     </div>
-    <span>options</span>
+    <AvatarSettings />
   </header>
 
   <main class="py-4">
