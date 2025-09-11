@@ -4,24 +4,37 @@ import AvatarSettings from '@/components/usermenu/AvatarSettings.vue'
 </script>
 
 <template>
-  <header class="flex justify-between">
-    <div class="overflow-hidden">
-      <img
-        alt="gutefrage"
-        class="aspect-square -rotate-90 w-full h-full object-contain max-h-30"
-        src="@/assets/fish-spin.gif"
-        width="100"
-        height="100"
-      />
-    </div>
-    <AvatarSettings />
-  </header>
+  <div id="background" class="absolute top-0 left-0 right-0 h-[49vh]">
+    <img
+      class="object-cover object-center w-full h-full"
+      src="@/assets/background.webp"
+      alt="background"
+    />
+    <div
+      class="top-0 left-0 right-0 bottom-0 absolute bg-gradient-to-b from-white/80 to-[#ececea] backdrop-blur-3xl"
+    />
+  </div>
 
-  <main class="py-4">
-    <RouterView />
-  </main>
+  <div class="absolute top-0 left-0 right-0 bottom-0 max-w-3xl m-[0_auto] p-8">
+    <header class="flex justify-between">
+      <div class="overflow-hidden">
+        <img
+          alt="gutefrage"
+          class="aspect-square -rotate-90 w-full h-full object-contain max-h-30"
+          src="@/assets/fish-spin.gif"
+          width="100"
+          height="100"
+        />
+      </div>
+      <AvatarSettings />
+    </header>
 
-  <footer class="w-full flex justify-center gap-4">
-    <RouterLink to="/about" class="text-gray-600">about</RouterLink>
-  </footer>
+    <main class="py-4">
+      <RouterView />
+    </main>
+
+    <footer class="w-full flex justify-center gap-4">
+      <RouterLink to="/about" class="text-gray-600">about</RouterLink>
+    </footer>
+  </div>
 </template>
