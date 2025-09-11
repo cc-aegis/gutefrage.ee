@@ -15,11 +15,21 @@ export default defineConfigWithVueTs(
     files: ['**/*.{ts,mts,tsx,vue}'],
   },
 
+  // for shadcn/ui components
+  {
+    files: ['src/components/ui/**/*.vue'],
+    rules: {
+      'vue/one-component-per-file': 0,
+      'vue/no-reserved-component-names': 0,
+      'vue/no-useless-v-bind': 0,
+    },
+  },
+
   globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
 
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
-  
+
   {
     ...pluginVitest.configs.recommended,
     files: ['src/**/__tests__/*'],
