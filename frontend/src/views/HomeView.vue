@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import TheWelcome from '../components/TheWelcome.vue'
+import ThoughtsFeed from '../components/ThoughtsFeed.vue'
 </script>
 
 <template>
   <main>
-    <TheWelcome />
+    <ThoughtsFeed />
   </main>
 </template>
