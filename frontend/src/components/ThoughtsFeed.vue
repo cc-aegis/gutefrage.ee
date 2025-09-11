@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ThoughtPost from './ThoughtPost.vue'
+import ThoughtPost from './thought/ThoughtPost.vue'
 </script>
 
 <template>
