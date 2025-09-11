@@ -1,4 +1,6 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import VoteButtons from './VoteButtons.vue'
+</script>
 
 <template>
   <div class="bg-white border rounded-xl p-4 flex gap-4">
@@ -10,7 +12,7 @@
       </div>
       <span>Lorem ipsum dolor sit amet consectetur adipisicing elit. Sequi, dolores.</span>
       <div class="flex justify-between pt-2">
-        <span>like/dislike</span>
+        <VoteButtons />
         <span>comment</span>
       </div>
     </div>
