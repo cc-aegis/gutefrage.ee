@@ -17,7 +17,7 @@ import AvatarSettings from '@/components/usermenu/AvatarSettings.vue'
 
   <div class="absolute top-0 left-0 right-0 bottom-0 max-w-3xl m-[0_auto] p-8">
     <header class="flex justify-between">
-      <div class="overflow-hidden">
+      <RouterLink class="overflow-hidden" to="/">
         <img
           alt="gutefrage"
           class="aspect-square -rotate-90 w-full h-full object-contain max-h-30"
@@ -25,7 +25,7 @@ import AvatarSettings from '@/components/usermenu/AvatarSettings.vue'
           width="100"
           height="100"
         />
-      </div>
+      </RouterLink>
       <AvatarSettings />
     </header>
 
