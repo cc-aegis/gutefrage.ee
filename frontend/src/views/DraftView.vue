@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { ref } from 'vue'
 import LoadingIndicator from '../components/LoadingIndicator.vue'
 import http from '../services/http'
+import router from '../router'
 
 const username = ref('')
 const anonymous = ref(false)
@@ -22,6 +23,7 @@ function sendThought() {
   const isAnonymous = username.value.trim() === '' ? true : anonymous.value
 
   if (content.value.trim() === '') {
+    loading.value = false
     error.value = true
     return
   }
@@ -36,6 +38,7 @@ function sendThought() {
       console.log(res)
 
       // if successfull redirect
+      router.push('/')
     })
     .catch((err) => {
       console.error(err)
@@ -68,6 +71,8 @@ function sendThought() {
         required
       />
     </div>
+
+    <div v-if="error">error</div>
 
     <Button @click="sendThought" :disabled="loading" class="w-20">
       <template v-if="!loading">Submit</template>
