@@ -1,10 +1,18 @@
 @import 'tailwindcss';
-@import "tw-animate-css";
+@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
   --font-sans: Inter, 'Segoe UI', Roboto, -apple-system, Ubuntu, 'Helvetica Neue', sans-serif;
+
+  --shadow-2xs: 0 0px rgb(0 0 0 / 0.05);
+  --shadow-xs: 0 0px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 0px 3px 0 rgb(0 0 0 / 0.1), 0 0px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 0px 6px -1px rgb(0 0 0 / 0.1), 0 0px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 0px 15px -3px rgb(0 0 0 / 0.1), 0 0px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 0px 25px -5px rgb(0 0 0 / 0.1), 0 0px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 0px 50px -12px rgb(0 0 0 / 0.25);
 }
 
 :root {
@@ -29,7 +37,7 @@
   --destructive-foreground: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.67 0.183 249);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -43,22 +51,13 @@
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: black;
-    --color-text: white;
-    --color-border: #171717;
-  }
+  --sidebar-ring: oklch(0.67 0.183 249);
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-  margin: 0;
 }
 
 body {
@@ -127,7 +126,7 @@ body {
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted-foreground: oklch(0.67 0.183 249);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.396 0.141 25.723);
@@ -158,3 +157,6 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* workaround for https://github.com/tailwindlabs/tailwindcss/discussions/17225 */
+@custom-variant hover (&:hover);
