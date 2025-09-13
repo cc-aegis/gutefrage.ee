@@ -3,21 +3,19 @@ use sea_orm::QueryFilter;
 mod entities;
 mod setup;
 
+use crate::entities::thought::Model;
+use crate::setup::{get_cors, set_up_db};
 use entities::{prelude::*, *};
 use rocket::{get, launch, patch, post, routes, State};
 use rocket::serde::json::Json;
+use rocket::{State, get, launch, post, routes};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use sea_orm::prelude::Expr;
 use serde::Deserialize;
-use crate::entities::thought::Model;
-use crate::setup::set_up_db;
 
 #[get("/thoughts")]
 async fn get_thoughts(db: &State<DatabaseConnection>) -> Json<Vec<Model>> {
-    let thoughts = Thought::find()
-        .all(&**db)
-        .await
-        .unwrap();
+    let thoughts = Thought::find().all(&**db).await.unwrap();
     Json(thoughts)
 }
 
@@ -40,10 +38,7 @@ async fn post_thought(db: &State<DatabaseConnection>, input: Json<NewThought>) {
         ..Default::default()
     };
 
-    Thought::insert(new_thought)
-        .exec(&**db)
-        .await
-        .unwrap();
+    Thought::insert(new_thought).exec(&**db).await.unwrap();
 }
 
 #[derive(Deserialize)]
@@ -73,11 +68,10 @@ async fn vote(db: &State<DatabaseConnection>, input: Json<VoteBody<'_>>) {
 
 #[launch]
 async fn rocket() -> _ {
-    let db = set_up_db()
-        .await
-        .unwrap();
+    let db = set_up_db().await.unwrap();
 
     rocket::build()
         .manage(db)
         .mount("/", routes![get_thoughts, post_thought, vote])
+        .attach(get_cors())
 }
