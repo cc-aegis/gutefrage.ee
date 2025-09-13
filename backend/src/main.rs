@@ -8,7 +8,6 @@ use crate::setup::{get_cors, set_up_db};
 use entities::{prelude::*, *};
 use rocket::{get, launch, patch, post, routes, State};
 use rocket::serde::json::Json;
-use rocket::{State, get, launch, post, routes};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use sea_orm::prelude::Expr;
 use serde::Deserialize;
