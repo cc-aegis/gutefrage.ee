@@ -2,10 +2,7 @@
 import { ref } from 'vue'
 import http from '../services/http'
 import ThoughtPost from './thought/ThoughtPost.vue'
-
-type thoughtType = {
-  id: string
-}
+import type { thoughtType } from './thought/types'
 
 const loading = ref(false)
 const data = ref<null | thoughtType[]>(null)
@@ -30,10 +27,7 @@ http
       <span>loading...</span>
     </template>
     <template v-else-if="data">
-      <ThoughtPost v-for="thought in data" :key="thought.id" />
-      <!--  :thought="thought" -->
-      <ThoughtPost />
-      <ThoughtPost />
+      <ThoughtPost v-for="thought in data" :key="thought.id" :thought="thought" />
     </template>
     <template v-else-if="error">
       <span>error</span>
