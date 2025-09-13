@@ -8,7 +8,9 @@ pub(super) async fn set_up_db() -> Result<DatabaseConnection, DbErr> {
     dotenv().ok();
 
     // create database if it does not exist
-    let database_url_short = env::var("DATABASE_URL_SHORT").unwrap();
+    // note: the + "postgres" ensures that we connect to the postgres system database as the user fallback or desired database might not exists
+    // this is especially the case for the postgres:alpine docker image when setup with docker compose
+    let database_url_short = env::var("DATABASE_URL_SHORT").unwrap() + "postgres";
     let postgres_db = env::var("POSTGRES_DB").unwrap();
 
     let db = Database::connect(database_url_short).await?;
