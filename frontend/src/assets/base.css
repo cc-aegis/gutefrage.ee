@@ -54,14 +54,6 @@
   --sidebar-ring: oklch(0.67 0.183 249);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: black;
-    --color-text: white;
-    --color-border: #171717;
-  }
-}
-
 *,
 *::before,
 *::after {
