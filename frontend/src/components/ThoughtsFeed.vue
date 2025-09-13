@@ -7,33 +7,35 @@ type thoughtType = {
   id: string
 }
 
-const thoughts = ref<null | thoughtType[]>(null)
-const axiosState = ref<'loading' | 'data' | 'error'>('loading')
+const loading = ref(false)
+const data = ref<null | thoughtType[]>(null)
+const error = ref<null | unknown>(null)
 
 http
   .get('/thoughts')
   .then((res) => {
-    axiosState.value = 'data'
-    thoughts.value = res.data
+    loading.value = false
+    data.value = res.data
   })
-  .catch((error) => {
-    console.error(error)
-    axiosState.value = 'error'
+  .catch((err) => {
+    console.error(err)
+    loading.value = false
+    error.value = error
   })
 </script>
 
 <template>
   <div class="flex flex-col gap-8">
-    <template v-if="axiosState == 'loading'">
+    <template v-if="loading">
       <span>loading...</span>
     </template>
-    <template v-if="axiosState == 'data'">
-      <ThoughtPost v-for="thought in thoughts" :key="thought.id" />
+    <template v-else-if="data">
+      <ThoughtPost v-for="thought in data" :key="thought.id" />
       <!--  :thought="thought" -->
       <ThoughtPost />
       <ThoughtPost />
     </template>
-    <template v-if="axiosState == 'error'">
+    <template v-else-if="error">
       <span>error</span>
     </template>
     <template v-else>
