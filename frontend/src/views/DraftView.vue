@@ -6,8 +6,43 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { ref } from 'vue'
 import LoadingIndicator from '../components/LoadingIndicator.vue'
+import http from '../services/http'
+
+const username = ref('')
+const anonymous = ref(false)
+const content = ref('')
 
 const loading = ref(false)
+const error = ref(false)
+
+function sendThought() {
+  loading.value = true
+  error.value = false
+
+  const isAnonymous = username.value.trim() === '' ? true : anonymous.value
+
+  if (content.value.trim() === '') {
+    error.value = true
+    return
+  }
+
+  http
+    .post('/thoughts', {
+      nickname: isAnonymous ? undefined : username.value,
+      content: content.value,
+    })
+    .then((res) => {
+      loading.value = false
+      console.log(res)
+
+      // if successfull redirect
+    })
+    .catch((err) => {
+      console.error(err)
+      loading.value = false
+      error.value = true
+    })
+}
 </script>
 
 <template>
@@ -16,20 +51,25 @@ const loading = ref(false)
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
       <Label for="name">Name</Label>
-      <Input id="name" type="text" placeholder="Name" />
+      <Input id="name" type="text" placeholder="Name" v-model="username" :disabled="anonymous" />
     </div>
 
     <div class="flex items-center space-x-2">
-      <Switch id="post-ananymous" />
+      <Switch id="post-ananymous" v-model="anonymous" />
       <Label for="post-ananymous">Anonymous?</Label>
     </div>
 
     <div class="grid w-full gap-1.5">
       <Label for="message-content">Content</Label>
-      <Textarea id="message-content" placeholder="Type your thoughts here." />
+      <Textarea
+        id="message-content"
+        placeholder="Type your thoughts here."
+        v-model="content"
+        required
+      />
     </div>
 
-    <Button @click="loading = !loading" class="w-20">
+    <Button @click="sendThought" :disabled="loading" class="w-20">
       <template v-if="!loading">Submit</template>
       <LoadingIndicator v-if="loading" />
     </Button>
