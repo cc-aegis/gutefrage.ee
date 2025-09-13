@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import TheWelcome from '../components/TheWelcome.vue'
+import { RouterLink } from 'vue-router'
+import { Button } from '@/components/ui/button'
+import ThoughtsFeed from '../components/ThoughtsFeed.vue'
 </script>
 
 <template>
-  <main>
-    <TheWelcome />
-  </main>
+  <Button variant="transparent" as-child class="w-40 mb-20 -mt-32 flex mx-auto rounded-4xl">
+    <RouterLink to="/draft" class="py-6"> new post </RouterLink>
+  </Button>
+  <ThoughtsFeed />
 </template>

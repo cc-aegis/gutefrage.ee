@@ -13,6 +13,7 @@ default:
     - cd frontend
     - npm config set cache ./.npm
     - npm ci --cache ./.npm
+    - cd ..
 
 frontend-build-job:   
   image: node:latest
@@ -28,23 +29,42 @@ frontend-build-job:
     - changes:
       - frontend/**/*
 
-#backend-build-job:
-#  image: rust:latest
-#  stage: build
-#  script:
-#    - cd backend
-#    - echo "something cargo build"
+backend-build-job:
+  image: rust:latest
+  stage: build
+  inherit:
+    default: false
+  script:
+    - cd backend
+    - cargo build
+  artifacts:
+    paths:
+      - background/target/
+  rules:
+    - changes:
+       - backend/**/*
 
 frontend-test-job:
   stage: test
   script:
     - cd frontend
     - npm ci --cache ./.npm --prefer-offline
-    - npm run test
+    - npm run test:unit
   rules:
     - changes: 
       - frontend/**/*
 
+backend-test-job:
+  image: rust:latest
+  stage: test
+  inherit:
+    default: false
+  script:
+    - cd backend
+    - cargo test
+  rules:
+    - changes:
+        - backend/**/*
 
 deploy-job:      
   stage: deploy  
