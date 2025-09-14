@@ -82,7 +82,7 @@ async fn rocket() -> _ {
 
     rocket::build()
         .manage(db)
-        .mount("/", routes![get_thoughts, post_thought])
+        .mount("/", routes![get_thoughts, post_thought, vote])
         .attach(get_cors())
 }
 
