@@ -23,17 +23,14 @@ function humanReadableTimestamp(timestamp: Date): string {
   }
   const verythinspace = String.fromCharCode(0x200a)
 
-  console.log(new Date())
-  console.log(timestamp)
-  console.log(diff / times[t.MINUTE].time)
+  const formatTime = (unit: { time: number; suffix: string }) =>
+    `${Math.floor(diff / unit.time)}${verythinspace}${unit.suffix}`
 
   if (diff < times[t.MINUTE].time) return 'now'
-  if (diff < times[t.HOUR].time)
-    return `${Math.floor(diff / times[t.MINUTE].time)}${verythinspace}${times[t.MINUTE].suffix}`
-  if (diff < times[t.DAY].time)
-    return `${Math.floor(diff / times[t.HOUR].time)}${verythinspace}${times[t.HOUR].suffix}`
-  if (diff < 5 * times[t.DAY].time)
-    return `${Math.floor(diff / times[t.DAY].time)}${verythinspace}${times[t.DAY].suffix}`
+  if (diff < times[t.HOUR].time) return formatTime(times[t.MINUTE])
+  if (diff < times[t.DAY].time) return formatTime(times[t.HOUR])
+  if (diff < 5 * times[t.DAY].time) return formatTime(times[t.DAY])
+
   return timestamp.toLocaleDateString()
 }
 const created_ago = computed(() => humanReadableTimestamp(props.thought.created_at))
