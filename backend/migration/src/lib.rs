@@ -1,6 +1,7 @@
 pub use sea_orm_migration::prelude::*;
 
 mod m20250914_000001_create_thought_table;
+mod m20250914_000002_alter_thought_add_timestamp;
 
 pub struct Migrator;
 
@@ -9,6 +10,7 @@ impl MigratorTrait for Migrator {
     fn migrations() -> Vec<Box<dyn MigrationTrait>> {
         vec![
             Box::new(m20250914_000001_create_thought_table::Migration),
+            Box::new(m20250914_000002_alter_thought_add_timestamp::Migration),
         ]
     }
 }
