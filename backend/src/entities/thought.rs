@@ -12,6 +12,7 @@ pub struct Model {
     pub content: String,
     pub upvotes: i32,
     pub downvotes: i32,
+    pub created_at: DateTime,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
