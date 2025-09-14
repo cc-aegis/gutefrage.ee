@@ -4,15 +4,19 @@ import http from '../services/http'
 import ThoughtPost from './thought/ThoughtPost.vue'
 import type { thoughtType } from './thought/types'
 
-const loading = ref(false)
+const loading = ref(true)
 const data = ref<null | thoughtType[]>(null)
 const error = ref<null | unknown>(null)
+
+type apiResponseType = (Omit<thoughtType, 'created_at'> & { created_at: string })[]
 
 http
   .get('/thoughts')
   .then((res) => {
     loading.value = false
-    data.value = res.data
+    data.value = (res.data as apiResponseType).map((post) => {
+      return { ...post, created_at: new Date(post.created_at) }
+    })
   })
   .catch((err) => {
     console.error(err)

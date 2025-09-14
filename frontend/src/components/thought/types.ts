@@ -3,5 +3,6 @@ export type thoughtType = {
   nickname: null | string,
   content: string,
   downvotes: number,
-  upvotes: number
+  upvotes: number,
+  created_at: Date
 }
