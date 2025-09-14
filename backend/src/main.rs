@@ -1,20 +1,24 @@
-use sea_orm::{ColumnTrait};
+use sea_orm::ColumnTrait;
 use sea_orm::QueryFilter;
+use sea_orm::QueryOrder;
 mod entities;
 mod setup;
 
-use crate::entities::thought::Model;
 use crate::setup::{get_cors, set_up_db};
 use entities::{prelude::*, *};
-use rocket::{get, launch, patch, post, routes, State};
 use rocket::serde::json::Json;
-use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
+use rocket::{State, get, launch, patch, post, routes};
 use sea_orm::prelude::Expr;
+use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use serde::Deserialize;
 
 #[get("/thoughts")]
-async fn get_thoughts(db: &State<DatabaseConnection>) -> Json<Vec<Model>> {
-    let thoughts = Thought::find().all(&**db).await.unwrap();
+async fn get_thoughts(db: &State<DatabaseConnection>) -> Json<Vec<thought::Model>> {
+    let thoughts = Thought::find()
+        .order_by_desc(thought::Column::CreatedAt)
+        .all(&**db)
+        .await
+        .unwrap();
     Json(thoughts)
 }
 
@@ -53,8 +57,14 @@ struct VoteBody<'a> {
 async fn vote(db: &State<DatabaseConnection>, input: Json<VoteBody<'_>>) {
     let VoteBody { post_id, vote_type } = input.into_inner();
     let (col, expr) = match vote_type {
-        "upvote" => (thought::Column::Upvotes, Expr::col(thought::Column::Upvotes).add(1)),
-        "downvote" => (thought::Column::Downvotes, Expr::col(thought::Column::Downvotes).add(1)),
+        "upvote" => (
+            thought::Column::Upvotes,
+            Expr::col(thought::Column::Upvotes).add(1),
+        ),
+        "downvote" => (
+            thought::Column::Downvotes,
+            Expr::col(thought::Column::Downvotes).add(1),
+        ),
         _ => panic!("unexpected vote type: {vote_type}"),
     };
     let _ = Thought::update_many()
