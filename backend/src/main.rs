@@ -4,6 +4,7 @@ use sea_orm::QueryOrder;
 mod entities;
 mod setup;
 
+use crate::entities::thought::Model;
 use crate::setup::{get_cors, set_up_db};
 use entities::{prelude::*, *};
 use rocket::serde::json::Json;
@@ -81,6 +82,40 @@ async fn rocket() -> _ {
 
     rocket::build()
         .manage(db)
-        .mount("/", routes![get_thoughts, post_thought, vote])
+        .mount("/", routes![get_thoughts, post_thought])
         .attach(get_cors())
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::entities::thought;
+    use sea_orm::{entity::prelude::*, DatabaseBackend, MockDatabase};
+
+    #[async_std::test]
+    async fn test_find_thoughts() -> Result<(), DbErr> {
+        let db = MockDatabase::new(DatabaseBackend::Postgres)
+            .append_query_results([
+                vec![thought::Model {
+                    id: 1,
+                    nickname: None,
+                    upvotes: 0,
+                    downvotes: 0,
+                    content: String::from("Lorem ipsum dolor sit amet"),
+                    created_at: Default::default(),
+                }]
+            ]).into_connection();
+
+        assert_eq!(
+            thought::Entity::find_by_id(1).one(&db).await?,
+            Some(thought::Model {
+                id: 1,
+                nickname: None,
+                upvotes: 0,
+                downvotes: 0,
+                content: String::from("Lorem ipsum dolor sit amet"),
+                created_at: Default::default(),
+            })
+        );
+        Ok(())
+    }
 }
