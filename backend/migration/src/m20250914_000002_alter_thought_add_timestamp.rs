@@ -12,7 +12,7 @@ impl MigrationTrait for Migration {
                     .table(Thought::Table)
                     .add_column(
                         ColumnDef::new(Alias::new("created_at"))
-                            .timestamp()
+                            .timestamp_with_time_zone()
                             .not_null()
                             .default(Expr::current_timestamp()),
                     )
@@ -27,7 +27,7 @@ impl MigrationTrait for Migration {
                 Table::alter()
                     .table(Thought::Table)
                     .drop_column(Alias::new("created_at"))
-                    .to_owned()
+                    .to_owned(),
             )
             .await
     }
