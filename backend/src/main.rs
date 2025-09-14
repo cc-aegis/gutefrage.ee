@@ -90,9 +90,8 @@ async fn rocket() -> _ {
 mod tests {
     use crate::entities::thought;
     use sea_orm::{entity::prelude::*, DatabaseBackend, MockDatabase};
-
     #[async_std::test]
-    async fn test_find_thoughts() -> Result<(), DbErr> {
+    async fn find_thought_by_id() -> Result<(), DbErr> {
         let db = MockDatabase::new(DatabaseBackend::Postgres)
             .append_query_results([
                 vec![thought::Model {
