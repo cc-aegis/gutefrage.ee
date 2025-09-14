@@ -30,6 +30,7 @@ frontend-build-job:
   artifacts:
     paths:
       - frontend/dist/
+    expire_in: 7 days
   rules:
     - changes:
       - frontend/**/*
@@ -45,6 +46,7 @@ backend-build-job:
   artifacts:
     paths:
       - backend/target/
+    expire_in: 7 days
   rules:
     - changes:
        - backend/**/*
