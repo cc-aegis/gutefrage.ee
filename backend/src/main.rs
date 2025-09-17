@@ -4,7 +4,6 @@ use sea_orm::QueryOrder;
 mod entities;
 mod setup;
 
-use crate::entities::thought::Model;
 use crate::setup::{get_cors, set_up_db};
 use entities::{prelude::*, *};
 use rocket::serde::json::Json;
@@ -89,7 +88,13 @@ async fn rocket() -> _ {
 #[cfg(test)]
 mod tests {
     use crate::entities::thought;
-    use sea_orm::{entity::prelude::*, DatabaseBackend, MockDatabase};
+    use sea_orm::{entity::prelude::*, DatabaseBackend, DatabaseConnection, MockDatabase};
+    use super::get_thoughts;
+    use rocket::local::blocking::Client;
+    use rocket::http::Status;
+    use rocket::{routes, uri};
+    use rocket::serde::json::Json;
+
     #[async_std::test]
     async fn find_thought_by_id() -> Result<(), DbErr> {
         let db = MockDatabase::new(DatabaseBackend::Postgres)
@@ -116,5 +121,26 @@ mod tests {
             })
         );
         Ok(())
+    }
+
+    #[test]
+    fn test_get_thoughts() {
+        let all_thoughts = vec![
+            thought::Model { id: 1, content: String::from("test"), ..Default::default() },
+            thought::Model { id: 2, content: String::from("another test"), ..Default::default() },
+        ];
+        let db: DatabaseConnection = MockDatabase::new(DatabaseBackend::Postgres)
+            .append_query_results([all_thoughts.clone()])
+            .into_connection();
+        let rocket = rocket::build()
+            .manage(db)
+            .mount("/", routes![get_thoughts]);
+        let client = Client::tracked(rocket)
+            .expect("valid rocket instance");
+        let response = client
+            .get(uri!(super::get_thoughts))
+            .dispatch();
+        assert_eq!(response.status(), Status::Ok);
+        assert_eq!(*response.into_json::<Vec<thought::Model>>().unwrap(), *Json(all_thoughts));
     }
 }
