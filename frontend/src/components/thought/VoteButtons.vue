@@ -13,7 +13,7 @@ const props = defineProps<{
 const disableVoting = ref(false) // this is used to block unvoting, as it is currently not supported
 const score = computed(() => props.likes - props.dislikes)
 
-const likeState = ref<string | null>(null)
+const likeState = ref<'upvote' | 'downvote' | null>(null)
 const ownScoreEffect = computed(() =>
   likeState.value === 'upvote' ? 1 : likeState.value === 'downvote' ? -1 : 0,
 )
