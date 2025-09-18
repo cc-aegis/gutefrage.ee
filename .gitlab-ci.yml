@@ -1,4 +1,5 @@
-stages:          
+stages:
+  - lint
   - build
   - test
   - deploy
@@ -15,13 +16,52 @@ default:
     - npm ci --cache ./.npm
     - cd ..
 
-workflow:
+frontend-lint-job:
+  image: node:latest
+  stage: lint
+  script:
+    - cd frontend
+    - npm run lint
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == $CI_COMMIT_REF_NAME'
-      when: never
-    - when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
 
-frontend-build-job:   
+backend-lint-job:
+  image: rust:latest
+  stage: lint
+  inherit:
+    default: false
+  script:
+    - cd backend
+    - rustup component add clippy
+    - cargo clippy
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
+backend-migrations-lint-job:
+  image: rust:latest
+  stage: lint
+  inherit:
+    default: false
+  script:
+    - cd backend/migration
+    - rustup component add clippy
+    - cargo clippy
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/migration/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
+frontend-build-job:
   image: node:latest
   stage: build
   script:
@@ -32,8 +72,11 @@ frontend-build-job:
       - frontend/dist/
     expire_in: 7 days
   rules:
-    - changes:
-      - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
 
 backend-build-job:
   image: rust:latest
@@ -48,8 +91,11 @@ backend-build-job:
       - backend/target/
     expire_in: 7 days
   rules:
-    - changes:
-       - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
 
 frontend-test-job:
   stage: test
@@ -57,8 +103,11 @@ frontend-test-job:
     - cd frontend
     - npm run test:unit
   rules:
-    - changes: 
-      - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
 
 backend-test-job:
   image: rust:latest
@@ -69,14 +118,17 @@ backend-test-job:
     - cd backend
     - cargo test
   rules:
-    - changes:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
         - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
 
-deploy-job:      
-  stage: deploy  
+deploy-job:
+  stage: deploy
   environment: production
-#  inherit:
-#    default: false
+  #  inherit:
+  #    default: false
   script:
     - echo "Deploying application..."
     - echo "Application successfully deployed."
