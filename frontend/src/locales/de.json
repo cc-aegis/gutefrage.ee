@@ -1,0 +1,34 @@
+{
+  "navigation": {
+    "about": "infos"
+  },
+  "menu": {
+    "language": {
+      "menu-option": "Sprache ändern",
+      "options-label": "Verfügbare Sprachen",
+      "options": {
+        "en": "Englisch",
+        "ee": "Estnisch",
+        "de": "Deutsch"
+      }
+    }
+  },
+  "home": {
+    "new-thought": "Neuer Gedanke"
+  },
+  "draft": {
+    "title": "Einen neuen Gedanken erstellen",
+    "name": {
+      "label": "Name",
+      "placeholder": "Geben Sie hier Ihren Namen ein"
+    },
+    "anonymous": {
+      "label": "Anonym?"
+    },
+    "content": {
+      "label": "Inhalt",
+      "placeholder": "Geben Sie hier Ihre Gedanken ein."
+    },
+    "submit": "Absenden"
+  }
+}

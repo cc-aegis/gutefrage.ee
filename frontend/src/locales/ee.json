@@ -1,0 +1,34 @@
+{
+  "navigation": {
+    "about": "meist"
+  },
+  "menu": {
+    "language": {
+      "menu-option": "Muuda keelt",
+      "options-label": "Saadaolevad keeled",
+      "options": {
+        "en": "Inglise",
+        "ee": "Eesti",
+        "de": "Saksa"
+      }
+    }
+  },
+  "home": {
+    "new-thought": "uus mõte"
+  },
+  "draft": {
+    "title": "Loo uus mõte",
+    "name": {
+      "label": "Nimi",
+      "placeholder": "Kirjuta siia oma nimi"
+    },
+    "anonymous": {
+      "label": "Anonüümne?"
+    },
+    "content": {
+      "label": "Sisu",
+      "placeholder": "Kirjuta siia oma mõtted."
+    },
+    "submit": "Saada"
+  }
+}
