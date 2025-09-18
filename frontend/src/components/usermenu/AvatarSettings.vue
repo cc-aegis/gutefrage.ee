@@ -24,7 +24,7 @@ import Button from '../ui/button/Button.vue'
         </div>
 
         <div class="p-3 w-full flex flex-col justify-stretch">
-          <Button variant="secondary">some action</Button>
+          <Button variant="secondary">{{ $t('menu.some-action') }}</Button>
         </div>
       </PopoverContent>
     </Popover>

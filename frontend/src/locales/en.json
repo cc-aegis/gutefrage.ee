@@ -1,0 +1,26 @@
+{
+  "navigation": {
+    "about": "about"
+  },
+  "menu": {
+    "some-action": "some action"
+  },
+  "home": {
+    "new-thought": "new thought"
+  },
+  "draft": {
+    "title": "Create a new thought",
+    "name": {
+      "label": "Name",
+      "placeholder": "Write your name here"
+    },
+    "anonymous": {
+      "label": "Anonymous?"
+    },
+    "content": {
+      "label": "Content",
+      "placeholder": "Type your thoughts here."
+    },
+    "submit": "Submit"
+  }
+}

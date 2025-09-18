@@ -34,7 +34,7 @@ import AvatarSettings from '@/components/usermenu/AvatarSettings.vue'
     </main>
 
     <footer class="w-full flex justify-center gap-4">
-      <RouterLink to="/about" class="text-gray-600">about</RouterLink>
+      <RouterLink to="/about" class="text-gray-600">{{ $t('navigation.about') }}</RouterLink>
     </footer>
   </div>
 </template>

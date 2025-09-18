@@ -6,7 +6,7 @@ import ThoughtsFeed from '@/components/thought/ThoughtsFeed.vue'
 
 <template>
   <Button variant="transparent" as-child class="w-40 mb-20 -mt-32 flex mx-auto rounded-4xl">
-    <RouterLink to="/draft" class="py-6"> new post </RouterLink>
+    <RouterLink to="/draft" class="py-6">{{ $t('home.new-thought') }}</RouterLink>
   </Button>
   <ThoughtsFeed />
 </template>

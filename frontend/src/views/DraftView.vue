@@ -51,23 +51,29 @@ function sendThought() {
 
 <template>
   <div class="bg-white border p-4 rounded-xl space-y-4">
-    <h1 class="text-lg font-semibold">Create a new thought</h1>
+    <h1 class="text-lg font-semibold">{{ $t('draft.title') }}</h1>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="name">Name</Label>
-      <Input id="name" type="text" placeholder="Name" v-model="username" :disabled="anonymous" />
+      <Label for="name">{{ $t('draft.name.label') }}</Label>
+      <Input
+        id="name"
+        type="text"
+        :placeholder="$t('draft.name.placeholder')"
+        v-model="username"
+        :disabled="anonymous"
+      />
     </div>
 
     <div class="flex items-center space-x-2">
-      <Switch id="post-ananymous" v-model="anonymous" />
-      <Label for="post-ananymous">Anonymous?</Label>
+      <Switch id="post-anonymous" v-model="anonymous" />
+      <Label for="post-anonymous">{{ $t('draft.anonymous.label') }}</Label>
     </div>
 
     <div class="grid w-full gap-1.5">
-      <Label for="message-content">Content</Label>
+      <Label for="message-content">{{ $t('draft.content.label') }}</Label>
       <Textarea
         id="message-content"
-        placeholder="Type your thoughts here."
+        :placeholder="$t('draft.content.placeholder')"
         v-model="content"
         required
       />
@@ -76,7 +82,7 @@ function sendThought() {
     <div v-if="error">error</div>
 
     <Button @click="sendThought" :disabled="loading" class="w-20">
-      <template v-if="!loading">Submit</template>
+      <template v-if="!loading">{{ $t('draft.submit') }}</template>
       <LoadingIndicator v-if="loading" />
     </Button>
   </div>
