@@ -3,7 +3,15 @@
     "about": "about"
   },
   "menu": {
-    "some-action": "some action"
+    "language": {
+      "menu-option": "Change language",
+      "options-label": "Available langugaegs",
+      "options": {
+        "en": "English",
+        "ee": "Estonian",
+        "de": "German"
+      }
+    }
   },
   "home": {
     "new-thought": "new thought"

@@ -1,0 +1,35 @@
+<script setup lang="ts">
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu'
+import { Button } from '../ui/button'
+</script>
+
+<template>
+  <DropdownMenu>
+    <DropdownMenuTrigger as-child>
+      <Button variant="secondary">{{ $t('menu.language.menu-option') }}</Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent class="w-56">
+      <DropdownMenuLabel>{{ $t('menu.language.options-label') }}</DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <DropdownMenuRadioGroup v-model="$i18n.locale">
+        <DropdownMenuRadioItem value="en">{{
+          $t('menu.language.options.en')
+        }}</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="ee">{{
+          $t('menu.language.options.ee')
+        }}</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="de">{{
+          $t('menu.language.options.de')
+        }}</DropdownMenuRadioItem>
+      </DropdownMenuRadioGroup>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</template>
