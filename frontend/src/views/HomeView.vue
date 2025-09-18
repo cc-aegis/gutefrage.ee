@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import { Button } from '@/components/ui/button'
-import ThoughtsFeed from '../components/ThoughtsFeed.vue'
+import ThoughtsFeed from '@/components/thought/ThoughtsFeed.vue'
 </script>
 
 <template>
