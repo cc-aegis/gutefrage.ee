@@ -20,14 +20,15 @@ function sendThought() {
   loading.value = true
   error.value = false
 
+  // client side input validation
   const isAnonymous = username.value.trim() === '' ? true : anonymous.value
-
   if (content.value.trim() === '') {
     loading.value = false
     error.value = true
     return
   }
 
+  // send thoughts post request to backend
   http
     .post('/thoughts', {
       nickname: isAnonymous ? undefined : username.value,
@@ -37,7 +38,7 @@ function sendThought() {
       loading.value = false
       console.log(res)
 
-      // if successfull redirect
+      // if successfull, redirect to the home page
       router.push('/')
     })
     .catch((err) => {
