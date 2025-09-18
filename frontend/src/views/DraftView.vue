@@ -5,7 +5,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { ref } from 'vue'
-import LoadingIndicator from '../components/LoadingIndicator.vue'
+import LoadingIndicator from '@/components/ui/LoadingIndicator.vue'
 import http from '../services/http'
 import router from '../router'
 
