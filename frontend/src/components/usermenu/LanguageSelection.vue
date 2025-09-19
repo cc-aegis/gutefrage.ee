@@ -29,6 +29,9 @@ import { Button } from '../ui/button'
         <DropdownMenuRadioItem value="de">{{
           $t('menu.language.options.de')
         }}</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="jp">{{
+          $t('menu.language.options.jp')
+        }}</DropdownMenuRadioItem>
       </DropdownMenuRadioGroup>
     </DropdownMenuContent>
   </DropdownMenu>

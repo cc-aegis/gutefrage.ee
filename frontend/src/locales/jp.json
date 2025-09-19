@@ -1,0 +1,35 @@
+{
+  "navigation": {
+    "about": "gutefrage.eeについて"
+  },
+  "menu": {
+    "language": {
+      "menu-option": "言語",
+      "options-label": "表示言語",
+      "options": {
+        "en": "英語",
+        "ee": "エストニア語",
+        "de": "ドイツ語",
+        "jp": "日本語"
+      }
+    }
+  },
+  "home": {
+    "new-thought": "考えを作成"
+  },
+  "draft": {
+    "title": "新しい考えを作成",
+    "name": {
+      "label": "綽名",
+      "placeholder": "名前入力"
+    },
+    "anonymous": {
+      "label": "無名"
+    },
+    "content": {
+      "label": "内容",
+      "placeholder": "考え入力"
+    },
+    "submit": "投稿"
+  }
+}
