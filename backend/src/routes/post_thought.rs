@@ -74,7 +74,6 @@ mod tests {
         #[derive(PartialEq, Debug)] enum CustomError { A, B }
         use CustomError::*;
 
-
         assert_eq!(Ok(String::from("")), validate_str_length("", 0..=5, A, B));
         assert_eq!(Ok(String::from("")), validate_str_length("\n", 0..=5, A, B));
         assert_eq!(Ok(String::from("")), validate_str_length("   ", 0..=5, A, B));
