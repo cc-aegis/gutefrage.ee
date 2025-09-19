@@ -64,3 +64,41 @@ pub async fn post_thought(db: &State<DatabaseConnection>, input: Json<NewThought
         .unwrap();
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::routes::post_thought::validate_str_length;
+
+    #[test]
+    fn test_validate_str_length() {
+        #[derive(PartialEq, Debug)] enum CustomError { A, B }
+        use CustomError::*;
+
+
+        assert_eq!(Ok(String::from("")), validate_str_length("", 0..=5, A, B));
+        assert_eq!(Ok(String::from("")), validate_str_length("\n", 0..=5, A, B));
+        assert_eq!(Ok(String::from("")), validate_str_length("   ", 0..=5, A, B));
+
+        assert_eq!(Err(A), validate_str_length("", 1..=5, A, B));
+        assert_eq!(Ok(String::from("1")), validate_str_length("1", 1..=5, A, B));
+        assert_eq!(Ok(String::from("12345")), validate_str_length("12345", 1..=5, A, B));
+        assert_eq!(Err(B), validate_str_length("123456", 1..=5, A, B));
+
+        assert_eq!(Err(A), validate_str_length("   ", 1..=5, A, B));
+        assert_eq!(Ok(String::from("1")), validate_str_length("   1   ", 1..=5, A, B));
+        assert_eq!(Ok(String::from("12345")), validate_str_length("   12345   ", 1..=5, A, B));
+        assert_eq!(Err(B), validate_str_length("   123456   ", 1..=5, A, B));
+
+        assert_eq!(
+            Ok(String::from("12345678901234567890123456789012345678901234567890")),
+            validate_str_length("12345678901234567890123456789012345678901234567890", 0..=50, A, B)
+        );assert_eq!(
+            Ok(String::from("12345678901234567890123456789012345678901234567890")),
+            validate_str_length("   12345678901234567890123456789012345678901234567890   ", 0..=50, A, B)
+        );
+        assert_eq!(
+            Err(B),
+            validate_str_length("12345678901234567890123456789012345678901234567890a", 0..=50, A, B)
+        );
+    }
+}
