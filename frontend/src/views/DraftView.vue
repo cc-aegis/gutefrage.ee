@@ -8,6 +8,7 @@ import { ref } from 'vue'
 import LoadingIndicator from '@/components/ui/LoadingIndicator.vue'
 import http from '../services/http'
 import router from '../router'
+import ErrorDialog from '@/components/error/ErrorDialog.vue'
 
 const username = ref('')
 const anonymous = ref(false)
@@ -15,17 +16,17 @@ const title = ref('')
 const content = ref('')
 
 const loading = ref(false)
-const error = ref(false)
+const error = ref<string | null>(null)
 
 function sendThought() {
   loading.value = true
-  error.value = false
+  error.value = null
 
   // client side input validation
   const isAnonymous = username.value.trim() === '' ? true : anonymous.value
   if (content.value.trim() === '') {
     loading.value = false
-    error.value = true
+    error.value = 'thought-too-short'
     return
   }
 
@@ -46,7 +47,12 @@ function sendThought() {
     .catch((err) => {
       console.error(err)
       loading.value = false
-      error.value = true
+      error.value =
+        err.statusCode === 500
+          ? 'internal-server-error'
+          : typeof err.body === 'string'
+            ? err.body
+            : 'unknown-error'
     })
 }
 </script>
@@ -92,7 +98,9 @@ function sendThought() {
       />
     </div>
 
-    <div v-if="error">error</div>
+    <div v-if="error">
+      <ErrorDialog :error-code="error" />
+    </div>
 
     <Button @click="sendThought" :disabled="loading" class="w-20">
       <template v-if="!loading">{{ $t('draft.submit') }}</template>
