@@ -1,0 +1,42 @@
+use sea_orm::ColumnTrait;
+use sea_orm::QueryFilter;
+use rocket::{patch, State};
+use rocket::serde::Deserialize;
+use rocket::serde::json::Json;
+use sea_orm::{DatabaseConnection, EntityTrait};
+use sea_orm::prelude::Expr;
+use crate::entities::prelude::Thought;
+use crate::entities::thought;
+
+#[derive(Deserialize)]
+#[serde(crate = "rocket::serde")]
+struct VoteBody<'a> {
+    #[serde(alias = "id")]
+    post_id: i32,
+    #[serde(alias = "type")]
+    vote_type: &'a str,
+}
+
+#[allow(private_interfaces)]
+#[patch("/vote", data = "<input>")]
+pub async fn vote(db: &State<DatabaseConnection>, input: Json<VoteBody<'_>>) {
+    let VoteBody { post_id, vote_type } = input.into_inner();
+    let (col, expr) = match vote_type {
+        "upvote" => (
+            thought::Column::Upvotes,
+            Expr::col(thought::Column::Upvotes).add(1),
+        ),
+        "downvote" => (
+            thought::Column::Downvotes,
+            Expr::col(thought::Column::Downvotes).add(1),
+        ),
+        _ => panic!("unexpected vote type: {vote_type}"),
+    };
+
+    let _ = Thought::update_many()
+        .col_expr(col, expr)
+        .filter(thought::Column::Id.eq(post_id))
+        .exec(&**db)
+        .await
+        .unwrap();
+}
