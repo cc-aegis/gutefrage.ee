@@ -4,14 +4,16 @@ use sea_orm::{DatabaseConnection, EntityTrait, QueryOrder};
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 
+const RESPONSE_DATABASE_ERROR: &str = "database-error";
+
 #[get("/thoughts")]
-pub async fn get_thoughts(db: &State<DatabaseConnection>) -> Json<Vec<thought::Model>> {
+pub async fn get_thoughts(db: &State<DatabaseConnection>) -> Result<Json<Vec<thought::Model>>, &'static str> {
     let thoughts = Thought::find()
         .order_by_desc(thought::Column::CreatedAt)
         .all(&**db)
         .await
-        .unwrap();
-    Json(thoughts)
+        .map_err(|_| RESPONSE_DATABASE_ERROR)?;
+    Ok(Json(thoughts))
 }
 
 #[cfg(test)]
