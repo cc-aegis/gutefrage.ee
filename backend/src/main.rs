@@ -34,7 +34,7 @@ mod tests {
                     downvotes: 0,
                     content: String::from("Lorem ipsum dolor sit amet"),
                     created_at: Default::default(),
-                    title: None,
+                    title: String::from("creative title"),
                 }]
             ]).into_connection();
 
@@ -47,7 +47,7 @@ mod tests {
                 downvotes: 0,
                 content: String::from("Lorem ipsum dolor sit amet"),
                 created_at: Default::default(),
-                title: None,
+                title: String::from("creative title"),
             })
         );
         Ok(())

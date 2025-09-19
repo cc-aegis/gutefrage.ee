@@ -12,7 +12,8 @@ impl MigrationTrait for Migration {
                     .table(Thought::Table)
                     .add_column(
                         ColumnDef::new(Alias::new("title"))
-                            .string(),
+                            .string()
+                            .not_null(),
                     )
                     .to_owned()
             )

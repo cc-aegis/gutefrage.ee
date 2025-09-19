@@ -22,7 +22,7 @@ const RESPONSE_THOUGHT_TOO_LONG: &str = "thought-too-long";
 #[serde(crate = "rocket::serde")]
 struct NewThought {
     nickname: Option<String>,
-    title: Option<String>,
+    title: String,
     content: String,
 }
 
@@ -58,14 +58,12 @@ pub async fn post_thought(db: &State<DatabaseConnection>, input: Json<NewThought
         None => None,
     };
 
-    let title = match title {
-        Some(title) => Some(validate_str_length(
-            &title, ACCEPTED_TITLE_LENGTH,
-            BadRequest(RESPONSE_TITLE_TOO_SHORT),
-            BadRequest(RESPONSE_TITLE_TOO_LONG),
-        )?),
-        None => None,
-    };
+    let title = validate_str_length(
+        &title,
+        ACCEPTED_TITLE_LENGTH,
+        BadRequest(RESPONSE_TITLE_TOO_SHORT),
+        BadRequest(RESPONSE_TITLE_TOO_LONG),
+    )?;
 
     let content = validate_str_length(
         &content,
