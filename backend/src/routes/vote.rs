@@ -1,6 +1,7 @@
 use sea_orm::ColumnTrait;
 use sea_orm::QueryFilter;
 use rocket::{patch, State};
+use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
 use sea_orm::{DatabaseConnection, EntityTrait};
@@ -8,7 +9,6 @@ use sea_orm::prelude::Expr;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 
-const RESPONSE_DATABASE_ERROR: &str = "database-error";
 const RESPONSE_INVALID_VOTE_TYPE: &str = "invalid-vote-type";
 
 #[derive(Deserialize)]
@@ -22,7 +22,7 @@ struct VoteBody<'a> {
 
 #[allow(private_interfaces)]
 #[patch("/vote", data = "<input>")]
-pub async fn vote(db: &State<DatabaseConnection>, input: Json<VoteBody<'_>>) -> Result<(), &'static str> {
+pub async fn vote(db: &State<DatabaseConnection>, input: Json<VoteBody<'_>>) -> Result<(), BadRequest<&'static str>> {
     let VoteBody { post_id, vote_type } = input.into_inner();
     let (col, expr) = match vote_type {
         "upvote" => (
@@ -33,7 +33,7 @@ pub async fn vote(db: &State<DatabaseConnection>, input: Json<VoteBody<'_>>) -> 
             thought::Column::Downvotes,
             Expr::col(thought::Column::Downvotes).add(1),
         ),
-        _ => Err(RESPONSE_INVALID_VOTE_TYPE)?,
+        _ => Err(BadRequest(RESPONSE_INVALID_VOTE_TYPE))?,
     };
 
     Thought::update_many()
@@ -41,6 +41,6 @@ pub async fn vote(db: &State<DatabaseConnection>, input: Json<VoteBody<'_>>) -> 
         .filter(thought::Column::Id.eq(post_id))
         .exec(&**db)
         .await
-        .map_err(|_| RESPONSE_DATABASE_ERROR)?;
+        .unwrap();
     Ok(())
 }
