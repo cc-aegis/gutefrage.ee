@@ -7,11 +7,14 @@ use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 
-const ACCEPTED_USERNAME_LENGTH: RangeInclusive<usize> = 3..=40;
+const ACCEPTED_NICKNAME_LENGTH: RangeInclusive<usize> = 3..=40;
+const ACCEPTED_TITLE_LENGTH: RangeInclusive<usize> = 1..=80;
 const ACCEPTED_THOUGHT_LENGTH: RangeInclusive<usize> = 1..=480;
 
 const RESPONSE_NICKNAME_TOO_SHORT: &str = "nickname-too-short";
 const RESPONSE_NICKNAME_TOO_LONG: &str = "nickname-too-long";
+const RESPONSE_TITLE_TOO_SHORT: &str = "title-too-short";
+const RESPONSE_TITLE_TOO_LONG: &str = "title-too-long";
 const RESPONSE_THOUGHT_TOO_SHORT: &str = "thought-too-short";
 const RESPONSE_THOUGHT_TOO_LONG: &str = "thought-too-long";
 
@@ -19,6 +22,7 @@ const RESPONSE_THOUGHT_TOO_LONG: &str = "thought-too-long";
 #[serde(crate = "rocket::serde")]
 struct NewThought {
     nickname: Option<String>,
+    title: Option<String>,
     content: String,
 }
 
@@ -42,16 +46,37 @@ fn validate_str_length<E>(
 #[allow(private_interfaces)]
 #[post("/thoughts", data = "<input>")]
 pub async fn post_thought(db: &State<DatabaseConnection>, input: Json<NewThought>) -> Result<(), BadRequest<&'static str>> {
-    let NewThought { nickname, content } = input.into_inner();
+    let NewThought { title, nickname, content } = input.into_inner();
 
     let nickname = match nickname {
-        Some(n) => Some(validate_str_length(&n,ACCEPTED_USERNAME_LENGTH, BadRequest(RESPONSE_NICKNAME_TOO_SHORT), BadRequest(RESPONSE_NICKNAME_TOO_LONG))?),
+        Some(nickname) => Some(validate_str_length(
+            &nickname,
+            ACCEPTED_NICKNAME_LENGTH,
+            BadRequest(RESPONSE_NICKNAME_TOO_SHORT),
+            BadRequest(RESPONSE_NICKNAME_TOO_LONG),
+        )?),
         None => None,
     };
-    let content = validate_str_length(&content, ACCEPTED_THOUGHT_LENGTH, BadRequest(RESPONSE_THOUGHT_TOO_SHORT), BadRequest(RESPONSE_THOUGHT_TOO_LONG))?;
+
+    let title = match title {
+        Some(title) => Some(validate_str_length(
+            &title, ACCEPTED_TITLE_LENGTH,
+            BadRequest(RESPONSE_TITLE_TOO_SHORT),
+            BadRequest(RESPONSE_TITLE_TOO_LONG),
+        )?),
+        None => None,
+    };
+
+    let content = validate_str_length(
+        &content,
+        ACCEPTED_THOUGHT_LENGTH,
+        BadRequest(RESPONSE_THOUGHT_TOO_SHORT),
+        BadRequest(RESPONSE_THOUGHT_TOO_LONG),
+    )?;
 
     let new_thought = thought::ActiveModel {
         nickname: ActiveValue::Set(nickname),
+        title: ActiveValue::Set(title),
         content: ActiveValue::Set(content),
         upvotes: ActiveValue::Set(0),
         downvotes: ActiveValue::Set(0),

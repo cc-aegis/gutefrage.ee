@@ -13,6 +13,7 @@ pub struct Model {
     pub upvotes: i32,
     pub downvotes: i32,
     pub created_at: DateTimeWithTimeZone,
+    pub title: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
