@@ -7,6 +7,7 @@ import router from './router'
 import en from "@/locales/en.json"
 import ee from "@/locales/ee.json"
 import de from "@/locales/de.json"
+import jp from "@/locales/jp.json"
 
 // translation files are ai generated
 const i18n = createI18n({
@@ -15,7 +16,8 @@ const i18n = createI18n({
   messages: {
     en,
     ee,
-    de
+    de,
+    jp
   }
 })
 
