@@ -7,6 +7,7 @@ const props = defineProps<{
   thought: thoughtType
 }>()
 
+// converts a timestamp to a human readable time string such as 'now', '23 m', '2 h'
 function humanReadableTimestamp(timestamp: Date): string {
   const now = Date.now()
   const diff = now - timestamp.getTime()
@@ -47,7 +48,7 @@ const created_ago = computed(() => humanReadableTimestamp(props.thought.created_
       <span>{{ thought.content }}</span>
       <div class="flex justify-between pt-2">
         <VoteButtons :likes="thought.upvotes" :dislikes="thought.downvotes" :postid="thought.id" />
-        <span>comment</span>
+        <!-- <span>placeholder for comment feature</span> -->
       </div>
     </div>
   </div>

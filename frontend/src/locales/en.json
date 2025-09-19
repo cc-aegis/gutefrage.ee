@@ -1,0 +1,34 @@
+{
+  "navigation": {
+    "about": "about"
+  },
+  "menu": {
+    "language": {
+      "menu-option": "Change language",
+      "options-label": "Available langugaegs",
+      "options": {
+        "en": "English",
+        "ee": "Estonian",
+        "de": "German"
+      }
+    }
+  },
+  "home": {
+    "new-thought": "new thought"
+  },
+  "draft": {
+    "title": "Create a new thought",
+    "name": {
+      "label": "Name",
+      "placeholder": "Write your name here"
+    },
+    "anonymous": {
+      "label": "Anonymous?"
+    },
+    "content": {
+      "label": "Content",
+      "placeholder": "Type your thoughts here."
+    },
+    "submit": "Submit"
+  }
+}

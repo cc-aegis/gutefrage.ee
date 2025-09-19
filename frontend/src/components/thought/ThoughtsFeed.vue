@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import http from '../services/http'
-import ThoughtPost from './thought/ThoughtPost.vue'
-import type { thoughtType } from './thought/types'
+import http from '@/services/http'
+import ThoughtPost from './ThoughtPost.vue'
+import type { thoughtType } from './types'
 
 const loading = ref(true)
 const data = ref<null | thoughtType[]>(null)

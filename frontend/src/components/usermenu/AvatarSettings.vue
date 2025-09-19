@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import Button from '../ui/button/Button.vue'
+import LanguageSelection from './LanguageSelection.vue'
 </script>
 
 <template>
@@ -24,7 +24,7 @@ import Button from '../ui/button/Button.vue'
         </div>
 
         <div class="p-3 w-full flex flex-col justify-stretch">
-          <Button variant="secondary">some action</Button>
+          <LanguageSelection />
         </div>
       </PopoverContent>
     </Popover>
