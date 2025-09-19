@@ -1,5 +1,6 @@
 use std::ops::RangeInclusive;
 use rocket::{post, State};
+use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
@@ -9,6 +10,11 @@ use crate::entities::thought;
 const ACCEPTED_USERNAME_LENGTH: RangeInclusive<usize> = 3..=40;
 const ACCEPTED_THOUGHT_LENGTH: RangeInclusive<usize> = 1..=480;
 
+const RESPONSE_NICKNAME_TOO_SHORT: &str = "nickname-too-short";
+const RESPONSE_NICKNAME_TOO_LONG: &str = "nickname-too-long";
+const RESPONSE_THOUGHT_TOO_SHORT: &str = "thought-too-short";
+const RESPONSE_THOUGHT_TOO_LONG: &str = "thought-too-long";
+
 #[derive(Deserialize)]
 #[serde(crate = "rocket::serde")]
 struct NewThought {
@@ -16,21 +22,33 @@ struct NewThought {
     content: String,
 }
 
-fn filter_length(str: &str, accepted_length: RangeInclusive<usize>) -> Option<String> {
+fn validate_str_length<E>(
+    str: &str,
+    accepted_length: RangeInclusive<usize>,
+    error_if_less: E,
+    error_if_greater: E,
+) -> Result<String, E> {
     let trimmed = str.trim();
-    accepted_length.contains(&trimmed.len())
-        .then(|| trimmed.to_string())
+    let len = trimmed.len();
+    if len < *accepted_length.start() {
+        Err(error_if_less)
+    } else if len > *accepted_length.end() {
+        Err(error_if_greater)
+    } else {
+        Ok(trimmed.to_string())
+    }
 }
 
 #[allow(private_interfaces)]
 #[post("/thoughts", data = "<input>")]
-pub async fn post_thought(db: &State<DatabaseConnection>, input: Json<NewThought>) {
+pub async fn post_thought(db: &State<DatabaseConnection>, input: Json<NewThought>) -> Result<(), BadRequest<&'static str>> {
     let NewThought { nickname, content } = input.into_inner();
 
-    let nickname = nickname
-        .and_then(|nickname| filter_length(&nickname, ACCEPTED_USERNAME_LENGTH));
-    let content = filter_length(&content, ACCEPTED_THOUGHT_LENGTH)
-        .expect("invalid thought length");
+    let nickname = match nickname {
+        Some(n) => Some(validate_str_length(&n,ACCEPTED_USERNAME_LENGTH, BadRequest(RESPONSE_NICKNAME_TOO_SHORT), BadRequest(RESPONSE_NICKNAME_TOO_LONG))?),
+        None => None,
+    };
+    let content = validate_str_length(&content, ACCEPTED_THOUGHT_LENGTH, BadRequest(RESPONSE_THOUGHT_TOO_SHORT), BadRequest(RESPONSE_THOUGHT_TOO_LONG))?;
 
     let new_thought = thought::ActiveModel {
         nickname: ActiveValue::Set(nickname),
@@ -44,4 +62,42 @@ pub async fn post_thought(db: &State<DatabaseConnection>, input: Json<NewThought
         .exec(&**db)
         .await
         .unwrap();
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::routes::post_thought::validate_str_length;
+
+    #[test]
+    fn test_validate_str_length() {
+        #[derive(PartialEq, Debug)] enum CustomError { A, B }
+        use CustomError::*;
+
+        assert_eq!(Ok(String::from("")), validate_str_length("", 0..=5, A, B));
+        assert_eq!(Ok(String::from("")), validate_str_length("\n", 0..=5, A, B));
+        assert_eq!(Ok(String::from("")), validate_str_length("   ", 0..=5, A, B));
+
+        assert_eq!(Err(A), validate_str_length("", 1..=5, A, B));
+        assert_eq!(Ok(String::from("1")), validate_str_length("1", 1..=5, A, B));
+        assert_eq!(Ok(String::from("12345")), validate_str_length("12345", 1..=5, A, B));
+        assert_eq!(Err(B), validate_str_length("123456", 1..=5, A, B));
+
+        assert_eq!(Err(A), validate_str_length("   ", 1..=5, A, B));
+        assert_eq!(Ok(String::from("1")), validate_str_length("   1   ", 1..=5, A, B));
+        assert_eq!(Ok(String::from("12345")), validate_str_length("   12345   ", 1..=5, A, B));
+        assert_eq!(Err(B), validate_str_length("   123456   ", 1..=5, A, B));
+
+        assert_eq!(
+            Ok(String::from("12345678901234567890123456789012345678901234567890")),
+            validate_str_length("12345678901234567890123456789012345678901234567890", 0..=50, A, B)
+        );assert_eq!(
+            Ok(String::from("12345678901234567890123456789012345678901234567890")),
+            validate_str_length("   12345678901234567890123456789012345678901234567890   ", 0..=50, A, B)
+        );
+        assert_eq!(
+            Err(B),
+            validate_str_length("12345678901234567890123456789012345678901234567890a", 0..=50, A, B)
+        );
+    }
 }
