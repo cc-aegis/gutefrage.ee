@@ -9,6 +9,7 @@ import LoadingIndicator from '@/components/ui/LoadingIndicator.vue'
 import http from '../services/http'
 import router from '../router'
 import ErrorDialog from '@/components/error/ErrorDialog.vue'
+import type { AxiosError } from 'axios'
 
 const username = ref('')
 const anonymous = ref(false)
@@ -24,11 +25,11 @@ function sendThought() {
 
   // client side input validation
   const isAnonymous = username.value.trim() === '' ? true : anonymous.value
-  if (content.value.trim() === '') {
+  /*if (content.value.trim() === '') {
     loading.value = false
     error.value = 'thought-too-short'
     return
-  }
+  }*/
 
   // send thoughts post request to backend
   http
@@ -44,15 +45,17 @@ function sendThought() {
       // if successfull, redirect to the home page
       router.push('/')
     })
-    .catch((err) => {
+    .catch((err: AxiosError) => {
       console.error(err)
       loading.value = false
       error.value =
-        err.statusCode === 500
-          ? 'internal-server-error'
-          : typeof err.body === 'string'
-            ? err.body
-            : 'unknown-error'
+        typeof err.body === 'string' && err.body.trim() !== ''
+          ? err.body
+          : err.status === 422
+            ? 'invalid-request-error'
+            : err.status === 500
+              ? 'internal-server-error'
+              : 'unknown-error' + err.status
     })
 }
 </script>
