@@ -20,13 +20,17 @@
     "anonymous": "Anonymous"
   },
   "draft": {
-    "title": "Create a new thought",
+    "prompt": "Create a new thought",
     "name": {
       "label": "Name",
-      "placeholder": "Write your name here"
+      "placeholder": "Write your name here."
     },
     "anonymous": {
       "label": "Anonymous?"
+    },
+    "title": {
+      "label": "Title",
+      "placeholder": "Enter title here."
     },
     "content": {
       "label": "Content",

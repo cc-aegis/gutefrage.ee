@@ -20,13 +20,17 @@
     "anonymous": "Anonym"
   },
   "draft": {
-    "title": "Einen neuen Gedanken erstellen",
+    "prompt": "Einen neuen Gedanken erstellen",
     "name": {
       "label": "Name",
-      "placeholder": "Geben Sie hier Ihren Namen ein"
+      "placeholder": "Geben Sie hier Ihren Namen ein."
     },
     "anonymous": {
       "label": "Anonym?"
+    },
+    "title": {
+      "label": "Titel",
+      "placeholder": "Geben Sie hier Ihren Titel ein."
     },
     "content": {
       "label": "Inhalt",

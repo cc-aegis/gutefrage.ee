@@ -17,16 +17,20 @@
   },
   "home": {
     "new-thought": "考えを作成",
-    "anonymous": "名無し"
+    "anonymous": "無名"
   },
   "draft": {
-    "title": "新しい考えを作成",
+    "prompt": "新しい考えを作成",
     "name": {
       "label": "綽名",
       "placeholder": "名前入力"
     },
     "anonymous": {
       "label": "無名"
+    },
+    "title": {
+      "label": "タイトル",
+      "placeholder": "タイトル入力"
     },
     "content": {
       "label": "内容",

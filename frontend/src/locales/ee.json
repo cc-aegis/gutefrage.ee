@@ -20,13 +20,17 @@
     "anonymous": "anonüümne"
   },
   "draft": {
-    "title": "Loo uus mõte",
+    "prompt": "Loo uus mõte",
     "name": {
       "label": "Nimi",
-      "placeholder": "Kirjuta siia oma nimi"
+      "placeholder": "Kirjuta siia oma nimi."
     },
     "anonymous": {
       "label": "Anonüümne?"
+    },
+    "title": {
+      "label": "Pealkiri",
+      "placeholder": "Kirjuta siia oma pealkiri."
     },
     "content": {
       "label": "Sisu",

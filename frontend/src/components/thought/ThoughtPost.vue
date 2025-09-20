@@ -40,10 +40,13 @@ const created_ago = computed(() => humanReadableTimestamp(props.thought.created_
 <template>
   <div class="bg-white border rounded-xl p-4 flex gap-4">
     <div><div class="w-12 h-12 border rounded-full bg-gray-100" /></div>
-    <div class="flex flex-col grow">
-      <div>
-        <span class="font-semibold">{{ thought.nickname ?? $t('home.anonymous') }}</span>
-        <span class="pl-2 text-gray-800">{{ created_ago }}</span>
+    <div class="flex flex-col grow flex-wrap">
+      <div class="gap-1 flex-row flex text-gray-800">
+        <span class="font-semibold text-black">{{ thought.title }}</span>
+        <span class="font-bold">&centerdot;</span>
+        <span>{{ thought.nickname ?? $t('home.anonymous') }}</span>
+        <span class="font-bold">&centerdot;</span>
+        <span>{{ created_ago }}</span>
       </div>
       <span>{{ thought.content }}</span>
       <div class="flex justify-between pt-2">
