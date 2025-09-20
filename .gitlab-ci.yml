@@ -1,27 +1,51 @@
 stages:
+  - dependencies
   - lint
   - build
   - test
   - deploy
 
-default:
+frontend-dependency-job:
   image: node:latest
-  cache:
-    key: $CI_COMMIT_REF_NAME
-    paths:
-      - frontend/.npm
-  before_script:
+  stage: dependencies
+  script:
     - cd frontend
-    - npm config set cache ./.npm
-    - npm ci --cache ./.npm
-    - cd ..
+    - npm ci --cache .npm --prefer-offline
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules/
+      - frontend/.npm
+    policy: pull-push
+  artifacts:
+    paths:
+      - frontend/node_modules/
+    expire_in: 1 hour
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
 
 frontend-lint-job:
   image: node:latest
   stage: lint
+  dependencies:
+    - frontend-dependency-job
   script:
     - cd frontend
     - npm run lint
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules/
+      - frontend/.npm
+    policy: pull
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
@@ -32,8 +56,7 @@ frontend-lint-job:
 backend-lint-job:
   image: rust:latest
   stage: lint
-  inherit:
-    default: false
+  dependencies: []
   script:
     - cd backend
     - rustup component add clippy
@@ -48,8 +71,7 @@ backend-lint-job:
 backend-migrations-lint-job:
   image: rust:latest
   stage: lint
-  inherit:
-    default: false
+  dependencies: []
   script:
     - cd backend/migration
     - rustup component add clippy
@@ -64,6 +86,8 @@ backend-migrations-lint-job:
 frontend-build-job:
   image: node:latest
   stage: build
+  dependencies:
+    - frontend-dependency-job
   script:
     - cd frontend
     - npm run build
@@ -71,6 +95,14 @@ frontend-build-job:
     paths:
       - frontend/dist/
     expire_in: 7 days
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules/
+      - frontend/.npm
+    policy: pull
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
@@ -81,8 +113,8 @@ frontend-build-job:
 backend-build-job:
   image: rust:latest
   stage: build
-  inherit:
-    default: false
+  needs:
+    - backend-lint-job
   script:
     - cd backend
     - cargo build
@@ -98,10 +130,21 @@ backend-build-job:
       when: manual
 
 frontend-test-job:
+  image: node:latest
   stage: test
+  dependencies:
+    - frontend-dependency-job
   script:
     - cd frontend
     - npm run test:unit
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules/
+      - frontend/.npm
+    policy: pull
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
@@ -112,6 +155,8 @@ frontend-test-job:
 backend-test-job:
   image: rust:latest
   stage: test
+  needs:
+    - backend-build-job
   inherit:
     default: false
   script:
@@ -126,9 +171,10 @@ backend-test-job:
 
 deploy-job:
   stage: deploy
+  dependencies:
+    - backend-build-job
+    - frontend-build-job
   environment: production
-  #  inherit:
-  #    default: false
   script:
     - echo "Deploying application..."
     - echo "Application successfully deployed."
