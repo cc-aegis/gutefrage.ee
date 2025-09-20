@@ -9,16 +9,16 @@ For more information see our [documentation](https://gitlab.cs.ut.ee/devops/team
 cargo install
 ```
 
-### Compile and run
+### Compile and run for development
 
 ```sh
 cargo run
 ```
 
-### Only Compile
+### Compile for release
 
 ```sh
-cargo build
+cargo build --release
 ```
 
 ### Run Unit Tests
