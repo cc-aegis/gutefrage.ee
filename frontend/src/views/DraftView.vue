@@ -25,11 +25,6 @@ function sendThought() {
 
   // client side input validation
   const isAnonymous = username.value.trim() === '' ? true : anonymous.value
-  /*if (content.value.trim() === '') {
-    loading.value = false
-    error.value = 'thought-too-short'
-    return
-  }*/
 
   // send thoughts post request to backend
   http
