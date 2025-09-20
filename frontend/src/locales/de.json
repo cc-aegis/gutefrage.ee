@@ -69,10 +69,10 @@
     },
     "thought-too-long": {
       "title": "Gedanke zu lang",
-      "description": "Gedanke darf maximal 480 lang sein."
+      "description": "Gedanke darf maximal 480 Zeichen lang sein."
     },
     "invalid-request-error": {
-      "title": "Internal Request Error",
+      "title": "Invalid Request Error",
       "description": "Invalid Request Error aufgetreten. Bitte kontaktieren Sie unser Support-Team."
     },
     "internal-server-error": {

@@ -72,7 +72,7 @@
       "description": "考えは１文字以上４８０文字以下であることが必要です。"
     },
     "invalid-request-error": {
-      "title": "Internal Request Error",
+      "title": "Invalid Request Error",
       "description": "「Invalid Request Error」が発生しました。サポートチームを連絡してください。"
     },
     "internal-server-error": {

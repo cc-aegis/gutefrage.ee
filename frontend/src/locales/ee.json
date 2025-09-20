@@ -72,8 +72,8 @@
       "description": "Mõte tohib olla maksimaalselt 480 tähemärki pikk."
     },
     "invalid-request-error": {
-      "title": "Sisemise päringu viga",
-      "description": "Ilmnes vigane päring. Palun võtke ühendust meie tugitiimiga."
+      "title": "Kehtetu taotluse viga",
+      "description": "Ilmnes Kehtetu taotluse viga. Palun võtke ühendust meie tugitiimiga."
     },
     "internal-server-error": {
       "title": "Sisene serveri viga",

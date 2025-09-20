@@ -72,7 +72,7 @@
       "description": "Thought must at most be 480 characters long."
     },
     "invalid-request-error": {
-      "title": "Internal Request Error",
+      "title": "Invalid Request Error",
       "description": "Invalid request error occurred. Please contact our support team."
     },
     "internal-server-error": {
