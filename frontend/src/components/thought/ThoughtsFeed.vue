@@ -4,6 +4,7 @@ import http from '@/services/http'
 import type { thoughtType } from './types'
 import ThoughtPost from './ThoughtPost.vue'
 import SkeletonThought from './SkeletonThought.vue'
+import ErrorDialog from '@/components/error/ErrorDialog.vue'
 
 const loading = ref(true)
 const data = ref<null | thoughtType[]>(null)
@@ -35,11 +36,6 @@ http
     <template v-else-if="data">
       <ThoughtPost v-for="thought in data" :key="thought.id" :thought="thought" />
     </template>
-    <template v-else-if="error">
-      <span>error</span>
-    </template>
-    <template v-else>
-      <span>unknown error</span>
-    </template>
+    <ErrorDialog v-else :error-code="error ? 'internal-server-error' : 'unknown-error'" />
   </div>
 </template>

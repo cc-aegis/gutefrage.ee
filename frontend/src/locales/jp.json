@@ -45,5 +45,44 @@
       "placeholder": "考え入力"
     },
     "submit": "投稿"
+  },
+  "error": {
+    "nickname-too-short": {
+      "title": "綽名は短すぎる",
+      "description": "綽名は無名でなければ、３文字以上４０文字以下であることが必要です。"
+    },
+    "nickname-too-long": {
+      "title": "綽名は長すぎる",
+      "description": "綽名は無名でなければ、３文字以上４０文字以下であることが必要です。"
+    },
+    "title-too-short": {
+      "title": "タイトルは短すぎる",
+      "description": "タイトルは１文字以上８０文字以下であることが必要です。"
+    },
+    "title-too-long": {
+      "title": "タイトルは長すぎる",
+      "description": "タイトルは１文字以上８０文字以下であることが必要です。"
+    },
+    "thought-too-short": {
+      "title": "考えは短すぎる",
+      "description": "考えは１文字以上４８０文字以下であることが必要です。"
+    },
+    "thought-too-long": {
+      "title": "考えは長すぎる",
+      "description": "考えは１文字以上４８０文字以下であることが必要です。"
+    },
+    "invalid-request-error": {
+      "title": "Internal Request Error",
+      "description": "「Invalid Request Error」が発生しました。サポートチームを連絡してください。"
+    },
+    "internal-server-error": {
+      "title": "Internal Server Error",
+      "description": "「Internal Server Error」が発生しました。サポートチームを連絡してください。"
+    },
+    "unknown-error": {
+      "title": "Unknown Error",
+      "description": "不明なエラーが発生しました。後で遣り直してください。"
+    },
+    "dismiss": "閉じる"
   }
 }

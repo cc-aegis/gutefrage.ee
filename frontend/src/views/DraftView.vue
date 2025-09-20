@@ -49,13 +49,13 @@ function sendThought() {
       console.error(err)
       loading.value = false
       error.value =
-        typeof err.body === 'string' && err.body.trim() !== ''
-          ? err.body
+        typeof err.response?.data === 'string' && err.response.data.trim() !== ''
+          ? err.response.data
           : err.status === 422
             ? 'invalid-request-error'
             : err.status === 500
               ? 'internal-server-error'
-              : 'unknown-error' + err.status
+              : 'unknown-error'
     })
 }
 </script>

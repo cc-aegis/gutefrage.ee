@@ -7,6 +7,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogClose,
 } from '@/components/ui/dialog'
 
 const props = defineProps<{
@@ -19,14 +20,16 @@ const props = defineProps<{
     <DialogContent class="sm:max-w-[425px]">
       <DialogHeader>
         <DialogTitle>
-          {{ $t(`error.${props.errorCode}.title `) }}
+          {{ $t(`error.${props.errorCode}.title`) }}
         </DialogTitle>
         <DialogDescription>
           {{ $t(`error.${props.errorCode}.description`) }}
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
-        <Button> Dismiss </Button>
+        <DialogClose as-child>
+          <Button variant="destructive"> {{ $t('error.dismiss') }} </Button>
+        </DialogClose>
       </DialogFooter>
     </DialogContent>
   </Dialog>

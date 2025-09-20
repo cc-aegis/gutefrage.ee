@@ -45,5 +45,44 @@
       "placeholder": "Geben Sie hier Ihre Gedanken ein."
     },
     "submit": "Absenden"
+  },
+  "error": {
+    "nickname-too-short": {
+      "title": "Nutzername zu kurz",
+      "description": "Nutzername muss anonym oder mindestens drei Zeichen lang sein."
+    },
+    "nickname-too-long": {
+      "title": "Nutzername zu lang",
+      "description": "Nutzername darf maximal 40 Zeichen lang sein."
+    },
+    "title-too-short": {
+      "title": "Titel zu kurz",
+      "description": "Titel muss mindestens ein Zeichen lang sein."
+    },
+    "title-too-long": {
+      "title": "Titel zu lang",
+      "description": "Titel darf maximal 80 Zeichen lang sein."
+    },
+    "thought-too-short": {
+      "title": "Gedanke zu kurz",
+      "description": "Gedanke muss mindestens ein Zeichen lang sein."
+    },
+    "thought-too-long": {
+      "title": "Gedanke zu lang",
+      "description": "Gedanke darf maximal 480 lang sein."
+    },
+    "invalid-request-error": {
+      "title": "Internal Request Error",
+      "description": "Invalid Request Error aufgetreten. Bitte kontaktieren Sie unser Support-Team."
+    },
+    "internal-server-error": {
+      "title": "Internal Server Error",
+      "description": "Internal Server Error aufgetreten. Bitte kontaktieren Sie unser Support-Team."
+    },
+    "unknown-error": {
+      "title": "Unknown Error",
+      "description": "Unbekannter Fehler aufgetreten. Bitte versuchen Sie es erneut."
+    },
+    "dismiss": "Verwerfen"
   }
 }
