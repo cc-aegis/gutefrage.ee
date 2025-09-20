@@ -37,7 +37,7 @@ function sendThought() {
       loading.value = false
       console.log(res)
 
-      // if successfull, redirect to the home page
+      // if successful, redirect to the home page
       router.push('/')
     })
     .catch((err: AxiosError) => {
