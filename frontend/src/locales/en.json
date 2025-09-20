@@ -17,16 +17,28 @@
   },
   "home": {
     "new-thought": "new thought",
-    "anonymous": "Anonymous"
+    "thought": {
+      "anonymous": "Anonymous",
+      "nickname": {
+        "label": "Posted by"
+      },
+      "time": {
+        "now": "now"
+      }
+    }
   },
   "draft": {
-    "title": "Create a new thought",
+    "prompt": "Create a new thought",
     "name": {
       "label": "Name",
-      "placeholder": "Write your name here"
+      "placeholder": "Write your name here."
     },
     "anonymous": {
       "label": "Anonymous?"
+    },
+    "title": {
+      "label": "Title",
+      "placeholder": "Enter title here."
     },
     "content": {
       "label": "Content",

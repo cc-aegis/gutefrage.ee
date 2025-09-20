@@ -4,5 +4,6 @@ export type thoughtType = {
   content: string,
   downvotes: number,
   upvotes: number,
-  created_at: Date
+  created_at: Date,
+  title: string,
 }

@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import TooltipWrapper from '../ui/TooltipWrapper.vue'
 import VoteButtons from './VoteButtons.vue'
 import type { thoughtType } from './types'
 import { computed } from 'vue'
+
+const { t: trans } = useI18n()
 
 const props = defineProps<{
   thought: thoughtType
@@ -27,7 +31,7 @@ function humanReadableTimestamp(timestamp: Date): string {
   const formatTime = (unit: { time: number; suffix: string }) =>
     `${Math.floor(diff / unit.time)}${verythinspace}${unit.suffix}`
 
-  if (diff < times[t.MINUTE].time) return 'now'
+  if (diff < times[t.MINUTE].time) return trans('home.thought.time.now')
   if (diff < times[t.HOUR].time) return formatTime(times[t.MINUTE])
   if (diff < times[t.DAY].time) return formatTime(times[t.HOUR])
   if (diff < 5 * times[t.DAY].time) return formatTime(times[t.DAY])
@@ -41,11 +45,18 @@ const created_ago = computed(() => humanReadableTimestamp(props.thought.created_
   <div class="bg-white border rounded-xl p-4 flex gap-4">
     <div><div class="w-12 h-12 border rounded-full bg-gray-100" /></div>
     <div class="flex flex-col grow">
-      <div>
-        <span class="font-semibold">{{ thought.nickname ?? $t('home.anonymous') }}</span>
-        <span class="pl-2 text-gray-800">{{ created_ago }}</span>
+      <div class="text-gray-800 space-x-1 wrap-anywhere">
+        <span class="font-semibold text-black">{{ thought.title }}</span>
+        <span class="font-bold">&centerdot;</span>
+        <TooltipWrapper :tooltip="$t('home.thought.nickname.label') + ' ' + thought.nickname">
+          <span>{{ thought.nickname ?? $t('home.thought.anonymous') }}</span>
+        </TooltipWrapper>
+        <span class="font-bold">&centerdot;</span>
+        <TooltipWrapper :tooltip="props.thought.created_at.toLocaleString()">
+          <span>{{ created_ago }}</span>
+        </TooltipWrapper>
       </div>
-      <span>{{ thought.content }}</span>
+      <p class="wrap-anywhere">{{ thought.content }}</p>
       <div class="flex justify-between pt-2">
         <VoteButtons :likes="thought.upvotes" :dislikes="thought.downvotes" :postid="thought.id" />
         <!-- <span>placeholder for comment feature</span> -->

@@ -11,6 +11,7 @@ import router from '../router'
 
 const username = ref('')
 const anonymous = ref(false)
+const title = ref('')
 const content = ref('')
 
 const loading = ref(false)
@@ -32,6 +33,7 @@ function sendThought() {
   http
     .post('/thoughts', {
       nickname: isAnonymous ? undefined : username.value,
+      title: title.value,
       content: content.value,
     })
     .then((res) => {
@@ -51,7 +53,7 @@ function sendThought() {
 
 <template>
   <div class="bg-white border p-4 rounded-xl space-y-4">
-    <h1 class="text-lg font-semibold">{{ $t('draft.title') }}</h1>
+    <h1 class="text-lg font-semibold">{{ $t('draft.prompt') }}</h1>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
       <Label for="name">{{ $t('draft.name.label') }}</Label>
@@ -67,6 +69,17 @@ function sendThought() {
     <div class="flex items-center space-x-2">
       <Switch id="post-anonymous" v-model="anonymous" />
       <Label for="post-anonymous">{{ $t('draft.anonymous.label') }}</Label>
+    </div>
+
+    <div class="grid w-full max-w-sm items-center gap-1.5">
+      <Label for="name">{{ $t('draft.title.label') }}</Label>
+      <Input
+        id="title"
+        type="text"
+        :placeholder="$t('draft.title.placeholder')"
+        v-model="title"
+        required
+      />
     </div>
 
     <div class="grid w-full gap-1.5">
