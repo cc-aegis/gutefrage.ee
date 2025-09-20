@@ -42,7 +42,7 @@ const created_ago = computed(() => humanReadableTimestamp(props.thought.created_
     <div><div class="w-12 h-12 border rounded-full bg-gray-100" /></div>
     <div class="flex flex-col grow">
       <div>
-        <span class="font-semibold">{{ thought.nickname ?? 'Anonymous' }}</span>
+        <span class="font-semibold">{{ thought.nickname ?? $t('home.anonymous') }}</span>
         <span class="pl-2 text-gray-800">{{ created_ago }}</span>
       </div>
       <span>{{ thought.content }}</span>

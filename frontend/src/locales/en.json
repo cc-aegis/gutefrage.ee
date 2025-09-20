@@ -1,5 +1,6 @@
 {
   "navigation": {
+    "home-tooltip": "Go to Home",
     "about": "about"
   },
   "menu": {
@@ -15,7 +16,8 @@
     }
   },
   "home": {
-    "new-thought": "new thought"
+    "new-thought": "new thought",
+    "anonymous": "Anonymous"
   },
   "draft": {
     "title": "Create a new thought",

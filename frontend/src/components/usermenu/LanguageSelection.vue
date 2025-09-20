@@ -9,12 +9,15 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
 import { Button } from '../ui/button'
+import { LanguagesIcon } from 'lucide-vue-next'
 </script>
 
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="secondary">{{ $t('menu.language.menu-option') }}</Button>
+      <Button variant="secondary">
+        <LanguagesIcon class="size-4 mr-px" />{{ $t('menu.language.menu-option') }}</Button
+      >
     </DropdownMenuTrigger>
     <DropdownMenuContent class="w-56">
       <DropdownMenuLabel>{{ $t('menu.language.options-label') }}</DropdownMenuLabel>
