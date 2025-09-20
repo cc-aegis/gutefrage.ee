@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import http from '@/services/http'
-import ThoughtPost from './ThoughtPost.vue'
 import type { thoughtType } from './types'
+import ThoughtPost from './ThoughtPost.vue'
+import SkeletonThought from './SkeletonThought.vue'
 
 const loading = ref(true)
 const data = ref<null | thoughtType[]>(null)
@@ -28,7 +29,8 @@ http
 <template>
   <div class="flex flex-col gap-8">
     <template v-if="loading">
-      <span>loading...</span>
+      <SkeletonThought />
+      <SkeletonThought />
     </template>
     <template v-else-if="data">
       <ThoughtPost v-for="thought in data" :key="thought.id" :thought="thought" />
