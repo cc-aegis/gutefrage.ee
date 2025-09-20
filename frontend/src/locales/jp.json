@@ -17,7 +17,15 @@
   },
   "home": {
     "new-thought": "考えを作成",
-    "anonymous": "無名"
+    "thought": {
+      "anonymous": "無名",
+      "nickname": {
+        "label": "投稿者"
+      },
+      "time": {
+        "now": "今ごろ"
+      }
+    }
   },
   "draft": {
     "prompt": "新しい考えを作成",

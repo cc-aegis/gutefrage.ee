@@ -17,7 +17,15 @@
   },
   "home": {
     "new-thought": "uus mõte",
-    "anonymous": "anonüümne"
+    "thought": {
+      "anonymous": "anonüümne",
+      "nickname": {
+        "label": "postitanud"
+      },
+      "time": {
+        "now": "nüüd"
+      }
+    }
   },
   "draft": {
     "prompt": "Loo uus mõte",

@@ -17,7 +17,15 @@
   },
   "home": {
     "new-thought": "new thought",
-    "anonymous": "Anonymous"
+    "thought": {
+      "anonymous": "Anonymous",
+      "nickname": {
+        "label": "Posted by"
+      },
+      "time": {
+        "now": "now"
+      }
+    }
   },
   "draft": {
     "prompt": "Create a new thought",
