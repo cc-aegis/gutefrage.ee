@@ -15,7 +15,8 @@
     }
   },
   "home": {
-    "new-thought": "Neuer Gedanke"
+    "new-thought": "Neuer Gedanke",
+    "anonymous": "Anonym"
   },
   "draft": {
     "title": "Einen neuen Gedanken erstellen",

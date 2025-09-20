@@ -15,7 +15,8 @@
     }
   },
   "home": {
-    "new-thought": "考えを作成"
+    "new-thought": "考えを作成",
+    "anonymous": "名無し"
   },
   "draft": {
     "title": "新しい考えを作成",

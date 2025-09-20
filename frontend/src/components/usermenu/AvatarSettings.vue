@@ -20,8 +20,8 @@ import { CircleUserIcon } from 'lucide-vue-next'
       >
         <div class="flex w-full justify-between">
           <div class="flex flex-col p-4">
-            <span class="font-semibold">Anonymous</span>
-            <span class="text-sm font-light">unknown.user@ut.ee</span>
+            <span class="font-semibold">{{ $t('home.anonymous') }}</span>
+            <span class="text-sm font-light">{{ $t('home.anonymous') }}@ut.ee</span>
           </div>
           <div class="size-16" aria-label="spacer for profile picture" />
         </div>
