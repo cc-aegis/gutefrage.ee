@@ -1,4 +1,9 @@
 use dotenv::dotenv;
+use minio::s3::Client;
+use minio::s3::creds::StaticProvider;
+use minio::s3::http::BaseUrl;
+use minio::s3::response::BucketExistsResponse;
+use minio::s3::types::S3Api;
 use rocket_cors::AllowedOrigins;
 use rocket_cors::Cors;
 use sea_orm::*;
@@ -37,4 +42,29 @@ pub fn get_cors() -> Cors {
         ..Default::default()
     };
     options.to_cors().unwrap()
+}
+
+pub struct Minio {
+    pub client: Client,
+    pub bucket: String,
+}
+
+pub async fn set_up_storage() -> Minio {
+    dotenv().ok();
+    let root_user = env::var("MINIO_ROOT_USER").unwrap();
+    let root_password = env::var("MINIO_ROOT_PASSWORD").unwrap();
+    let endpoint: BaseUrl = env::var("MINIO_ENDPOINT").unwrap().parse().unwrap();
+
+    let provider = StaticProvider::new(&root_user, &root_password, None);
+
+    let client = Client::new(endpoint, Some(Box::new(provider)), None, None).unwrap();
+
+    // ensure bucket for user generated content
+    let bucket = env::var("MINIO_BUCKET_NAME").unwrap();
+    let exists_resp: BucketExistsResponse = client.bucket_exists(&bucket).send().await.unwrap();
+    if !exists_resp.exists {
+        client.create_bucket(&bucket).send().await.unwrap();
+    }
+
+    Minio { client, bucket }
 }
