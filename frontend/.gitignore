@@ -29,3 +29,7 @@ coverage
 
 *.tsbuildinfo
 .vscode/
+
+# we use package-lock as our source of truth for dependencies
+# eventhough pnpm can arguarbly be better
+pnpm-lock.yaml
