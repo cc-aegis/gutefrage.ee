@@ -8,10 +8,11 @@
       "menu-option": "Muuda keelt",
       "options-label": "Saadaolevad keeled",
       "options": {
-        "en": "Inglise",
-        "ee": "Eesti",
-        "de": "Saksa",
-        "jp": "Jaapani"
+        "en": "Inglise keel",
+        "ee": "Eesti keel",
+        "de": "Saksa keel",
+        "jp": "Jaapani keel",
+        "sq": "Albaania keel"
       }
     }
   },
