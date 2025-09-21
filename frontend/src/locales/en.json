@@ -6,7 +6,7 @@
   "menu": {
     "language": {
       "menu-option": "Change language",
-      "options-label": "Available langugaegs",
+      "options-label": "Available languages",
       "options": {
         "en": "English",
         "ee": "Estonian",
