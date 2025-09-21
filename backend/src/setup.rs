@@ -1,8 +1,14 @@
 use dotenv::dotenv;
+use minio::s3::Client;
+use minio::s3::creds::StaticProvider;
+use minio::s3::response::BucketExistsResponse;
+use minio::s3::types::S3Api;
 use rocket_cors::AllowedOrigins;
 use rocket_cors::Cors;
 use sea_orm::*;
 use std::env;
+
+use crate::minio::Minio;
 
 pub(super) async fn set_up_db() -> Result<DatabaseConnection, DbErr> {
     dotenv().ok();
@@ -37,4 +43,52 @@ pub fn get_cors() -> Cors {
         ..Default::default()
     };
     options.to_cors().unwrap()
+}
+
+pub async fn set_up_storage() -> Minio {
+    dotenv().ok();
+    let root_user = env::var("MINIO_ROOT_USER").unwrap();
+    let root_password = env::var("MINIO_ROOT_PASSWORD").unwrap();
+    let endpoint = env::var("MINIO_ENDPOINT").unwrap();
+
+    let provider = StaticProvider::new(&root_user, &root_password, None);
+
+    let client = Client::new(
+        endpoint.parse().unwrap(),
+        Some(Box::new(provider)),
+        None,
+        None,
+    )
+    .unwrap();
+
+    // ensure bucket for user generated content
+    let bucket = env::var("MINIO_BUCKET_NAME").unwrap();
+    let exists_resp: BucketExistsResponse = client.bucket_exists(&bucket).send().await.unwrap();
+    if !exists_resp.exists {
+        client.create_bucket(&bucket).send().await.unwrap();
+    }
+
+    // allow public read of usergenerated content bucket
+    let config = format!(
+        r#"{{
+            "Version": "2012-10-17",
+            "Statement": [
+                {{
+                    "Action": ["s3:GetObject"],
+                    "Effect": "Allow",
+                    "Principal": {{"AWS": ["*"]}},
+                    "Resource": ["arn:aws:s3:::{0}/*"]
+                }}
+            ]
+        }}"#,
+        &bucket
+    );
+    client
+        .put_bucket_policy(&bucket)
+        .config(config.to_owned())
+        .send()
+        .await
+        .unwrap();
+
+    Minio::from(client, bucket, endpoint)
 }

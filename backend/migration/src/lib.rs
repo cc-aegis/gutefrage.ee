@@ -3,6 +3,7 @@ pub use sea_orm_migration::prelude::*;
 mod m20250914_000001_create_thought_table;
 mod m20250914_000002_alter_thought_add_timestamp;
 mod m20250919_000003_alter_thought_add_title;
+mod m20250921_000004_alter_thought_add_media;
 
 pub struct Migrator;
 
@@ -13,6 +14,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20250914_000001_create_thought_table::Migration),
             Box::new(m20250914_000002_alter_thought_add_timestamp::Migration),
             Box::new(m20250919_000003_alter_thought_add_title::Migration),
+            Box::new(m20250921_000004_alter_thought_add_media::Migration),
         ]
     }
 }

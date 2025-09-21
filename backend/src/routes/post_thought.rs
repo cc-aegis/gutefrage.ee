@@ -1,11 +1,12 @@
-use std::ops::RangeInclusive;
-use rocket::{post, State};
+use crate::entities::prelude::Thought;
+use crate::entities::thought;
+use crate::minio::Minio;
 use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
+use rocket::{State, post};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
-use crate::entities::prelude::Thought;
-use crate::entities::thought;
+use std::ops::RangeInclusive;
 
 const ACCEPTED_NICKNAME_LENGTH: RangeInclusive<usize> = 3..=40;
 const ACCEPTED_TITLE_LENGTH: RangeInclusive<usize> = 1..=80;
@@ -17,6 +18,7 @@ const RESPONSE_TITLE_TOO_SHORT: &str = "title-too-short";
 const RESPONSE_TITLE_TOO_LONG: &str = "title-too-long";
 const RESPONSE_THOUGHT_TOO_SHORT: &str = "thought-too-short";
 const RESPONSE_THOUGHT_TOO_LONG: &str = "thought-too-long";
+const RESPONSE_MEDIA_NOT_FOUND: &str = "media-not-found";
 
 #[derive(Deserialize)]
 #[serde(crate = "rocket::serde")]
@@ -24,6 +26,7 @@ struct NewThought {
     nickname: Option<String>,
     title: String,
     content: String,
+    media_ids: Vec<String>,
 }
 
 fn validate_str_length<E>(
@@ -45,8 +48,17 @@ fn validate_str_length<E>(
 
 #[allow(private_interfaces)]
 #[post("/thoughts", data = "<input>")]
-pub async fn post_thought(db: &State<DatabaseConnection>, input: Json<NewThought>) -> Result<(), BadRequest<&'static str>> {
-    let NewThought { title, nickname, content } = input.into_inner();
+pub async fn post_thought(
+    db: &State<DatabaseConnection>,
+    minio: &State<Minio>,
+    input: Json<NewThought>,
+) -> Result<(), BadRequest<&'static str>> {
+    let NewThought {
+        title,
+        nickname,
+        content,
+        media_ids,
+    } = input.into_inner();
 
     let nickname = match nickname {
         Some(nickname) => Some(validate_str_length(
@@ -72,19 +84,24 @@ pub async fn post_thought(db: &State<DatabaseConnection>, input: Json<NewThought
         BadRequest(RESPONSE_THOUGHT_TOO_LONG),
     )?;
 
+    // validate media ids
+    for media_id in &media_ids {
+        if !minio.has_object(media_id).await {
+            return Err(BadRequest(RESPONSE_MEDIA_NOT_FOUND));
+        }
+    }
+
     let new_thought = thought::ActiveModel {
         nickname: ActiveValue::Set(nickname),
         title: ActiveValue::Set(title),
         content: ActiveValue::Set(content),
+        media_ids: ActiveValue::Set(media_ids),
         upvotes: ActiveValue::Set(0),
         downvotes: ActiveValue::Set(0),
         ..Default::default()
     };
 
-    Thought::insert(new_thought)
-        .exec(&**db)
-        .await
-        .unwrap();
+    Thought::insert(new_thought).exec(&**db).await.unwrap();
     Ok(())
 }
 
@@ -94,33 +111,69 @@ mod tests {
 
     #[test]
     fn test_validate_str_length() {
-        #[derive(PartialEq, Debug)] enum CustomError { A, B }
+        #[derive(PartialEq, Debug)]
+        enum CustomError {
+            A,
+            B,
+        }
         use CustomError::*;
 
         assert_eq!(Ok(String::from("")), validate_str_length("", 0..=5, A, B));
         assert_eq!(Ok(String::from("")), validate_str_length("\n", 0..=5, A, B));
-        assert_eq!(Ok(String::from("")), validate_str_length("   ", 0..=5, A, B));
+        assert_eq!(
+            Ok(String::from("")),
+            validate_str_length("   ", 0..=5, A, B)
+        );
 
         assert_eq!(Err(A), validate_str_length("", 1..=5, A, B));
         assert_eq!(Ok(String::from("1")), validate_str_length("1", 1..=5, A, B));
-        assert_eq!(Ok(String::from("12345")), validate_str_length("12345", 1..=5, A, B));
+        assert_eq!(
+            Ok(String::from("12345")),
+            validate_str_length("12345", 1..=5, A, B)
+        );
         assert_eq!(Err(B), validate_str_length("123456", 1..=5, A, B));
 
         assert_eq!(Err(A), validate_str_length("   ", 1..=5, A, B));
-        assert_eq!(Ok(String::from("1")), validate_str_length("   1   ", 1..=5, A, B));
-        assert_eq!(Ok(String::from("12345")), validate_str_length("   12345   ", 1..=5, A, B));
+        assert_eq!(
+            Ok(String::from("1")),
+            validate_str_length("   1   ", 1..=5, A, B)
+        );
+        assert_eq!(
+            Ok(String::from("12345")),
+            validate_str_length("   12345   ", 1..=5, A, B)
+        );
         assert_eq!(Err(B), validate_str_length("   123456   ", 1..=5, A, B));
 
         assert_eq!(
-            Ok(String::from("12345678901234567890123456789012345678901234567890")),
-            validate_str_length("12345678901234567890123456789012345678901234567890", 0..=50, A, B)
-        );assert_eq!(
-            Ok(String::from("12345678901234567890123456789012345678901234567890")),
-            validate_str_length("   12345678901234567890123456789012345678901234567890   ", 0..=50, A, B)
+            Ok(String::from(
+                "12345678901234567890123456789012345678901234567890"
+            )),
+            validate_str_length(
+                "12345678901234567890123456789012345678901234567890",
+                0..=50,
+                A,
+                B
+            )
+        );
+        assert_eq!(
+            Ok(String::from(
+                "12345678901234567890123456789012345678901234567890"
+            )),
+            validate_str_length(
+                "   12345678901234567890123456789012345678901234567890   ",
+                0..=50,
+                A,
+                B
+            )
         );
         assert_eq!(
             Err(B),
-            validate_str_length("12345678901234567890123456789012345678901234567890a", 0..=50, A, B)
+            validate_str_length(
+                "12345678901234567890123456789012345678901234567890a",
+                0..=50,
+                A,
+                B
+            )
         );
     }
 }

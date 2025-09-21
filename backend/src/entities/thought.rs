@@ -14,6 +14,7 @@ pub struct Model {
     pub downvotes: i32,
     pub created_at: DateTimeWithTimeZone,
     pub title: String,
+    pub media_ids: Vec<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
