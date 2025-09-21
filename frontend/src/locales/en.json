@@ -45,5 +45,44 @@
       "placeholder": "Type your thoughts here."
     },
     "submit": "Submit"
+  },
+  "error": {
+    "nickname-too-short": {
+      "title": "Nickname too short",
+      "description": "Nickname must be anonymous or at least three characters long."
+    },
+    "nickname-too-long": {
+      "title": "Nickname too long",
+      "description": "Nickname must at most be 40 characters long."
+    },
+    "title-too-short": {
+      "title": "Title too short",
+      "description": "Title must at least have one character."
+    },
+    "title-too-long": {
+      "title": "Title too long",
+      "description": "Title must at most be 80 characters long."
+    },
+    "thought-too-short": {
+      "title": "Thought too short",
+      "description": "Thought must at least have one character."
+    },
+    "thought-too-long": {
+      "title": "Thought too long",
+      "description": "Thought must at most be 480 characters long."
+    },
+    "invalid-request-error": {
+      "title": "Invalid Request Error",
+      "description": "Invalid request error occurred. Please contact our support team."
+    },
+    "internal-server-error": {
+      "title": "Internal Server Error",
+      "description": "Internal server error occurred. Please contact our support team."
+    },
+    "unknown-error": {
+      "title": "Unknown Error",
+      "description": "Unknown error occurred. Please try again."
+    },
+    "dismiss": "Dismiss"
   }
 }

@@ -45,5 +45,44 @@
       "placeholder": "Kirjuta siia oma mõtted."
     },
     "submit": "Saada"
+  },
+  "error": {
+    "nickname-too-short": {
+      "title": "Hüüdnimi on liiga lühike",
+      "description": "Hüüdnimi peab olema anonüümne või vähemalt kolme tähemärgi pikkune."
+    },
+    "nickname-too-long": {
+      "title": "Hüüdnimi on liiga pikk",
+      "description": "Hüüdnimi tohib olla maksimaalselt 40 tähemärki pikk."
+    },
+    "title-too-short": {
+      "title": "Pealkiri on liiga lühike",
+      "description": "Pealkiri peab sisaldama vähemalt ühte tähemärki."
+    },
+    "title-too-long": {
+      "title": "Pealkiri on liiga pikk",
+      "description": "Pealkiri tohib olla maksimaalselt 80 tähemärki pikk."
+    },
+    "thought-too-short": {
+      "title": "Mõte on liiga lühike",
+      "description": "Mõte peab sisaldama vähemalt ühte tähemärki."
+    },
+    "thought-too-long": {
+      "title": "Mõte on liiga pikk",
+      "description": "Mõte tohib olla maksimaalselt 480 tähemärki pikk."
+    },
+    "invalid-request-error": {
+      "title": "Kehtetu taotluse viga",
+      "description": "Ilmnes Kehtetu taotluse viga. Palun võtke ühendust meie tugitiimiga."
+    },
+    "internal-server-error": {
+      "title": "Sisene serveri viga",
+      "description": "Ilmnes sisemine serveri viga. Palun võtke ühendust meie tugitiimiga."
+    },
+    "unknown-error": {
+      "title": "Tundmatu viga",
+      "description": "Ilmnes tundmatu viga. Palun proovige uuesti."
+    },
+    "dismiss": "Vallandada"
   }
 }

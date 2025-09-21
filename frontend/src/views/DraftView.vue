@@ -8,6 +8,8 @@ import { ref } from 'vue'
 import LoadingIndicator from '@/components/ui/LoadingIndicator.vue'
 import http from '../services/http'
 import router from '../router'
+import ErrorDialog from '@/components/error/ErrorDialog.vue'
+import type { AxiosError } from 'axios'
 
 const username = ref('')
 const anonymous = ref(false)
@@ -15,19 +17,14 @@ const title = ref('')
 const content = ref('')
 
 const loading = ref(false)
-const error = ref(false)
+const error = ref<string | null>(null)
 
 function sendThought() {
   loading.value = true
-  error.value = false
+  error.value = null
 
   // client side input validation
   const isAnonymous = username.value.trim() === '' ? true : anonymous.value
-  if (content.value.trim() === '') {
-    loading.value = false
-    error.value = true
-    return
-  }
 
   // send thoughts post request to backend
   http
@@ -40,13 +37,20 @@ function sendThought() {
       loading.value = false
       console.log(res)
 
-      // if successfull, redirect to the home page
+      // if successful, redirect to the home page
       router.push('/')
     })
-    .catch((err) => {
+    .catch((err: AxiosError) => {
       console.error(err)
       loading.value = false
-      error.value = true
+      error.value =
+        typeof err.response?.data === 'string' && err.response.data.trim() !== ''
+          ? err.response.data
+          : err.status === 422
+            ? 'invalid-request-error'
+            : err.status === 500
+              ? 'internal-server-error'
+              : 'unknown-error'
     })
 }
 </script>
@@ -92,7 +96,9 @@ function sendThought() {
       />
     </div>
 
-    <div v-if="error">error</div>
+    <div v-if="error">
+      <ErrorDialog :error-code="error" />
+    </div>
 
     <Button @click="sendThought" :disabled="loading" class="w-20">
       <template v-if="!loading">{{ $t('draft.submit') }}</template>
