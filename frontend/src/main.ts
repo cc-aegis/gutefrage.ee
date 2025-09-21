@@ -13,7 +13,7 @@ import sq from "@/locales/sq.json"
 // estonian translation is ai-generated
 const i18n = createI18n({
   locale: 'en',
-  fallbackLocale: 'ee',
+  fallbackLocale: 'en',
   messages: {
     en,
     ee,
