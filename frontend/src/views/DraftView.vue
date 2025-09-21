@@ -19,12 +19,55 @@ const content = ref('')
 const loading = ref(false)
 const error = ref<string | null>(null)
 
-function sendThought() {
+// file START
+type presignedUrlResponse = {
+  url: string
+  id: string
+}
+const mediaItems = ref<File[]>()
+function onFileChange(e: Event) {
+  const etarget = e.target as HTMLInputElement
+  const files = etarget.files
+  if (!files?.length) return
+  mediaItems.value = Array.from(files)
+}
+
+async function uploadMedia() {
+  const files = mediaItems.value
+  if (!files) return
+  const promises = files.map((file) => {
+    return new Promise<string>((resolve, reject) => {
+      http.get('/request_presigned_url').then((res) => {
+        const presigned = res.data as presignedUrlResponse
+
+        http
+          .put(presigned.url, file, {
+            headers: {
+              'Content-Type': file.type,
+            },
+          })
+          .then(() => resolve(presigned.id))
+          .catch(() => reject())
+      })
+    })
+  })
+  return await Promise.all(promises)
+}
+// file END
+
+async function sendThought() {
   loading.value = true
   error.value = null
 
   // client side input validation
   const isAnonymous = username.value.trim() === '' ? true : anonymous.value
+
+  // upload images
+  const mediaIds = await uploadMedia()
+  if (!mediaIds) {
+    error.value = 'internal-server-error' // couldn't upload images
+    return
+  }
 
   // send thoughts post request to backend
   http
@@ -32,6 +75,7 @@ function sendThought() {
       nickname: isAnonymous ? undefined : username.value,
       title: title.value,
       content: content.value,
+      media_ids: mediaIds,
     })
     .then((res) => {
       loading.value = false
@@ -94,6 +138,11 @@ function sendThought() {
         v-model="content"
         required
       />
+    </div>
+
+    <div class="grid w-full max-w-sm items-center gap-1.5">
+      <Label for="picture">Picture</Label>
+      <Input id="picture" type="file" multiple accept="image/*" :onchange="onFileChange" />
     </div>
 
     <div v-if="error">
