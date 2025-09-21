@@ -77,9 +77,8 @@ async function sendThought() {
       content: content.value,
       media_ids: mediaIds,
     })
-    .then((res) => {
+    .then(() => {
       loading.value = false
-      console.log(res)
 
       // if successful, redirect to the home page
       router.push('/')

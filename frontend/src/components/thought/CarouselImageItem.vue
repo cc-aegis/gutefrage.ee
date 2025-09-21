@@ -8,11 +8,9 @@ const props = defineProps<{
 
 const dragged = ref(false)
 const mdown = () => {
-  console.log('mdown')
   dragged.value = true
 }
 const mup = () => {
-  console.log('mup')
   dragged.value = false
 }
 </script>
