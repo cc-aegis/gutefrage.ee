@@ -1,7 +1,6 @@
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
-use crate::setup::Minio;
-use minio::s3::types::S3Api;
+use crate::minio::Minio;
 use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
@@ -87,12 +86,9 @@ pub async fn post_thought(
 
     // validate media ids
     for media_id in &media_ids {
-        minio
-            .client
-            .get_object(minio.bucket.clone(), media_id)
-            .send()
-            .await
-            .map_err(|_| BadRequest(RESPONSE_MEDIA_NOT_FOUND))?;
+        if !minio.has_object(media_id).await {
+            return Err(BadRequest(RESPONSE_MEDIA_NOT_FOUND));
+        }
     }
 
     let new_thought = thought::ActiveModel {

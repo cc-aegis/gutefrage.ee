@@ -1,4 +1,4 @@
-use crate::setup::Minio;
+use crate::minio::Minio;
 use http::Method;
 use rand::Rng;
 use rocket::{State, get, serde::json::Json};
@@ -19,11 +19,9 @@ struct RequestResult {
 pub async fn request_presigned_url(minio: &State<Minio>) -> Json<RequestResult> {
     let id = gen_u128_identifier();
     let url = minio
-        .client
-        .get_presigned_object_url(minio.bucket.clone(), &id, Method::PUT)
-        .send()
+        .generate_presigned_object_url(&id, Method::PUT)
         .await
-        .unwrap()
-        .url;
+        .unwrap();
+
     Json(RequestResult { url, id })
 }

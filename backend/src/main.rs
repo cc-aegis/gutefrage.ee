@@ -1,4 +1,5 @@
 mod entities;
+mod minio;
 mod routes;
 mod setup;
 
@@ -38,6 +39,7 @@ mod tests {
                 upvotes: 0,
                 downvotes: 0,
                 content: String::from("Lorem ipsum dolor sit amet"),
+                media_ids: Vec::new(),
                 created_at: Default::default(),
                 title: String::from("creative title"),
             }]])
@@ -51,6 +53,7 @@ mod tests {
                 upvotes: 0,
                 downvotes: 0,
                 content: String::from("Lorem ipsum dolor sit amet"),
+                media_ids: Vec::new(),
                 created_at: Default::default(),
                 title: String::from("creative title"),
             })
