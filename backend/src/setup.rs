@@ -66,5 +66,27 @@ pub async fn set_up_storage() -> Minio {
         client.create_bucket(&bucket).send().await.unwrap();
     }
 
+    // allow public read of usergenerated content bucket
+    let config = format!(
+        r#"{{
+            "Version": "2012-10-17",
+            "Statement": [
+                {{
+                    "Action": ["s3:GetObject"],
+                    "Effect": "Allow",
+                    "Principal": {{"AWS": ["*"]}},
+                    "Resource": ["arn:aws:s3:::{0}/*"]
+                }}
+            ]
+        }}"#,
+        &bucket
+    );
+    client
+        .put_bucket_policy(&bucket)
+        .config(config.to_owned())
+        .send()
+        .await
+        .unwrap();
+
     Minio { client, bucket }
 }
