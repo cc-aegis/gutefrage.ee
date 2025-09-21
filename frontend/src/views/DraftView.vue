@@ -34,7 +34,7 @@ function onFileChange(e: Event) {
 
 async function uploadMedia() {
   const files = mediaItems.value
-  if (!files) return
+  if (!files) return []
   const promises = files.map((file) => {
     return new Promise<string>((resolve, reject) => {
       http.get('/request_presigned_url').then((res) => {
