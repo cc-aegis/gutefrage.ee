@@ -57,6 +57,7 @@ const created_ago = computed(() => humanReadableTimestamp(props.thought.created_
         </TooltipWrapper>
       </div>
       <p class="wrap-anywhere">{{ thought.content }}</p>
+      <img v-for="media_url in thought.media_ids" :key="media_url" :src="media_url" />
       <div class="flex justify-between pt-2">
         <VoteButtons :likes="thought.upvotes" :dislikes="thought.downvotes" :postid="thought.id" />
         <!-- <span>placeholder for comment feature</span> -->
