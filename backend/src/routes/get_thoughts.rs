@@ -20,7 +20,7 @@ pub async fn get_thoughts(
         thought
             .media_ids
             .iter_mut()
-            .for_each(|id| *id = format!("{}/{}/{}", minio.endpoint, minio.bucket, id))
+            .for_each(|id| *id = minio.generate_object_url(id))
     });
     Json(thoughts)
 }

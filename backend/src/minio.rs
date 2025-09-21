@@ -3,6 +3,7 @@ use minio::s3::{Client, error::Error, types::S3Api};
 
 pub enum MinioClient {
     DefaultClient(Client),
+    #[allow(dead_code)]
     MockClient(MockClient),
 }
 
@@ -22,6 +23,8 @@ impl Minio {
             endpoint,
         }
     }
+
+    #[cfg(test)]
     pub fn mock() -> Self {
         Minio {
             client: MinioClient::MockClient(MockClient),
@@ -56,5 +59,9 @@ impl Minio {
                 Ok("https://www.youtube.com/watch?v=dQw4w9WgXcQ".to_string())
             }
         }
+    }
+
+    pub fn generate_object_url(&self, id: &str) -> String {
+        format!("{}/{}/{}", self.endpoint, self.bucket, id)
     }
 }
