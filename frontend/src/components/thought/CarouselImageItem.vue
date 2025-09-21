@@ -19,7 +19,7 @@ const mup = () => {
 
 <template>
   <CarouselItem
-    class="pl-4 basis-2/3 group max-h-60 nth-last-[1]:pr-4"
+    class="pl-4 basis-1/2 group h-60 nth-last-[1]:pr-4"
     :data-dragged="dragged"
     :onmousedown="mdown"
     :onmouseup="mup"
@@ -27,7 +27,7 @@ const mup = () => {
   >
     <img
       :src="props.url"
-      class="rounded-lg border border-border group-data-[dragged=true]:scale-95 transition-all h-full"
+      class="object-contain rounded-lg border border-border group-data-[dragged=true]:scale-95 transition-all max-h-full"
     />
   </CarouselItem>
 </template>
