@@ -1,0 +1,36 @@
+{
+  "navigation": {
+    "about": "Rreth"
+  },
+  "menu": {
+    "language": {
+      "menu-option": "Ndrysho gjuhën",
+      "options-label": "Gjuhët e disponueshme",
+      "options": {
+        "en": "Anglisht",
+        "ee": "Estonisht",
+        "de": "Gjermanisht",
+        "jp": "Japonisht",
+        "sq": "Shqip"
+      }
+    }
+  },
+  "home": {
+    "new-thought": "mendim i ri"
+  },
+  "draft": {
+    "title": "Krijo një mendim të ri",
+    "name": {
+      "label": "Emri",
+      "placeholder": "Shkruaj emrin tënd këtu"
+    },
+    "anonymous": {
+      "label": "Anonim?"
+    },
+    "content": {
+      "label": "Përmbajtja",
+      "placeholder": "Shkruaj mendimet e tua këtu."
+    },
+    "submit": "Dërgo"
+  }
+}

@@ -1,17 +1,18 @@
 {
   "navigation": {
-    "home-tooltip": "ホームページへ移動",
+    "home-tooltip": "ホームに移動",
     "about": "gutefrage.eeについて"
   },
   "menu": {
     "language": {
-      "menu-option": "言語",
+      "menu-option": "言語設定",
       "options-label": "表示言語",
       "options": {
         "en": "英語",
         "ee": "エストニア語",
         "de": "ドイツ語",
-        "jp": "日本語"
+        "jp": "日本語",
+        "sq": "アルバニア語"
       }
     }
   },
@@ -23,7 +24,7 @@
         "label": "投稿者"
       },
       "time": {
-        "now": "今ごろ"
+        "now": "たった今"
       }
     }
   },

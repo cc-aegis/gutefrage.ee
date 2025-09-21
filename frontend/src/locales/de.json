@@ -1,17 +1,18 @@
 {
   "navigation": {
-    "home-tooltip": "Zur Startseite gehen",
-    "about": "infos"
+    "home-tooltip": "Zur Startseite",
+    "about": "Über uns"
   },
   "menu": {
     "language": {
-      "menu-option": "Sprache ändern",
+      "menu-option": "Sprache wechseln",
       "options-label": "Verfügbare Sprachen",
       "options": {
         "en": "Englisch",
         "ee": "Estnisch",
         "de": "Deutsch",
-        "jp": "Japanisch"
+        "jp": "Japanisch",
+        "sq": "Albanisch"
       }
     }
   },
@@ -23,26 +24,26 @@
         "label": "Von"
       },
       "time": {
-        "now": "jetzt"
+        "now": "eben gerade"
       }
     }
   },
   "draft": {
-    "prompt": "Einen neuen Gedanken erstellen",
+    "prompt": "Neuen Gedanken erstellen",
     "name": {
-      "label": "Name",
-      "placeholder": "Geben Sie hier Ihren Namen ein."
+      "label": "Spitzname",
+      "placeholder": "Hier Spitznamen eingeben."
     },
     "anonymous": {
       "label": "Anonym?"
     },
     "title": {
       "label": "Titel",
-      "placeholder": "Geben Sie hier Ihren Titel ein."
+      "placeholder": "Hier Titel eingeben."
     },
     "content": {
       "label": "Inhalt",
-      "placeholder": "Geben Sie hier Ihre Gedanken ein."
+      "placeholder": "Hier Gedanken eingeben."
     },
     "submit": "Absenden"
   },

@@ -8,16 +8,18 @@ import en from "@/locales/en.json"
 import ee from "@/locales/ee.json"
 import de from "@/locales/de.json"
 import jp from "@/locales/jp.json"
+import sq from "@/locales/sq.json"
 
-// translation files are ai generated
+// estonian translation is ai-generated
 const i18n = createI18n({
   locale: 'en',
-  fallbackLocale: 'ee',
+  fallbackLocale: 'en',
   messages: {
     en,
     ee,
     de,
-    jp
+    jp,
+    sq,
   }
 })
 

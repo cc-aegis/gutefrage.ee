@@ -35,6 +35,9 @@ import { LanguagesIcon } from 'lucide-vue-next'
         <DropdownMenuRadioItem value="jp">{{
           $t('menu.language.options.jp')
         }}</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="sq">{{
+            $t('menu.language.options.sq')
+          }}</DropdownMenuRadioItem>
       </DropdownMenuRadioGroup>
     </DropdownMenuContent>
   </DropdownMenu>
