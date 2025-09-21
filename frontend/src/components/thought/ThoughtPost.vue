@@ -4,6 +4,7 @@ import TooltipWrapper from '../ui/TooltipWrapper.vue'
 import VoteButtons from './VoteButtons.vue'
 import type { thoughtType } from './types'
 import { computed } from 'vue'
+import ThoughtImages from './ThoughtImages.vue'
 
 const { t: trans } = useI18n()
 
@@ -56,8 +57,8 @@ const created_ago = computed(() => humanReadableTimestamp(props.thought.created_
           <span>{{ created_ago }}</span>
         </TooltipWrapper>
       </div>
-      <p class="wrap-anywhere">{{ thought.content }}</p>
-      <img v-for="media_url in thought.media_ids" :key="media_url" :src="media_url" />
+      <p v-if="thought.content.trim() !== ''" class="wrap-anywhere pb-2">{{ thought.content }}</p>
+      <ThoughtImages :media_urls="thought.media_ids" />
       <div class="flex justify-between pt-2">
         <VoteButtons :likes="thought.upvotes" :dislikes="thought.downvotes" :postid="thought.id" />
         <!-- <span>placeholder for comment feature</span> -->
