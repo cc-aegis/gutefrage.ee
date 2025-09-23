@@ -82,6 +82,7 @@ backend-format-job:
   dependencies: []
   script:
     - cd backend
+    - rustup component add rustfmt
     - cargo fmt
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -96,6 +97,7 @@ backend-migration-format-job:
   dependencies: []
   script:
     - cd backend/migration
+    - rustup component add rustfmt
     - cargo fmt
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -137,8 +139,11 @@ backend-migrations-lint-job:
 frontend-build-job:
   image: node:latest
   stage: build
-  dependencies:
-    - frontend-dependency-job
+  needs:
+    - job: frontend-dependency-job
+      artifacts: true
+    - job: frontend-format-job
+    - job: frontend-lint-job
   script:
     - cd frontend
     - npm run build
@@ -165,7 +170,10 @@ backend-build-job:
   image: rust:latest
   stage: build
   needs:
+    - backend-format-job
     - backend-lint-job
+    - backend-migration-format-job
+    - backend-migrations-lint-job
   script:
     - cd backend
     - cargo build
