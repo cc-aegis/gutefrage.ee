@@ -3,10 +3,11 @@ use minio::s3::{Client, error::Error, types::S3Api};
 
 pub enum MinioClient {
     DefaultClient(Client),
-    #[allow(dead_code)]
+    #[cfg(test)]
     MockClient(MockClient),
 }
 
+#[cfg(test)]
 pub struct MockClient;
 
 pub struct Minio {
@@ -40,6 +41,7 @@ impl Minio {
                 .send()
                 .await
                 .is_ok(),
+            #[cfg(test)]
             MinioClient::MockClient(_) => false,
         }
     }
@@ -55,6 +57,7 @@ impl Minio {
                 .send()
                 .await
                 .map(|res| res.url),
+            #[cfg(test)]
             MinioClient::MockClient(_) => {
                 Ok("https://www.youtube.com/watch?v=dQw4w9WgXcQ".to_string())
             }
