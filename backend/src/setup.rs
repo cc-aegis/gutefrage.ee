@@ -1,14 +1,17 @@
+use crate::minio::Minio;
 use dotenv::dotenv;
 use minio::s3::Client;
 use minio::s3::creds::StaticProvider;
 use minio::s3::response::BucketExistsResponse;
 use minio::s3::types::S3Api;
+#[cfg(test)]
+use rocket::Route;
 use rocket_cors::AllowedOrigins;
 use rocket_cors::Cors;
 use sea_orm::*;
 use std::env;
-
-use crate::minio::Minio;
+#[cfg(test)]
+use std::sync::Arc;
 
 pub(super) async fn set_up_db() -> Result<DatabaseConnection, DbErr> {
     dotenv().ok();
@@ -68,7 +71,7 @@ pub async fn set_up_storage() -> Minio {
         client.create_bucket(&bucket).send().await.unwrap();
     }
 
-    // allow public read of usergenerated content bucket
+    // allow public read of user-generated content bucket
     let config = format!(
         r#"{{
             "Version": "2012-10-17",
@@ -91,4 +94,19 @@ pub async fn set_up_storage() -> Minio {
         .unwrap();
 
     Minio::from(client, bucket, endpoint)
+}
+
+#[cfg(test)]
+pub fn set_up_mock_client(
+    db: MockDatabase,
+    minio: Minio,
+    routes: impl Into<Vec<Route>>,
+) -> (rocket::local::blocking::Client, DatabaseConnection) {
+    let db = Arc::new(MockDatabaseConnection::new(db));
+    let rocket = rocket::build()
+        .manage(DatabaseConnection::MockDatabaseConnection(Arc::clone(&db)))
+        .manage(minio)
+        .mount("/", routes);
+    let client = rocket::local::blocking::Client::tracked(rocket).unwrap();
+    (client, DatabaseConnection::MockDatabaseConnection(db))
 }

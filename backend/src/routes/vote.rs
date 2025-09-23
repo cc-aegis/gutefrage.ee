@@ -54,16 +54,16 @@ mod tests {
     use crate::minio::Minio;
     use crate::routes;
     use crate::routes::vote::VoteBody;
+    use crate::setup::set_up_mock_client;
     use crate::vote;
     use rocket::http::Status;
-    use rocket::local::blocking::Client;
     use rocket::serde::json::serde_json;
     use rocket::uri;
-    use sea_orm::{DatabaseBackend, DatabaseConnection, MockDatabase, MockExecResult, Transaction};
+    use sea_orm::{DatabaseBackend, MockDatabase, MockExecResult, Transaction};
 
     #[async_std::test]
     async fn test_vote() {
-        let thought = vec![thought::Model {
+        let thoughts = vec![thought::Model {
             id: 1,
             upvotes: 1,
             ..Default::default()
@@ -72,26 +72,13 @@ mod tests {
             post_id: 1,
             vote_type: "upvote",
         };
-        let db: DatabaseConnection = MockDatabase::new(DatabaseBackend::Postgres)
-            .append_query_results([thought.clone()])
+        let db = MockDatabase::new(DatabaseBackend::Postgres)
+            .append_query_results([thoughts])
             .append_exec_results([MockExecResult {
                 last_insert_id: 1,
                 rows_affected: 1,
-            }])
-            .into_connection();
-        // TODO: refactor
-        let db_clone = match &db {
-            DatabaseConnection::MockDatabaseConnection(db) => {
-                DatabaseConnection::MockDatabaseConnection(db.clone())
-            }
-            _ => unreachable!(),
-        };
-        let minio = Minio::mock();
-        let rocket = rocket::build()
-            .manage(db_clone)
-            .manage(minio)
-            .mount("/", routes![vote]);
-        let client = Client::tracked(rocket).expect("valid rocket instance");
+            }]);
+        let (client, db) = set_up_mock_client(db, Minio::mock(), routes![vote]);
         let response = client
             .patch(uri!(super::vote))
             .body(serde_json::to_string(&request_body).unwrap())
