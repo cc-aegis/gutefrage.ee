@@ -40,17 +40,18 @@ function humanReadableTimestamp(timestamp: Date): string {
   return timestamp.toLocaleDateString()
 }
 const created_ago = computed(() => humanReadableTimestamp(props.thought.created_at))
+const poster = props.thought.nickname ?? trans('home.thought.anonymous')
 </script>
 
 <template>
-  <div class="bg-white border rounded-xl p-4 flex gap-4">
-    <div><div class="w-12 h-12 border rounded-full bg-gray-100" /></div>
+  <div class="bg-card border rounded-xl p-4 flex gap-4">
+    <div><div class="w-12 h-12 border rounded-full bg-background" /></div>
     <div class="flex flex-col grow">
-      <div class="text-gray-800 space-x-1 wrap-anywhere">
-        <span class="font-semibold text-black">{{ thought.title }}</span>
+      <div class="text-muted-foreground space-x-1 wrap-anywhere">
+        <span class="font-semibold text-foreground">{{ thought.title }}</span>
         <span class="font-bold">&centerdot;</span>
-        <TooltipWrapper :tooltip="$t('home.thought.nickname.label') + ' ' + thought.nickname">
-          <span>{{ thought.nickname ?? $t('home.thought.anonymous') }}</span>
+        <TooltipWrapper :tooltip="$t('home.thought.nickname.label') + ' ' + poster">
+          <span>{{ poster }}</span>
         </TooltipWrapper>
         <span class="font-bold">&centerdot;</span>
         <TooltipWrapper :tooltip="props.thought.created_at.toLocaleString()">

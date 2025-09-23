@@ -72,8 +72,6 @@
 
 body {
   min-height: 100vh;
-  color: var(--color-text);
-  background: var(--color-background);
   transition:
     color 0.5s,
     background-color 0.5s;
@@ -125,24 +123,24 @@ body {
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  --background: oklch(0.2 0.03 269.36);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
+  --card: oklch(0.26 0.03 263.78);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
+  --popover: oklch(0.26 0.03 263.78);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.985 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  --secondary: oklch(0.44 0.06 268.64);
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.67 0.183 249);
-  --accent: oklch(0.269 0 0);
+  --muted: oklch(0.44 0.06 268.64);
+  --muted-foreground: oklch(0.71 0.02 261.75);
+  --accent: oklch(0.44 0.06 268.64);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.396 0.141 25.723);
   --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
+  --border: oklch(0.33 0.03 268.05);
+  --input: oklch(0.44 0.06 268.64);
   --ring: oklch(0.439 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
@@ -153,9 +151,9 @@ body {
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent: oklch(0.44 0.06 268.64);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
+  --sidebar-border: oklch(0.44 0.06 268.64);
   --sidebar-ring: oklch(0.439 0 0);
 }
 
@@ -164,8 +162,13 @@ body {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground bg-background;
   }
+}
+
+/* apply background in darkmode outside of default viewbox e.g. when overscrolling boundaries */
+:root:has(.dark) {
+  background: oklch(0.2 0.03 269.36);
 }
 
 /* workaround for https://github.com/tailwindlabs/tailwindcss/discussions/17225 */

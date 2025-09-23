@@ -14,6 +14,15 @@
         "jp": "Japanese",
         "sq": "Albanian"
       }
+    },
+    "theme": {
+      "menu-option": "Change theme",
+      "options-label": "Available options",
+      "options": {
+        "light": "light",
+        "dark": "dark",
+        "default": "default"
+      }
     }
   },
   "home": {
@@ -66,7 +75,7 @@
     },
     "thought-too-short": {
       "title": "Thought too short",
-      "description": "Thought must at least have one character."
+      "description": "Thoughts without attachment must at least have one character."
     },
     "thought-too-long": {
       "title": "Thought too long",

@@ -38,30 +38,30 @@ watch(likeState, async (newLikeState, oldLikeState) => {
 </script>
 
 <template>
-  <div class="flex space-x-4 items-center">
+  <div class="flex space-x-4 items-center text-background">
     <Button
       @click="likeState = likeState === 'upvote' ? null : 'upvote'"
       variant="ghost"
       size="icon"
-      class="rounded-l-2xl focus-visible:ring-orange-200"
+      class="group rounded-l-2xl focus-visible:ring-orange-400 data-[pressed=true]:bg-orange-100 dark:data-[pressed=true]:bg-orange-950/50"
       :disabled="disableVoting"
+      :data-pressed="likeState === 'upvote'"
     >
       <ThumbsUp
-        :data-pressed="likeState === 'upvote'"
-        class="size-6 fill-white data-[pressed=true]:fill-orange-200"
+        class="size-6 fill-card stroke-orange-400 group-data-[pressed=true]:fill-orange-400 group-data-[pressed=true]:stroke-orange-400"
       />
     </Button>
-    <span class="text-gray-800 font-medium">{{ score + ownScoreEffect }}</span>
+    <span class="font-medium text-secondary-foreground">{{ score + ownScoreEffect }}</span>
     <Button
       @click="likeState = likeState === 'downvote' ? null : 'downvote'"
       variant="ghost"
       size="icon"
-      class="rounded-r-2xl focus-visible:ring-purple-200"
+      class="group rounded-r-2xl focus-visible:ring-purple-400 data-[pressed=true]:bg-purple-200 dark:data-[pressed=true]:bg-purple-950/50"
       :disabled="disableVoting"
+      :data-pressed="likeState === 'downvote'"
     >
       <ThumbsDown
-        :data-pressed="likeState === 'downvote'"
-        class="size-6 fill-white data-[pressed=true]:fill-purple-200"
+        class="size-6 fill-card stroke-purple-400 group-data-[pressed=true]:fill-purple-400 group-data-[pressed=true]:stroke-purple-400"
       />
     </Button>
   </div>

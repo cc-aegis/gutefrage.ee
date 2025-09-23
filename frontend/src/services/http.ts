@@ -1,8 +1,8 @@
 import axios from 'axios'
 
 export default axios.create({
-  baseURL: 'http://localhost:8000', // hardcode for now
+  baseURL: import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000",
   params: {
-    // API params go here
-  },
-})
+    // API params - if we had some - would go here
+  }
+});

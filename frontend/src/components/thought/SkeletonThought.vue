@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 </script>
 
 <template>
-  <div class="bg-white border rounded-xl p-4 flex gap-4">
+  <div class="bg-card border rounded-xl p-4 flex gap-4">
     <div><Skeleton class="w-12 h-12 border rounded-full" /></div>
     <div class="flex flex-col grow gap-4">
       <div class="flex flex-row gap-2">

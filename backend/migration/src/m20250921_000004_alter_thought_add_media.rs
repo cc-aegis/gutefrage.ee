@@ -13,7 +13,8 @@ impl MigrationTrait for Migration {
                     .add_column(
                         ColumnDef::new(Alias::new("media_ids"))
                             .array(ColumnType::String(Default::default()))
-                            .not_null(),
+                            .not_null()
+                            .default(SimpleExpr::Value(Value::Array(ArrayType::String, Some(Box::new(Vec::new()))))),
                     )
                     .to_owned(),
             )

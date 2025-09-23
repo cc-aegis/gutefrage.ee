@@ -14,6 +14,15 @@
         "jp": "Jaapani keel",
         "sq": "Albaania keel"
       }
+    },
+    "theme": {
+      "menu-option": "Muuda teemat",
+      "options-label": "Saadaolevad keeled",
+      "options": {
+        "light": "hele",
+        "dark": "tume",
+        "default": "vaikimisi"
+      }
     }
   },
   "home": {
@@ -66,7 +75,7 @@
     },
     "thought-too-short": {
       "title": "Mõte on liiga lühike",
-      "description": "Mõte peab sisaldama vähemalt ühte tähemärki."
+      "description": "Mõte peab sisaldama vähemalt ühte tähemärki või omama lisatud fail."
     },
     "thought-too-long": {
       "title": "Mõte on liiga pikk",

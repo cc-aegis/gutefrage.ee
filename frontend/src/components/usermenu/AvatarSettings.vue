@@ -2,14 +2,15 @@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import LanguageSelection from './LanguageSelection.vue'
 import { CircleUserIcon } from 'lucide-vue-next'
+import ThemeSelection from './ThemeSelection.vue'
 </script>
 
 <template>
   <div class="z-70">
     <Popover>
       <PopoverTrigger class="rounded-full">
-        <div class="size-16 border rounded-full bg-gray-100 flex justify-center items-center">
-          <CircleUserIcon class="size-10 text-gray-400" />
+        <div class="size-16 border rounded-full bg-secondary flex justify-center items-center">
+          <CircleUserIcon class="size-10 text-muted-foreground" />
         </div>
       </PopoverTrigger>
       <PopoverContent
@@ -26,8 +27,9 @@ import { CircleUserIcon } from 'lucide-vue-next'
           <div class="size-16" aria-label="spacer for profile picture" />
         </div>
 
-        <div class="p-3 w-full flex flex-col justify-stretch">
+        <div class="p-3 gap-3 w-full flex flex-col justify-stretch">
           <LanguageSelection />
+          <ThemeSelection />
         </div>
       </PopoverContent>
     </Popover>
