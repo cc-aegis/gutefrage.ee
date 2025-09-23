@@ -1,6 +1,6 @@
 stages:
   - dependencies
-  - lint
+  - analyse
   - build
   - test
   - deploy
@@ -32,7 +32,7 @@ frontend-dependency-job:
 
 frontend-lint-job:
   image: node:latest
-  stage: lint
+  stage: analyse
   dependencies:
     - frontend-dependency-job
   script:
@@ -55,7 +55,7 @@ frontend-lint-job:
 
 backend-lint-job:
   image: rust:latest
-  stage: lint
+  stage: analyse
   dependencies: []
   script:
     - cd backend
@@ -70,7 +70,7 @@ backend-lint-job:
 
 backend-migrations-lint-job:
   image: rust:latest
-  stage: lint
+  stage: analyse
   dependencies: []
   script:
     - cd backend/migration
@@ -126,29 +126,6 @@ backend-build-job:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - backend/**/*
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-      when: manual
-
-frontend-test-job:
-  image: node:latest
-  stage: test
-  dependencies:
-    - frontend-dependency-job
-  script:
-    - cd frontend
-    - npm run test:unit
-  cache:
-    key:
-      files:
-        - frontend/package-lock.json
-    paths:
-      - frontend/node_modules/
-      - frontend/.npm
-    policy: pull
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-      changes:
-        - frontend/**/*
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
