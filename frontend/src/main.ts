@@ -4,11 +4,11 @@ import { createApp } from 'vue'
 import { createI18n } from 'vue-i18n'
 import App from './App.vue'
 import router from './router'
-import en from "@/locales/en.json"
-import ee from "@/locales/ee.json"
-import de from "@/locales/de.json"
-import jp from "@/locales/jp.json"
-import sq from "@/locales/sq.json"
+import en from '@/locales/en.json'
+import ee from '@/locales/ee.json'
+import de from '@/locales/de.json'
+import jp from '@/locales/jp.json'
+import sq from '@/locales/sq.json'
 
 // estonian translation is ai-generated
 const i18n = createI18n({
@@ -20,7 +20,7 @@ const i18n = createI18n({
     de,
     jp,
     sq,
-  }
+  },
 })
 
 const app = createApp(App)
