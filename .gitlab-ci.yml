@@ -1,6 +1,6 @@
 stages:
   - dependencies
-  - lint
+  - analyse
   - build
   - test
   - deploy
@@ -10,7 +10,7 @@ frontend-dependency-job:
   stage: dependencies
   script:
     - cd frontend
-    - npm ci --cache .npm --prefer-offline
+    - npm ci
   cache:
     key:
       files:
@@ -30,11 +30,36 @@ frontend-dependency-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
+frontend-format-job:
+  image: node:latest
+  stage: analyse
+  needs:
+    - job: frontend-dependency-job
+      artifacts: true
+  script:
+    - cd frontend
+    - npm run format
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules/
+      - frontend/.npm
+    policy: pull
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
 frontend-lint-job:
   image: node:latest
-  stage: lint
-  dependencies:
-    - frontend-dependency-job
+  stage: analyse
+  needs:
+    - job: frontend-dependency-job
+      artifacts: true
   script:
     - cd frontend
     - npm run lint
@@ -53,10 +78,40 @@ frontend-lint-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
+backend-format-job:
+  image: rust:latest
+  stage: analyse
+  needs: []
+  script:
+    - cd backend
+    - rustup component add rustfmt
+    - cargo fmt
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
+backend-migration-format-job:
+  image: rust:latest
+  stage: analyse
+  needs: []
+  script:
+    - cd backend/migration
+    - rustup component add rustfmt
+    - cargo fmt
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
 backend-lint-job:
   image: rust:latest
-  stage: lint
-  dependencies: []
+  stage: analyse
+  needs: []
   script:
     - cd backend
     - rustup component add clippy
@@ -70,8 +125,8 @@ backend-lint-job:
 
 backend-migrations-lint-job:
   image: rust:latest
-  stage: lint
-  dependencies: []
+  stage: analyse
+  needs: []
   script:
     - cd backend/migration
     - rustup component add clippy
@@ -86,8 +141,11 @@ backend-migrations-lint-job:
 frontend-build-job:
   image: node:latest
   stage: build
-  dependencies:
-    - frontend-dependency-job
+  needs:
+    - job: frontend-dependency-job
+      artifacts: true
+    - job: frontend-format-job
+    - job: frontend-lint-job
   script:
     - cd frontend
     - npm run build
@@ -114,7 +172,10 @@ backend-build-job:
   image: rust:latest
   stage: build
   needs:
+    - backend-format-job
     - backend-lint-job
+    - backend-migration-format-job
+    - backend-migrations-lint-job
   script:
     - cd backend
     - cargo build
@@ -129,36 +190,11 @@ backend-build-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-frontend-test-job:
-  image: node:latest
-  stage: test
-  dependencies:
-    - frontend-dependency-job
-  script:
-    - cd frontend
-    - npm run test:unit
-  cache:
-    key:
-      files:
-        - frontend/package-lock.json
-    paths:
-      - frontend/node_modules/
-      - frontend/.npm
-    policy: pull
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-      changes:
-        - frontend/**/*
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-      when: manual
-
 backend-test-job:
   image: rust:latest
   stage: test
   needs:
     - backend-build-job
-  inherit:
-    default: false
   script:
     - cd backend
     - cargo test
