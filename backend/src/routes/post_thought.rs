@@ -10,7 +10,8 @@ use std::ops::RangeInclusive;
 
 const ACCEPTED_NICKNAME_LENGTH: RangeInclusive<usize> = 3..=40;
 const ACCEPTED_TITLE_LENGTH: RangeInclusive<usize> = 1..=80;
-const ACCEPTED_THOUGHT_LENGTH: RangeInclusive<usize> = 1..=480;
+const ACCEPTED_THOUGHT_LENGTH_WITHOUT_ATTACHMENTS: RangeInclusive<usize> = 1..=480;
+const ACCEPTED_THOUGHT_LENGTH_WITH_ATTACHMENTS: RangeInclusive<usize> = 0..=480;
 
 const RESPONSE_NICKNAME_TOO_SHORT: &str = "nickname-too-short";
 const RESPONSE_NICKNAME_TOO_LONG: &str = "nickname-too-long";
@@ -79,7 +80,10 @@ pub async fn post_thought(
 
     let content = validate_str_length(
         &content,
-        ACCEPTED_THOUGHT_LENGTH,
+        match media_ids.as_slice() {
+            [] => ACCEPTED_THOUGHT_LENGTH_WITHOUT_ATTACHMENTS,
+            [_, ..] => ACCEPTED_THOUGHT_LENGTH_WITH_ATTACHMENTS,
+        },
         BadRequest(RESPONSE_THOUGHT_TOO_SHORT),
         BadRequest(RESPONSE_THOUGHT_TOO_LONG),
     )?;
