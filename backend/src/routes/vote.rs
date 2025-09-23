@@ -1,13 +1,13 @@
-use sea_orm::ColumnTrait;
-use sea_orm::QueryFilter;
-use rocket::{patch, State};
+use crate::entities::prelude::Thought;
+use crate::entities::thought;
 use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
-use sea_orm::{DatabaseConnection, EntityTrait};
+use rocket::{State, patch};
+use sea_orm::ColumnTrait;
+use sea_orm::QueryFilter;
 use sea_orm::prelude::Expr;
-use crate::entities::prelude::Thought;
-use crate::entities::thought;
+use sea_orm::{DatabaseConnection, EntityTrait};
 
 const RESPONSE_INVALID_VOTE_TYPE: &str = "invalid-vote-type";
 
@@ -22,7 +22,10 @@ struct VoteBody<'a> {
 
 #[allow(private_interfaces)]
 #[patch("/vote", data = "<input>")]
-pub async fn vote(db: &State<DatabaseConnection>, input: Json<VoteBody<'_>>) -> Result<(), BadRequest<&'static str>> {
+pub async fn vote(
+    db: &State<DatabaseConnection>,
+    input: Json<VoteBody<'_>>,
+) -> Result<(), BadRequest<&'static str>> {
     let VoteBody { post_id, vote_type } = input.into_inner();
     let (col, expr) = match vote_type {
         "upvote" => (

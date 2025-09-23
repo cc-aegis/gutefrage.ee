@@ -76,6 +76,34 @@ frontend-lint-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
+backend-format-job:
+  image: rust:latest
+  stage: analyse
+  dependencies: []
+  script:
+    - cd backend
+    - cargo fmt
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
+backend-migration-format-job:
+  image: rust:latest
+  stage: analyse
+  dependencies: []
+  script:
+    - cd backend/migration
+    - cargo fmt
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
 backend-lint-job:
   image: rust:latest
   stage: analyse
@@ -157,8 +185,6 @@ backend-test-job:
   stage: test
   needs:
     - backend-build-job
-  inherit:
-    default: false
   script:
     - cd backend
     - cargo test
