@@ -6,7 +6,7 @@
       alt="background"
     />
     <div
-      class="top-0 left-0 right-0 bottom-0 absolute bg-gradient-to-b from-white/80 to-[#ececea] backdrop-blur-3xl"
+      class="top-0 left-0 right-0 bottom-0 absolute bg-gradient-to-b from-background/80 to-background backdrop-blur-3xl"
     />
   </div>
 </template>

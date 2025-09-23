@@ -14,6 +14,15 @@
         "jp": "日本語",
         "sq": "アルバニア語"
       }
+    },
+    "theme": {
+      "menu-option": "表示設定",
+      "options-label": "表示設定",
+      "options": {
+        "light": "ライト",
+        "dark": "ダーク",
+        "default": "デバイス"
+      }
     }
   },
   "home": {
