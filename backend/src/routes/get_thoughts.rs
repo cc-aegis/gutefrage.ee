@@ -30,11 +30,11 @@ mod tests {
     use crate::entities::thought;
     use crate::minio::Minio;
     use crate::routes::get_thoughts::get_thoughts;
+    use crate::setup::set_up_mock_client;
     use rocket::http::Status;
-    use rocket::local::blocking::Client;
     use rocket::serde::json::Json;
     use rocket::{routes, uri};
-    use sea_orm::{DatabaseBackend, DatabaseConnection, MockDatabase};
+    use sea_orm::{DatabaseBackend, MockDatabase};
 
     #[async_std::test]
     async fn test_get_thoughts() {
@@ -42,25 +42,17 @@ mod tests {
             thought::Model {
                 id: 1,
                 content: String::from("test"),
-                media_ids: Vec::new(),
                 ..Default::default()
             },
             thought::Model {
                 id: 2,
                 content: String::from("another test"),
-                media_ids: Vec::new(),
                 ..Default::default()
             },
         ];
-        let db: DatabaseConnection = MockDatabase::new(DatabaseBackend::Postgres)
-            .append_query_results([all_thoughts.clone()])
-            .into_connection();
-        let minio = Minio::mock();
-        let rocket = rocket::build()
-            .manage(db)
-            .manage(minio)
-            .mount("/", routes![get_thoughts]);
-        let client = Client::tracked(rocket).expect("valid rocket instance");
+        let db = MockDatabase::new(DatabaseBackend::Postgres)
+            .append_query_results([all_thoughts.clone()]);
+        let (client, _) = set_up_mock_client(db, Minio::mock(), routes![get_thoughts]);
         let response = client.get(uri!(super::get_thoughts)).dispatch();
         assert_eq!(response.status(), Status::Ok);
         assert_eq!(
