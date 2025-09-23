@@ -30,6 +30,29 @@ frontend-dependency-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
+frontend-format-job:
+  image: node:latest
+  stage: analyse
+  dependencies:
+    - frontend-dependency-job
+  script:
+    - cd frontend
+    - npm run format
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules/
+      - frontend/.npm
+    policy: pull
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
 frontend-lint-job:
   image: node:latest
   stage: analyse
