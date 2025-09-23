@@ -66,7 +66,7 @@
     },
     "thought-too-short": {
       "title": "Mõte on liiga lühike",
-      "description": "Mõte peab sisaldama vähemalt ühte tähemärki."
+      "description": "Mõte peab sisaldama vähemalt ühte tähemärki või omama lisatud fail."
     },
     "thought-too-long": {
       "title": "Mõte on liiga pikk",

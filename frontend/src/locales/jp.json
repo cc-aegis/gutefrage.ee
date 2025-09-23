@@ -66,11 +66,11 @@
     },
     "thought-too-short": {
       "title": "考えは短すぎる",
-      "description": "考えは１文字以上４８０文字以下であることが必要です。"
+      "description": "添付ファイル無し考えは１文字以上であることが必要です。"
     },
     "thought-too-long": {
       "title": "考えは長すぎる",
-      "description": "考えは１文字以上４８０文字以下であることが必要です。"
+      "description": "考えは４８０文字以下であることが必要です。"
     },
     "invalid-request-error": {
       "title": "Invalid Request Error",
