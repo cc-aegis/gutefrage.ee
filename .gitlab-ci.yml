@@ -81,7 +81,7 @@ frontend-lint-job:
 backend-format-job:
   image: rust:latest
   stage: analyse
-  dependencies: []
+  needs: []
   script:
     - cd backend
     - rustup component add rustfmt
@@ -96,7 +96,7 @@ backend-format-job:
 backend-migration-format-job:
   image: rust:latest
   stage: analyse
-  dependencies: []
+  needs: []
   script:
     - cd backend/migration
     - rustup component add rustfmt
@@ -111,7 +111,7 @@ backend-migration-format-job:
 backend-lint-job:
   image: rust:latest
   stage: analyse
-  dependencies: []
+  needs: []
   script:
     - cd backend
     - rustup component add clippy
@@ -126,7 +126,7 @@ backend-lint-job:
 backend-migrations-lint-job:
   image: rust:latest
   stage: analyse
-  dependencies: []
+  needs: []
   script:
     - cd backend/migration
     - rustup component add clippy
