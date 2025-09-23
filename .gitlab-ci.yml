@@ -172,10 +172,12 @@ backend-build-job:
   image: rust:latest
   stage: build
   needs:
-    - backend-format-job
-    - backend-lint-job
-    - backend-migration-format-job
-    - backend-migration-lint-job
+    - job: backend-format-job
+    - job: backend-lint-job
+    - job: backend-migration-format-job
+      optional: true
+    - job: backend-migration-lint-job
+      optional: true
   script:
     - cd backend
     - cargo build
@@ -194,7 +196,7 @@ backend-test-job:
   image: rust:latest
   stage: test
   needs:
-    - backend-build-job
+    - job: backend-build-job
   script:
     - cd backend
     - cargo test
