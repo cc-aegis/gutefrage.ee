@@ -123,7 +123,7 @@ backend-lint-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-backend-migrations-lint-job:
+backend-migration-lint-job:
   image: rust:latest
   stage: analyse
   needs: []
@@ -175,7 +175,7 @@ backend-build-job:
     - backend-format-job
     - backend-lint-job
     - backend-migration-format-job
-    - backend-migrations-lint-job
+    - backend-migration-lint-job
   script:
     - cd backend
     - cargo build
