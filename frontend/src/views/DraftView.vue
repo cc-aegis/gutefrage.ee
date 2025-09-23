@@ -99,7 +99,7 @@ async function sendThought() {
 </script>
 
 <template>
-  <div class="bg-white border p-4 rounded-xl space-y-4">
+  <div class="bg-card border p-4 rounded-xl space-y-4">
     <h1 class="text-lg font-semibold">{{ $t('draft.prompt') }}</h1>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">

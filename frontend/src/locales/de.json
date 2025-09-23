@@ -14,6 +14,15 @@
         "jp": "Japanisch",
         "sq": "Albanisch"
       }
+    },
+    "theme": {
+      "menu-option": "Erscheinungsbild anpassen",
+      "options-label": "Verfügbare Optionen",
+      "options": {
+        "light": "hell",
+        "dark": "dunkel",
+        "default": "standard"
+      }
     }
   },
   "home": {
