@@ -6,7 +6,7 @@ import AppHeader from '@/components/header/AppHeader.vue'
 
 <template>
   <BackgroundTint />
-  <div class="max-w-3xl m-[0_auto] p-8 duration-[10s]">
+  <div class="max-w-3xl m-[0_auto] p-8">
     <AppHeader />
     <main class="py-4">
       <RouterView />
