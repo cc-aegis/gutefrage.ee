@@ -35,9 +35,11 @@ mod tests {
         let db = MockDatabase::new(DatabaseBackend::Postgres)
             .append_query_results([vec![thought::Model {
                 id: 1,
-                nickname: None,
-                upvotes: 0,
+                    nickname: None,
+                upvotes: 0
+                ,
                 downvotes: 0,
+
                 content: String::from("Lorem ipsum dolor sit amet"),
                 media_ids: Vec::new(),
                 created_at: Default::default(),
