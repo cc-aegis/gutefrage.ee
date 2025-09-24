@@ -38,7 +38,7 @@ frontend-format-job:
       artifacts: true
   script:
     - cd frontend
-    - npm run format
+    - npm run cicd:format
   cache:
     key:
       files:
@@ -62,7 +62,7 @@ frontend-lint-job:
       artifacts: true
   script:
     - cd frontend
-    - npm run lint
+    - npm run cicd:lint
   cache:
     key:
       files:
@@ -85,7 +85,7 @@ backend-format-job:
   script:
     - cd backend
     - rustup component add rustfmt
-    - cargo fmt
+    - cargo fmt --check
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
@@ -100,7 +100,7 @@ backend-migration-format-job:
   script:
     - cd backend/migration
     - rustup component add rustfmt
-    - cargo fmt
+    - cargo fmt --check
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:

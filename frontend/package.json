@@ -14,7 +14,9 @@
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
-    "format": "prettier --write src/"
+    "cicd:lint": "eslint .",
+    "cicd:format": "prettier . --check",
+    "format": "prettier . --write"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.12",
