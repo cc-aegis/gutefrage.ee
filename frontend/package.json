@@ -16,7 +16,7 @@
     "lint": "eslint . --fix",
     "cicd:lint": "eslint .",
     "cicd:format": "prettier . --check",
-    "format": "prettier --write src/"
+    "format": "prettier . --write"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.12",
