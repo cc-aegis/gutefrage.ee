@@ -17,7 +17,7 @@
     },
     "theme": {
       "menu-option": "表示設定",
-      "options-label": "表示設定",
+      "options-label": "デザイン",
       "options": {
         "light": "ライト",
         "dark": "ダーク",
