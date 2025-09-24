@@ -14,7 +14,6 @@ const props = defineProps<{
 
 // converts a timestamp to a human readable time string such as 'now', '23 m', '2 h'
 function humanReadableTimestamp(timestamp: Date): string {
-  const neverUsed = 1
   const now = Date.now()
   const diff = now - timestamp.getTime()
 

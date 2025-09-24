@@ -4,7 +4,7 @@ import { createApp } from 'vue'
 import { createI18n } from 'vue-i18n'
 import App from './App.vue'
 import router from './router'
-import applyTheme from '@/lib/theme';
+import applyTheme from '@/lib/theme'
 import en from '@/locales/en.json'
 import ee from '@/locales/ee.json'
 import de from '@/locales/de.json'
