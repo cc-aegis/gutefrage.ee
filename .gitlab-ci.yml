@@ -217,6 +217,12 @@ backend-test-coverage-job:
     - cargo install cargo-tarpaulin
     - cargo tarpaulin
   coverage: '/^\d+.\d+% coverage/'
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
 
 deploy-job:
   stage: deploy
