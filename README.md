@@ -1,6 +1,7 @@
 # Welcome to the vertikal rotierender fisch project
 
 [![pipeline status](https://gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/badges/main/pipeline.svg)](https://gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/-/commits/main)
+[![coverage](https://gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/badges/main/coverage.svg)](https://gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/-/commits/main)
 
 <img alt="Spinning fish gif" src="frontend/src/assets/fish-spin.gif" style="aspect-ratio: 1 / 1; object-fit: contain; transform: rotate(90deg);">
 

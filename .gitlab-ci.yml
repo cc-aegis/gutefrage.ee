@@ -207,6 +207,23 @@ backend-test-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
+backend-test-coverage-job:
+  image: rust:latest
+  stage: test
+  needs:
+    - job: backend-build-job
+  script:
+    - cd backend
+    - cargo install cargo-tarpaulin
+    - cargo tarpaulin
+  coverage: '/^\d+.\d+% coverage/'
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
 deploy-job:
   stage: deploy
   dependencies:
