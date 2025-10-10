@@ -3,6 +3,7 @@ import { ThumbsUp, ThumbsDown } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { computed, ref, watch } from 'vue'
 import http from '../../services/http'
+import { state } from '@/services/socket'
 
 const props = defineProps<{
   postid: number
@@ -64,5 +65,9 @@ watch(likeState, async (newLikeState, oldLikeState) => {
         class="size-6 fill-card stroke-purple-400 group-data-[pressed=true]:fill-purple-400 group-data-[pressed=true]:stroke-purple-400"
       />
     </Button>
+    <span
+      >websocket conntected: {{ state.connected }}, likes from ws:
+      {{ state.likeMap.get(props.postid) }}</span
+    >
   </div>
 </template>
