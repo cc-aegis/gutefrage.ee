@@ -1,11 +1,18 @@
-FROM node:24-alpine AS Builder
+FROM node:24-alpine AS builder
 
-WORKDIR /usr/src/app
-RUN chown node:node ./
+WORKDIR /usr/app
+RUN chown -R node:node ./
 USER node
 
 COPY package*.json ./
 RUN npm ci
-COPY . .
+COPY --chown=node:node ./ ./
 
 RUN npm run build
+
+FROM nginx:stable-alpine AS production
+
+COPY --from=builder /usr/app/dist /usr/share/nginx/html
+EXPOSE 8080
+
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
