@@ -6,6 +6,7 @@ mod setup;
 use crate::routes::get_thoughts::get_thoughts;
 use crate::routes::post_thought::post_thought;
 use crate::routes::request_presigned_url::request_presigned_url;
+use crate::routes::stream_like::stream_vote;
 use crate::routes::vote::vote;
 use crate::setup::{get_cors, set_up_db, set_up_storage};
 use rocket::{launch, routes};
@@ -20,7 +21,13 @@ async fn rocket() -> _ {
         .manage(minio)
         .mount(
             "/",
-            routes![get_thoughts, post_thought, vote, request_presigned_url],
+            routes![
+                get_thoughts,
+                post_thought,
+                vote,
+                request_presigned_url,
+                stream_vote
+            ],
         )
         .attach(get_cors())
 }
