@@ -1,5 +1,7 @@
+use crate::ConnectionMapType;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
+use rocket::futures::SinkExt;
 use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
@@ -26,6 +28,7 @@ struct VoteBody<'a> {
 pub async fn vote(
     db: &State<DatabaseConnection>,
     input: Json<VoteBody<'_>>,
+    connection_map: &State<ConnectionMapType>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VoteBody { post_id, vote_type } = input.into_inner();
     let (col, expr) = match vote_type {
@@ -40,12 +43,34 @@ pub async fn vote(
         _ => Err(BadRequest(RESPONSE_INVALID_VOTE_TYPE))?,
     };
 
-    Thought::update_many()
+    let update_res = Thought::update_many()
         .col_expr(col, expr)
         .filter(thought::Column::Id.eq(post_id))
-        .exec(&**db)
+        .exec_with_returning(&**db)
         .await
         .unwrap();
+    let updated_thought = update_res.first().unwrap();
+
+    // stream new like number
+    match connection_map.try_lock() {
+        Ok(mut map) => {
+            for connection in map.values_mut() {
+                let _ = connection
+                    .lock()
+                    .await
+                    .send(rocket_ws::Message::Text(
+                        format!(
+                            "new value is {}",
+                            updated_thought.upvotes - updated_thought.downvotes
+                        )
+                        .to_string(),
+                    ))
+                    .await;
+            }
+        }
+        Err(_) => panic!("couldn't send vote update"),
+    };
+
     Ok(())
 }
 #[cfg(test)]
