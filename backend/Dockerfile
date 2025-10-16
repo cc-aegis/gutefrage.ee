@@ -1,4 +1,4 @@
-FROM rust:alpine AS builder
+FROM rust:alpine AS dependencies
 
 RUN apk add openssl-dev openssl-libs-static musl-dev
 
@@ -12,6 +12,8 @@ RUN echo 'fn main() { println!("Dummy!"); }' > ./src/main.rs
 RUN echo 'fn main() { println!("Dummy!"); }' > ./migration/src/lib.rs
 RUN echo 'fn main() { println!("Dummy!"); }' > ./migration/src/main.rs
 RUN cargo build --release
+
+FROM dependencies AS builder
 
 COPY ./src ./src
 COPY ./migration/src ./migration/src
