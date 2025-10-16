@@ -13,6 +13,7 @@ RUN npm run build
 FROM nginx:stable-alpine AS production
 
 COPY --from=builder /usr/app/dist /usr/share/nginx/html
-EXPOSE 8080
+
+EXPOSE 5173
 
 ENTRYPOINT ["nginx", "-g", "daemon off;"]
