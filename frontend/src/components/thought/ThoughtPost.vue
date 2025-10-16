@@ -3,14 +3,23 @@ import { useI18n } from 'vue-i18n'
 import TooltipWrapper from '../ui/TooltipWrapper.vue'
 import VoteButtons from './VoteButtons.vue'
 import type { thoughtType } from './types'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import ThoughtImages from './ThoughtImages.vue'
+import { state } from '@/services/socket'
 
 const { t: trans } = useI18n()
 
 const props = defineProps<{
   thought: thoughtType
 }>()
+
+// if we have updated likes trough the websocket connection,
+// use that as the source of truth instead of the fetched thought
+// const likeOverride = computed(() => state.likeMap.get(props.thought.id))
+const likeOverride = ref(state.likeMap.get(props.thought.id) ?? [])
+watch(state.likeMap, (newLikeMap) => {
+  likeOverride.value = newLikeMap.get(props.thought.id) ?? []
+})
 
 // converts a timestamp to a human readable time string such as 'now', '23 m', '2 h'
 function humanReadableTimestamp(timestamp: Date): string {
@@ -61,7 +70,11 @@ const poster = computed(() => props.thought.nickname ?? trans('home.thought.anon
       <p v-if="thought.content.trim() !== ''" class="wrap-anywhere pb-2">{{ thought.content }}</p>
       <ThoughtImages :media_urls="thought.media_ids" />
       <div class="flex justify-between pt-2">
-        <VoteButtons :likes="thought.upvotes" :dislikes="thought.downvotes" :postid="thought.id" />
+        <VoteButtons
+          :likes="likeOverride?.[0] ?? thought.upvotes"
+          :dislikes="likeOverride?.[1] ?? thought.downvotes"
+          :postid="thought.id"
+        />
         <!-- <span>placeholder for comment feature</span> -->
       </div>
     </div>

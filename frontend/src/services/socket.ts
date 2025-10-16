@@ -1,23 +1,20 @@
 import { reactive } from "vue";
-import { io } from "socket.io-client";
 
 export const state = reactive({
-  connected: false,
-  likeMap: new Map<number, number>()
+  likeMap: new Map<number, [number, number]>()
 });
 
-const URL = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8000';
+const URL = import.meta.env.VITE_BACKEND_URL ?? 'ws://localhost:8000';
 
-export const socket = io(URL);
+export const socket = new WebSocket(URL + "/stream_vote");
 
-socket.on("connect", () => {
-  state.connected = true;
-});
+type UpdateVoteMessage = {
+  post_id: number;
+  upvotes: number;
+  downvotes: number;
+}
 
-socket.on("disconnect", () => {
-  state.connected = false;
-});
-
-socket.on("update_like", (postId: number, count: number) => {
-  state.likeMap.set(postId, count)
+socket.addEventListener("message", (ev: MessageEvent<string>) => {
+  const data = JSON.parse(ev.data) as UpdateVoteMessage
+  state.likeMap.set(data.post_id, [data.upvotes, data.downvotes])
 })
