@@ -1,10 +1,10 @@
 use crate::ConnectionMapType;
 use crate::entities::prelude::Thought;
-use crate::entities::thought;
+use crate::entities::thought::{self, Model};
 use rocket::futures::SinkExt;
 use rocket::response::status::BadRequest;
-use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
+use rocket::serde::{self, Deserialize};
 use rocket::{State, patch};
 use sea_orm::ColumnTrait;
 use sea_orm::QueryFilter;
@@ -51,7 +51,23 @@ pub async fn vote(
         .unwrap();
     let updated_thought = update_res.first().unwrap();
 
-    // stream new like number
+    let _ = stream_like_data(connection_map, updated_thought).await;
+
+    Ok(())
+}
+
+#[derive(Serialize)]
+#[serde(crate = "rocket::serde")]
+struct VoteUpdateMessage {
+    #[serde(alias = "post_id")]
+    post_id: i32,
+    #[serde(alias = "upvotes")]
+    upvotes: i32,
+    #[serde(alias = "downvotes")]
+    downvotes: i32,
+}
+
+async fn stream_like_data(connection_map: &State<ConnectionMapType>, updated_thought: &Model) {
     match connection_map.try_lock() {
         Ok(mut map) => {
             for connection in map.values_mut() {
@@ -59,20 +75,20 @@ pub async fn vote(
                     .lock()
                     .await
                     .send(rocket_ws::Message::Text(
-                        format!(
-                            "new value is {}",
-                            updated_thought.upvotes - updated_thought.downvotes
-                        )
-                        .to_string(),
+                        serde::json::to_string(&VoteUpdateMessage {
+                            post_id: updated_thought.id,
+                            upvotes: updated_thought.upvotes,
+                            downvotes: updated_thought.downvotes,
+                        })
+                        .unwrap(),
                     ))
                     .await;
             }
         }
         Err(_) => panic!("couldn't send vote update"),
     };
-
-    Ok(())
 }
+
 #[cfg(test)]
 mod tests {
     use crate::entities::thought;
