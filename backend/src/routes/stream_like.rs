@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use rand::Rng;
 use rocket::{State, futures::SinkExt, get, tokio::sync::Mutex};
 use rocket_ws;
 
@@ -18,9 +19,10 @@ pub async fn stream_vote<'a>(
             let arc_sender = Arc::new(Mutex::new(sender));
 
             // save incoming connection
+            let connection_id = rand::rng().random::<u64>();
             match connection_map.try_lock() {
                 Ok(mut res) => {
-                    res.insert(069, arc_sender.clone());
+                    res.insert(connection_id, arc_sender.clone());
                     println!("connection something saved")
                 }
                 Err(_) => {
@@ -34,12 +36,12 @@ pub async fn stream_vote<'a>(
                     Ok(res) => {
                         if let rocket_ws::Message::Close(_) = res {
                             let _ = arc_sender.lock().await.close();
-                            connection_map.lock().await.remove(&069);
+                            connection_map.lock().await.remove(&connection_id);
                         }
                     }
                     Err(_) => {
                         let _ = arc_sender.lock().await.close();
-                        connection_map.lock().await.remove(&069);
+                        connection_map.lock().await.remove(&connection_id);
                     }
                 }
             }
