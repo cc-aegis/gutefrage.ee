@@ -1,5 +1,7 @@
 use crate::minio::Minio;
 use dotenv::dotenv;
+use migration::Migrator;
+use migration::MigratorTrait;
 use minio::s3::Client;
 use minio::s3::creds::StaticProvider;
 use minio::s3::response::BucketExistsResponse;
@@ -8,6 +10,7 @@ use minio::s3::types::S3Api;
 use rocket::Route;
 use rocket_cors::AllowedOrigins;
 use rocket_cors::Cors;
+use sea_orm::Database;
 use sea_orm::*;
 use std::env;
 #[cfg(test)]
@@ -32,7 +35,10 @@ pub(super) async fn set_up_db() -> Result<DatabaseConnection, DbErr> {
 
     // connect to database
     let database_url = env::var("DATABASE_URL").unwrap();
-    Database::connect(&database_url).await
+    let db = Database::connect(&database_url).await?;
+
+    Migrator::up(&db, None).await.unwrap();
+    Ok(db)
 }
 
 pub fn get_cors() -> Cors {
