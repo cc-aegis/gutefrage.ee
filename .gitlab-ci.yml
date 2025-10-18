@@ -182,7 +182,7 @@ frontend-docker-build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd frontend
-    - buildah bud -t $CI_PROJECT_NAME:$CI_COMMIT_SHA
+    - buildah build -t $CI_PROJECT_NAME:$CI_COMMIT_SHA .
     - buildah push $CI_PROJECT_NAME:$CI_COMMIT_SHA
   after_script:
     - buildah logout $CI_REGISTRY
