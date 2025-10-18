@@ -1,39 +1,59 @@
-
-// TODO: zu login weiterleiten
-
-use chrono::Utc;
-use jsonwebtoken::{encode, EncodingKey, Header};
-use minio::s3::utils::sha256_hash;
-use rocket::{get, post, Responder, State};
+use std::ops::RangeInclusive;
+use rocket::{post, State};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use serde::Deserialize;
-use crate::crypto::{gen_u128_identifier, hash_password};
+use crate::crypto::{gen_u128_identifier, generate_jwt, hash_password};
 use crate::entities::prelude::User;
 use crate::entities::user;
 
-const RESPONSE_USERNAME_ALREADY_EXISTS: &str = "username-already-exists";
+const RESPONSE_NICKNAME_ALREADY_EXISTS: &str = "nickname-already-exists";
+const RESPONSE_PASSWORD_TOO_SHORT: &str = "password-to-short";
+const RESPONSE_PASSWORD_MUST_CONTAIN_NUMBER: &str = "password-must-contain-number";
+const RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER: &str = "password-must-contain-special-character";
+const RESPONSE_PASSWORD_CONTAINS_WHITESPACE: &str = "password-contains-whitespace";
+const RESPONSE_NICKNAME_TOO_SHORT: &str = "nickname-too-short";
+const RESPONSE_NICKNAME_TOO_LONG: &str = "nickname-too-long";
 
+const MINIMUM_PASSWORD_LENGTH: usize = 8;
+const ACCEPTED_NICKNAME_LENGTH: RangeInclusive<usize> = 3..=40;
+
+fn verify_nickname(nickname: &str) -> Result<(), BadRequest<&'static str>> {
+    if nickname.len() < *ACCEPTED_NICKNAME_LENGTH.start() {
+        Err(BadRequest(RESPONSE_NICKNAME_TOO_SHORT))
+    } else if nickname.len() > *ACCEPTED_NICKNAME_LENGTH.end() {
+        Err(BadRequest(RESPONSE_NICKNAME_TOO_LONG))
+    } else {
+        Ok(())
+    }
+}
+
+fn verify_password(password: &str) -> Result<(), BadRequest<&'static str>> {
+    if password.len() < MINIMUM_PASSWORD_LENGTH {
+        Err(BadRequest(RESPONSE_PASSWORD_TOO_SHORT))
+    } else if !password.chars().any(|c| c.is_numeric()) {
+        Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_NUMBER))
+    } else if password.chars().all(|c| c.is_alphanumeric()) {
+        Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER))
+    } else if password.chars().any(|c| c.is_whitespace()) {
+        Err(BadRequest(RESPONSE_PASSWORD_CONTAINS_WHITESPACE))
+    } else {
+        Ok(())
+    }
+}
+
+#[allow(private_interfaces)]
 #[post("/signup", data = "<input>")]
 pub async fn signup(
     db: &State<DatabaseConnection>,
     input: Json<SignupBody>,
-) -> Result<(), BadRequest<&'static str>> {
+) -> Result<String, BadRequest<&'static str>> {
     let SignupBody { username: nickname, password } = input.into_inner();
 
-    // TODO: check if username and password meet constraints
-    /*
-    let nickname = match nickname {
-        Some(nickname) => Some(validate_str_length(
-            &nickname,
-            ACCEPTED_NICKNAME_LENGTH,
-            BadRequest(RESPONSE_NICKNAME_TOO_SHORT),
-            BadRequest(RESPONSE_NICKNAME_TOO_LONG),
-        )?),
-        None => None,
-    };
-     */
+    verify_nickname(&nickname)?;
+    verify_password(&password)?;
+
     let salt = gen_u128_identifier();
 
     let password_hash = hash_password(&password, &salt);
@@ -45,12 +65,13 @@ pub async fn signup(
         salt: ActiveValue::Set(salt),
     };
 
-    let it = User::insert(new_user)
+    let user_id = User::insert(new_user)
         .exec(&**db)
         .await
-        .unwrap(); // TODO: return actual error
+        .map_err(|_| BadRequest(RESPONSE_NICKNAME_ALREADY_EXISTS))?
+        .last_insert_id;
 
-    Ok(())
+    Ok(generate_jwt(user_id))
 }
 
 #[derive(Deserialize)]
