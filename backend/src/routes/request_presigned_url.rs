@@ -1,12 +1,8 @@
+use crate::crypto::gen_u128_identifier;
 use crate::minio::Minio;
 use http::Method;
-use rand::Rng;
 use rocket::{State, get, serde::json::Json};
 use serde::Serialize;
-
-fn gen_u128_identifier() -> String {
-    format!("{:x}", rand::rng().random::<u128>())
-}
 
 #[derive(Serialize)]
 struct RequestResult {

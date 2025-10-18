@@ -4,6 +4,9 @@
     "about": "Über uns"
   },
   "menu": {
+    "login": "Anmelden",
+    "signup": "Registrieren",
+    "logout": "Abmelden",
     "language": {
       "menu-option": "Sprache wechseln",
       "options-label": "Verfügbare Sprachen",
@@ -55,6 +58,34 @@
       "placeholder": "Hier Gedanken eingeben."
     },
     "submit": "Absenden"
+  },
+  "login": {
+    "prompt": "Mit bestehendem Konto anmelden",
+    "nickname": {
+      "label": "Nutzername",
+      "placeholder": "Hier Nutzernamen eingeben."
+    },
+    "password": {
+      "label": "Passwort",
+      "placeholder": "Hier Passwort eingeben."
+    },
+    "submit": "Anmelden"
+  },
+  "signup": {
+    "prompt": "Neues Konto erstellen",
+    "nickname": {
+      "label": "Nutzername",
+      "placeholder": "Hier Nutzernamen eingeben."
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Hier Passwort eingeben."
+    },
+    "password-confirm": {
+      "label": "Passwort bestätigen",
+      "placeholder": "Hier Passwort wiederholen."
+    },
+    "submit": "Registrieren"
   },
   "error": {
     "nickname-too-short": {

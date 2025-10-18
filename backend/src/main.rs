@@ -1,3 +1,4 @@
+mod crypto;
 mod entities;
 mod minio;
 mod routes;
@@ -8,8 +9,10 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::routes::get_thoughts::get_thoughts;
+use crate::routes::login::login;
 use crate::routes::post_thought::post_thought;
 use crate::routes::request_presigned_url::request_presigned_url;
+use crate::routes::signup::signup;
 use crate::routes::stream::stream;
 use crate::routes::vote::vote;
 use crate::setup::{get_cors, set_up_db, set_up_storage};
@@ -41,6 +44,8 @@ async fn rocket() -> _ {
                 vote,
                 request_presigned_url,
                 stream,
+                login,
+                signup
             ],
         )
         .attach(get_cors())
@@ -53,32 +58,22 @@ mod tests {
 
     #[async_std::test]
     async fn find_thought_by_id() -> Result<(), DbErr> {
+        let entry = thought::Model {
+            id: 1,
+            user_id: 1,
+            upvotes: 0,
+            downvotes: 0,
+            content: String::from("Lorem ipsum dolor sit amet"),
+            media_ids: Vec::new(),
+            created_at: Default::default(),
+            title: String::from("creative title"),
+            is_anonymous: false,
+        };
         let db = MockDatabase::new(DatabaseBackend::Postgres)
-            .append_query_results([vec![thought::Model {
-                id: 1,
-                nickname: None,
-                upvotes: 0,
-                downvotes: 0,
-                content: String::from("Lorem ipsum dolor sit amet"),
-                media_ids: Vec::new(),
-                created_at: Default::default(),
-                title: String::from("creative title"),
-            }]])
+            .append_query_results([vec![entry.clone()]])
             .into_connection();
 
-        assert_eq!(
-            thought::Entity::find_by_id(1).one(&db).await?,
-            Some(thought::Model {
-                id: 1,
-                nickname: None,
-                upvotes: 0,
-                downvotes: 0,
-                content: String::from("Lorem ipsum dolor sit amet"),
-                media_ids: Vec::new(),
-                created_at: Default::default(),
-                title: String::from("creative title"),
-            })
-        );
+        assert_eq!(thought::Entity::find_by_id(1).one(&db).await?, Some(entry));
         Ok(())
     }
 }

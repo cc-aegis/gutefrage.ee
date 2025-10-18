@@ -49,7 +49,7 @@ function humanReadableTimestamp(timestamp: Date): string {
   return timestamp.toLocaleDateString()
 }
 const created_ago = computed(() => humanReadableTimestamp(props.thought.created_at))
-const poster = computed(() => props.thought.nickname ?? trans('home.thought.anonymous'))
+const poster = computed(() => props.thought.user?.name ?? trans('home.thought.anonymous'))
 </script>
 
 <template>

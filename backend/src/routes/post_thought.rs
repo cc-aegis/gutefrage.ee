@@ -1,4 +1,5 @@
 use crate::ConnectionMapType;
+use crate::crypto::validate_jwt;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::minio::Minio;
@@ -10,13 +11,10 @@ use rocket::{State, post};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use std::ops::RangeInclusive;
 
-const ACCEPTED_NICKNAME_LENGTH: RangeInclusive<usize> = 3..=40;
 const ACCEPTED_TITLE_LENGTH: RangeInclusive<usize> = 1..=80;
 const ACCEPTED_THOUGHT_LENGTH_WITHOUT_ATTACHMENTS: RangeInclusive<usize> = 1..=480;
 const ACCEPTED_THOUGHT_LENGTH_WITH_ATTACHMENTS: RangeInclusive<usize> = 0..=480;
 
-const RESPONSE_NICKNAME_TOO_SHORT: &str = "nickname-too-short";
-const RESPONSE_NICKNAME_TOO_LONG: &str = "nickname-too-long";
 const RESPONSE_TITLE_TOO_SHORT: &str = "title-too-short";
 const RESPONSE_TITLE_TOO_LONG: &str = "title-too-long";
 const RESPONSE_THOUGHT_TOO_SHORT: &str = "thought-too-short";
@@ -26,7 +24,8 @@ const RESPONSE_MEDIA_NOT_FOUND: &str = "media-not-found";
 #[derive(Deserialize)]
 #[serde(crate = "rocket::serde")]
 struct NewThought {
-    nickname: Option<String>,
+    jwt: String,
+    is_anonymous: bool,
     title: String,
     content: String,
     media_ids: Vec<String>,
@@ -58,21 +57,14 @@ pub async fn post_thought(
     connection_map: &State<ConnectionMapType>,
 ) -> Result<(), BadRequest<&'static str>> {
     let NewThought {
+        jwt,
+        is_anonymous,
         title,
-        nickname,
         content,
         media_ids,
     } = input.into_inner();
 
-    let nickname = match nickname {
-        Some(nickname) => Some(validate_str_length(
-            &nickname,
-            ACCEPTED_NICKNAME_LENGTH,
-            BadRequest(RESPONSE_NICKNAME_TOO_SHORT),
-            BadRequest(RESPONSE_NICKNAME_TOO_LONG),
-        )?),
-        None => None,
-    };
+    let user_id = validate_jwt(&jwt)?;
 
     let title = validate_str_length(
         &title,
@@ -99,7 +91,8 @@ pub async fn post_thought(
     }
 
     let new_thought = thought::ActiveModel {
-        nickname: ActiveValue::Set(nickname),
+        user_id: ActiveValue::Set(user_id),
+        is_anonymous: ActiveValue::Set(is_anonymous),
         title: ActiveValue::Set(title),
         content: ActiveValue::Set(content),
         media_ids: ActiveValue::Set(media_ids),

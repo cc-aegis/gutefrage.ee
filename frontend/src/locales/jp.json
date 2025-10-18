@@ -4,6 +4,9 @@
     "about": "gutefrage.eeについて"
   },
   "menu": {
+    "login": "ログイン",
+    "signup": "登録",
+    "logout": "ログアウト",
     "language": {
       "menu-option": "言語設定",
       "options-label": "表示言語",
@@ -55,6 +58,34 @@
       "placeholder": "考え入力"
     },
     "submit": "投稿"
+  },
+  "login": {
+    "prompt": "アカウントにログイン",
+    "nickname": {
+      "label": "綽名",
+      "placeholder": "綽名入力"
+    },
+    "password": {
+      "label": "パスワード",
+      "placeholder": "パスワード入力"
+    },
+    "submit": "ログイン"
+  },
+  "signup": {
+    "prompt": "アカウントを作る",
+    "nickname": {
+      "label": "綽名",
+      "placeholder": "綽名入力"
+    },
+    "password": {
+      "label": "パスワード",
+      "placeholder": "パスワード入力"
+    },
+    "password-confirm": {
+      "label": "又パスワード",
+      "placeholder": "パスワード確認"
+    },
+    "submit": "登録"
   },
   "error": {
     "nickname-too-short": {
