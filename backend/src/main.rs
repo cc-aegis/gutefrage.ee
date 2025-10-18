@@ -2,6 +2,7 @@ mod entities;
 mod minio;
 mod routes;
 mod setup;
+mod socket;
 
 use std::collections::HashMap;
 use std::sync::Arc;
