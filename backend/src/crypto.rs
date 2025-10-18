@@ -1,4 +1,3 @@
-use chrono::Utc;
 use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use minio::s3::utils::sha256_hash;
 use rand::Rng;
@@ -6,9 +5,10 @@ use rocket::response::status::BadRequest;
 use rocket::serde::{Deserialize, Serialize};
 use std::env;
 use std::sync::OnceLock;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub fn gen_u128_identifier() -> String {
-    format!("{:x}", rand::rng().random::<u128>())
+    format!("{:0>32x}", rand::rng().random::<u128>())
 }
 
 pub fn hash_password(password: &str, salt: &str) -> String {
@@ -18,10 +18,10 @@ pub fn hash_password(password: &str, salt: &str) -> String {
 #[derive(Debug, Deserialize, Serialize, Clone)]
 struct UserClaims {
     user_id: i32,
-    exp: usize,
+    exp: u128,
 }
 
-const JWT_EXPIRATION_TIME_SECONDS: i64 = 86400;
+const JWT_EXPIRATION_TIME_NANOSECONDS: u128 = 86_400_000_000_000;
 
 const RESPONSE_INVALID_TOKEN: &str = "invalid-token";
 const RESPONSE_EXPIRED_TOKEN: &str = "expired-token";
@@ -37,10 +37,11 @@ fn get_jwt_secret() -> &'static [u8] {
 pub fn generate_jwt(user_id: i32) -> String {
     let user_claim = UserClaims {
         user_id,
-        exp: Utc::now()
-            .checked_add_signed(chrono::Duration::seconds(JWT_EXPIRATION_TIME_SECONDS))
-            .expect("Invalid timestamp")
-            .timestamp() as usize,
+        exp: SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+            + JWT_EXPIRATION_TIME_NANOSECONDS,
     };
 
     let encoded = encode(
@@ -52,9 +53,9 @@ pub fn generate_jwt(user_id: i32) -> String {
     encoded.unwrap()
 }
 
-pub fn validate_jwt(jwt: String) -> Result<i32, BadRequest<&'static str>> {
+pub fn validate_jwt(jwt: &str) -> Result<i32, BadRequest<&'static str>> {
     let decoded = decode::<UserClaims>(
-        &jwt,
+        jwt,
         &DecodingKey::from_secret(get_jwt_secret()),
         &Validation::default(),
     );
@@ -63,9 +64,53 @@ pub fn validate_jwt(jwt: String) -> Result<i32, BadRequest<&'static str>> {
         .map_err(|_| BadRequest(RESPONSE_INVALID_TOKEN))?
         .claims;
 
-    if exp > Utc::now().timestamp() as usize {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+
+    if exp > now {
         Ok(user_id)
     } else {
         Err(BadRequest(RESPONSE_EXPIRED_TOKEN))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_gen_u128_identifier_len() {
+        assert_eq!(gen_u128_identifier().len(), 32);
+    }
+
+    #[test]
+    fn test_hash_password_uses_salt() {
+        assert_eq!(
+            hash_password("password", "salt"),
+            hash_password("password", "salt")
+        );
+        assert_ne!(
+            hash_password("password", "salt"),
+            hash_password("password", "other salt")
+        );
+    }
+
+    #[test]
+    fn test_jwt_does_not_repeat() {
+        assert_ne!(generate_jwt(0), generate_jwt(0));
+    }
+
+    #[test]
+    fn test_jwt_is_decodable() {
+        for user_id in 0..20 {
+            assert_eq!(validate_jwt(&generate_jwt(user_id)), Ok(user_id));
+        }
+    }
+
+    #[test]
+    fn test_invalid_jwt_token() {
+        assert_eq!(validate_jwt(""), Err(BadRequest(RESPONSE_INVALID_TOKEN)));
     }
 }

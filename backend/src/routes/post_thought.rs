@@ -61,7 +61,7 @@ pub async fn post_thought(
         media_ids,
     } = input.into_inner();
 
-    let user_id = validate_jwt(jwt)?;
+    let user_id = validate_jwt(&jwt)?;
 
     let title = validate_str_length(
         &title,
