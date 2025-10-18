@@ -3,11 +3,11 @@ use crate::entities::{thought, user};
 use crate::minio::Minio;
 use rocket::serde::json::Json;
 use rocket::{State, get};
-use sea_orm::{DatabaseConnection, EntityTrait, JoinType, QueryOrder, QuerySelect, RelationTrait};
+use sea_orm::{DatabaseConnection, EntityTrait, QueryOrder};
 use sea_orm::prelude::DateTimeWithTimeZone;
-use sea_orm::sea_query::Alias;
 use serde::{Deserialize, Serialize};
 
+#[allow(private_interfaces)]
 #[get("/thoughts")]
 pub async fn get_thoughts(
     db: &State<DatabaseConnection>,

@@ -7,17 +7,12 @@ use rocket::serde::json::Json;
 use rocket::{State, post};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use std::ops::RangeInclusive;
-use chrono::Utc;
-use jsonwebtoken::{decode, DecodingKey, Validation};
-use crate::crypto::UserClaims;
+use crate::crypto::validate_jwt;
 
-const ACCEPTED_NICKNAME_LENGTH: RangeInclusive<usize> = 3..=40;
 const ACCEPTED_TITLE_LENGTH: RangeInclusive<usize> = 1..=80;
 const ACCEPTED_THOUGHT_LENGTH_WITHOUT_ATTACHMENTS: RangeInclusive<usize> = 1..=480;
 const ACCEPTED_THOUGHT_LENGTH_WITH_ATTACHMENTS: RangeInclusive<usize> = 0..=480;
 
-const RESPONSE_NICKNAME_TOO_SHORT: &str = "nickname-too-short";
-const RESPONSE_NICKNAME_TOO_LONG: &str = "nickname-too-long";
 const RESPONSE_TITLE_TOO_SHORT: &str = "title-too-short";
 const RESPONSE_TITLE_TOO_LONG: &str = "title-too-long";
 const RESPONSE_THOUGHT_TOO_SHORT: &str = "thought-too-short";
@@ -66,14 +61,7 @@ pub async fn post_thought(
         media_ids,
     } = input.into_inner();
 
-    // TODO: use actual key
-    let UserClaims { user_id, exp } = decode::<UserClaims>(&jwt, &DecodingKey::from_secret("secret".as_ref()), &Validation::default())
-        .unwrap() // TODO: return invalid-token
-        .claims;
-
-    if exp <= Utc::now().timestamp() as usize {
-        todo!("expired-token");
-    }
+    let user_id = validate_jwt(jwt)?;
 
     let title = validate_str_length(
         &title,
