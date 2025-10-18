@@ -99,7 +99,7 @@ mod tests {
             db.into_transaction_log(),
             [Transaction::from_sql_and_values(
                 DatabaseBackend::Postgres,
-                r#"UPDATE "thought" SET "upvotes" = "upvotes" + $1 WHERE "thought"."id" = $2"#,
+                r#"UPDATE "thought" SET "upvotes" = "upvotes" + $1 WHERE "thought"."id" = $2 RETURNING "id", "content", "upvotes", "downvotes", "created_at", "title", "media_ids", "user_id", "is_anonymous""#,
                 [1.into(), 1.into()]
             )]
         );

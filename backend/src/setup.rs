@@ -108,10 +108,16 @@ pub fn set_up_mock_client(
     minio: Minio,
     routes: impl Into<Vec<Route>>,
 ) -> (rocket::local::blocking::Client, DatabaseConnection) {
+    use crate::ConnectionMapType;
+    use rocket::tokio::sync::Mutex;
+    use std::collections::HashMap;
+
     let db = Arc::new(MockDatabaseConnection::new(db));
+    let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
     let rocket = rocket::build()
         .manage(DatabaseConnection::MockDatabaseConnection(Arc::clone(&db)))
         .manage(minio)
+        .manage(connection_map)
         .mount("/", routes);
     let client = rocket::local::blocking::Client::tracked(rocket).unwrap();
     (client, DatabaseConnection::MockDatabaseConnection(db))
