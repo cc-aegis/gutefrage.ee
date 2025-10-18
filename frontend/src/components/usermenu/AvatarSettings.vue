@@ -1,13 +1,42 @@
 <script setup lang="ts">
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import LanguageSelection from './LanguageSelection.vue'
-import { CircleUserIcon } from 'lucide-vue-next'
+import { CircleUserIcon, LogIn, LogOut, UserPlus } from 'lucide-vue-next'
 import ThemeSelection from './ThemeSelection.vue'
+import { Button } from '@/components/ui/button'
+import router from '@/router'
+import { computed, ref } from 'vue'
+import { authState, removeLoginToken } from '@/services/auth.ts'
+
+const isLoggedIn = computed(() => {
+  return authState.loginToken !== null
+})
+
+function onOpenChange(isOpen: boolean) {
+  open.value = isOpen
+}
+
+function login() {
+  open.value = false
+  router.push('/login')
+}
+
+function signup() {
+  open.value = false
+  router.push('/signup')
+}
+
+function logout() {
+  removeLoginToken()
+  router.push('/')
+}
+
+const open = ref(false)
 </script>
 
 <template>
   <div class="z-70">
-    <Popover>
+    <Popover :open="open" @update:open="onOpenChange">
       <PopoverTrigger class="rounded-full">
         <div class="size-16 border rounded-full bg-secondary flex justify-center items-center">
           <CircleUserIcon class="size-10 text-muted-foreground" />
@@ -28,8 +57,20 @@ import ThemeSelection from './ThemeSelection.vue'
         </div>
 
         <div class="p-3 gap-3 w-full flex flex-col justify-stretch">
+          <Button v-if="!isLoggedIn" @click="login" variant="secondary">
+            <LogIn class="size-4 mr-px" />
+            {{ $t('menu.login') }}
+          </Button>
+          <Button v-if="!isLoggedIn" @click="signup" variant="secondary">
+            <UserPlus class="size-4 mr-px" />
+            {{ $t('menu.signup') }}
+          </Button>
           <LanguageSelection />
           <ThemeSelection />
+          <Button @click="logout" v-if="isLoggedIn" variant="destructive">
+            <LogOut class="size-4 mr-px" />
+            {{ $t('menu.logout') }}
+          </Button>
         </div>
       </PopoverContent>
     </Popover>

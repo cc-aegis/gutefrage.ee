@@ -11,7 +11,6 @@ import router from '../router'
 import ErrorDialog from '@/components/error/ErrorDialog.vue'
 import type { AxiosError } from 'axios'
 
-const username = ref('')
 const anonymous = ref(false)
 const title = ref('')
 const content = ref('')
@@ -59,9 +58,6 @@ async function sendThought() {
   loading.value = true
   error.value = null
 
-  // client side input validation
-  const isAnonymous = username.value.trim() === '' ? true : anonymous.value
-
   // upload images
   const mediaIds = await uploadMedia()
   if (!mediaIds) {
@@ -72,7 +68,8 @@ async function sendThought() {
   // send thoughts post request to backend
   http
     .post('/thoughts', {
-      nickname: isAnonymous ? undefined : username.value,
+      jwt: localStorage.getItem("loginToken"),
+      is_anonymous: anonymous.value,
       title: title.value,
       content: content.value,
       media_ids: mediaIds,
@@ -101,17 +98,6 @@ async function sendThought() {
 <template>
   <div class="bg-card border p-4 rounded-xl space-y-4">
     <h1 class="text-lg font-semibold">{{ $t('draft.prompt') }}</h1>
-
-    <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="name">{{ $t('draft.name.label') }}</Label>
-      <Input
-        id="name"
-        type="text"
-        :placeholder="$t('draft.name.placeholder')"
-        v-model="username"
-        :disabled="anonymous"
-      />
-    </div>
 
     <div class="flex items-center space-x-2">
       <Switch id="post-anonymous" v-model="anonymous" />

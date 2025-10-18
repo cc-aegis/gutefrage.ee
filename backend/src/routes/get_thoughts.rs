@@ -22,7 +22,7 @@ pub async fn get_thoughts(
     let result = thoughts
         .into_iter()
         .map(|(thought, user)| RequestResult {
-            post_id: thought.id,
+            id: thought.id,
             user: if let Some(user) = user
                 && !thought.is_anonymous
             {
@@ -50,7 +50,7 @@ pub async fn get_thoughts(
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 struct RequestResult {
-    post_id: i32,
+    id: i32,
     user: Option<UserData>,
     title: String,
     content: String,
@@ -128,7 +128,7 @@ mod tests {
             *response.into_json::<Vec<RequestResult>>().unwrap(),
             *Json(vec![
                 RequestResult {
-                    post_id: 1,
+                    id: 1,
                     user: Some(UserData {
                         id: 2,
                         name: String::from("username"),
@@ -141,7 +141,7 @@ mod tests {
                     media_ids: Vec::new(),
                 },
                 RequestResult {
-                    post_id: 2,
+                    id: 2,
                     user: None,
                     title: String::from("another title"),
                     content: String::from("another test"),
