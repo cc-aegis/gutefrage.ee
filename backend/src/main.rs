@@ -3,7 +3,6 @@ mod entities;
 mod minio;
 mod routes;
 mod setup;
-mod crypto;
 mod socket;
 
 use std::collections::HashMap;
@@ -20,8 +19,6 @@ use crate::setup::{get_cors, set_up_db, set_up_storage};
 use rocket::futures::stream::SplitSink;
 use rocket::tokio::sync::Mutex;
 use rocket::{launch, routes};
-use crate::routes::login::login;
-use crate::routes::signup::signup;
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 

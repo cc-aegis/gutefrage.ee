@@ -12,11 +12,12 @@ impl MigrationTrait for Migration {
                     .table(User::Table)
                     .if_not_exists()
                     .col(pk_auto(User::Id))
-                    .col(ColumnDef::new(User::Nickname)
-                        .string()
-                        .unique_key()
-                        .not_null()
-                        .take()
+                    .col(
+                        ColumnDef::new(User::Nickname)
+                            .string()
+                            .unique_key()
+                            .not_null()
+                            .take(),
                     )
                     .col(string(User::PasswordHash))
                     .col(string(User::Salt))

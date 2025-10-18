@@ -11,11 +11,7 @@ impl MigrationTrait for Migration {
                 Table::alter()
                     .table(Thought::Table)
                     .drop_column(Alias::new("nickname"))
-                    .add_column(
-                        ColumnDef::new(Alias::new("user_id"))
-                            .integer()
-                            .not_null(),
-                    )
+                    .add_column(ColumnDef::new(Alias::new("user_id")).integer().not_null())
                     .add_column(
                         ColumnDef::new(Alias::new("is_anonymous"))
                             .boolean()
@@ -33,10 +29,7 @@ impl MigrationTrait for Migration {
                     .table(Thought::Table)
                     .drop_column(Alias::new("user_id"))
                     .drop_column(Alias::new("is_anonymous"))
-                    .add_column(
-                        ColumnDef::new(Alias::new("nickname"))
-                            .string(),
-                    )
+                    .add_column(ColumnDef::new(Alias::new("nickname")).string())
                     .to_owned(),
             )
             .await

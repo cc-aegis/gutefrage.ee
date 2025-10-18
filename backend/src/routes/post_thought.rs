@@ -1,5 +1,5 @@
-use crate::crypto::validate_jwt;
 use crate::ConnectionMapType;
+use crate::crypto::validate_jwt;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::minio::Minio;
