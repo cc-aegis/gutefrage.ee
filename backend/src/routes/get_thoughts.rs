@@ -3,8 +3,8 @@ use crate::entities::{thought, user};
 use crate::minio::Minio;
 use rocket::serde::json::Json;
 use rocket::{State, get};
-use sea_orm::{DatabaseConnection, EntityTrait, QueryOrder};
 use sea_orm::prelude::DateTimeWithTimeZone;
+use sea_orm::{DatabaseConnection, EntityTrait, QueryOrder};
 use serde::{Deserialize, Serialize};
 
 #[allow(private_interfaces)]
@@ -19,11 +19,17 @@ pub async fn get_thoughts(
         .all(&**db)
         .await
         .unwrap();
-    let result = thoughts.into_iter()
+    let result = thoughts
+        .into_iter()
         .map(|(thought, user)| RequestResult {
             post_id: thought.id,
-            user: if let Some(user) = user && !thought.is_anonymous {
-                Some(UserData { id: user.id, name: user.nickname })
+            user: if let Some(user) = user
+                && !thought.is_anonymous
+            {
+                Some(UserData {
+                    id: user.id,
+                    name: user.nickname,
+                })
             } else {
                 None
             },
@@ -32,7 +38,8 @@ pub async fn get_thoughts(
             upvotes: thought.upvotes,
             downvotes: thought.downvotes,
             created_at: thought.created_at,
-            media_ids: thought.media_ids
+            media_ids: thought
+                .media_ids
                 .into_iter()
                 .map(|id| minio.generate_object_url(&id))
                 .collect(),
@@ -63,7 +70,7 @@ struct UserData {
 mod tests {
     use crate::entities::{thought, user};
     use crate::minio::Minio;
-    use crate::routes::get_thoughts::{get_thoughts, RequestResult, UserData};
+    use crate::routes::get_thoughts::{RequestResult, UserData, get_thoughts};
     use crate::setup::set_up_mock_client;
     use rocket::http::Status;
     use rocket::serde::json::Json;
@@ -90,7 +97,7 @@ mod tests {
                     nickname: String::from("username"),
                     password_hash: String::from("12345678"),
                     salt: String::from("salt"),
-                }
+                },
             ),
             (
                 thought::Model {
@@ -109,7 +116,7 @@ mod tests {
                     nickname: String::from("another username"),
                     password_hash: String::from("12345678"),
                     salt: String::from("salt"),
-                }
+                },
             ),
         ];
         let db = MockDatabase::new(DatabaseBackend::Postgres)

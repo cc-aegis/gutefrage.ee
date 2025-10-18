@@ -1,12 +1,12 @@
-use rocket::{post, State};
-use rocket::response::status::BadRequest;
-use rocket::serde::json::Json;
-use sea_orm::ColumnTrait;
-use sea_orm::{DatabaseConnection, EntityTrait, QueryFilter};
-use serde::Deserialize;
 use crate::crypto::{generate_jwt, hash_password};
 use crate::entities::prelude::User;
 use crate::entities::user;
+use rocket::response::status::BadRequest;
+use rocket::serde::json::Json;
+use rocket::{State, post};
+use sea_orm::ColumnTrait;
+use sea_orm::{DatabaseConnection, EntityTrait, QueryFilter};
+use serde::Deserialize;
 
 const RESPONSE_USER_DOES_NOT_EXIST: &str = "user-does-not-exist";
 const RESPONSE_INCORRECT_PASSWORD: &str = "incorrect-password";
@@ -26,7 +26,7 @@ pub async fn login(
         .ok_or(BadRequest(RESPONSE_USER_DOES_NOT_EXIST))?;
 
     if hash_password(&password, &user.salt) != user.password_hash {
-        return Err(BadRequest(RESPONSE_INCORRECT_PASSWORD))
+        return Err(BadRequest(RESPONSE_INCORRECT_PASSWORD));
     }
 
     let token = generate_jwt(user.id);

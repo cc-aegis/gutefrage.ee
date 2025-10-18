@@ -1,3 +1,4 @@
+mod crypto;
 mod entities;
 mod minio;
 mod routes;
@@ -9,8 +10,10 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::routes::get_thoughts::get_thoughts;
+use crate::routes::login::login;
 use crate::routes::post_thought::post_thought;
 use crate::routes::request_presigned_url::request_presigned_url;
+use crate::routes::signup::signup;
 use crate::routes::stream::stream;
 use crate::routes::vote::vote;
 use crate::setup::{get_cors, set_up_db, set_up_storage};
@@ -73,10 +76,7 @@ mod tests {
             .append_query_results([vec![entry.clone()]])
             .into_connection();
 
-        assert_eq!(
-            thought::Entity::find_by_id(1).one(&db).await?,
-            Some(entry)
-        );
+        assert_eq!(thought::Entity::find_by_id(1).one(&db).await?, Some(entry));
         Ok(())
     }
 }

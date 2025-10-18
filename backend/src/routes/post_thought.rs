@@ -1,3 +1,4 @@
+use crate::crypto::validate_jwt;
 use crate::ConnectionMapType;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
@@ -9,7 +10,6 @@ use rocket::serde::json::Json;
 use rocket::{State, post};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use std::ops::RangeInclusive;
-use crate::crypto::validate_jwt;
 
 const ACCEPTED_TITLE_LENGTH: RangeInclusive<usize> = 1..=80;
 const ACCEPTED_THOUGHT_LENGTH_WITHOUT_ATTACHMENTS: RangeInclusive<usize> = 1..=480;

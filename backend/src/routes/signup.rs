@@ -1,17 +1,18 @@
-use std::ops::RangeInclusive;
-use rocket::{post, State};
-use rocket::response::status::BadRequest;
-use rocket::serde::json::Json;
-use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
-use serde::Deserialize;
 use crate::crypto::{gen_u128_identifier, generate_jwt, hash_password};
 use crate::entities::prelude::User;
 use crate::entities::user;
+use rocket::response::status::BadRequest;
+use rocket::serde::json::Json;
+use rocket::{State, post};
+use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
+use serde::Deserialize;
+use std::ops::RangeInclusive;
 
 const RESPONSE_NICKNAME_ALREADY_EXISTS: &str = "nickname-already-exists";
 const RESPONSE_PASSWORD_TOO_SHORT: &str = "password-to-short";
 const RESPONSE_PASSWORD_MUST_CONTAIN_NUMBER: &str = "password-must-contain-number";
-const RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER: &str = "password-must-contain-special-character";
+const RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER: &str =
+    "password-must-contain-special-character";
 const RESPONSE_PASSWORD_CONTAINS_WHITESPACE: &str = "password-contains-whitespace";
 const RESPONSE_NICKNAME_TOO_SHORT: &str = "nickname-too-short";
 const RESPONSE_NICKNAME_TOO_LONG: &str = "nickname-too-long";
@@ -49,7 +50,10 @@ pub async fn signup(
     db: &State<DatabaseConnection>,
     input: Json<SignupBody>,
 ) -> Result<String, BadRequest<&'static str>> {
-    let SignupBody { username: nickname, password } = input.into_inner();
+    let SignupBody {
+        username: nickname,
+        password,
+    } = input.into_inner();
 
     verify_nickname(&nickname)?;
     verify_password(&password)?;
