@@ -4,6 +4,9 @@
     "about": "about"
   },
   "menu": {
+    "login": "Log in",
+    "signup": "Sign up",
+    "logout": "Log out",
     "language": {
       "menu-option": "Change language",
       "options-label": "Available languages",
@@ -55,6 +58,34 @@
       "placeholder": "Type your thoughts here."
     },
     "submit": "Submit"
+  },
+  "login": {
+    "prompt": "Log in to your account",
+    "nickname": {
+      "label": "Nickname",
+      "placeholder": "Enter your nickname here."
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Enter your password here."
+    },
+    "submit": "Log in"
+  },
+  "signup": {
+    "prompt": "Create a new account",
+    "nickname": {
+      "label": "Nickname",
+      "placeholder": "Enter your nickname here."
+    },
+    "password": {
+      "label": "Password",
+      "placeholder": "Enter your password here."
+    },
+    "password-confirm": {
+      "label": "Confirm Password",
+      "placeholder": "Enter your password here again."
+    },
+    "submit": "Sign up"
   },
   "error": {
     "nickname-too-short": {
