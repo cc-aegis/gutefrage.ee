@@ -1,8 +1,10 @@
+use crate::ConnectionMapType;
 use crate::entities::prelude::Thought;
-use crate::entities::thought;
+use crate::entities::thought::{self};
+use crate::socket::vote::stream_like_data;
 use rocket::response::status::BadRequest;
-use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
+use rocket::serde::{self, Deserialize};
 use rocket::{State, patch};
 use sea_orm::ColumnTrait;
 use sea_orm::QueryFilter;
@@ -11,6 +13,7 @@ use sea_orm::{DatabaseConnection, EntityTrait};
 use serde::Serialize;
 
 const RESPONSE_INVALID_VOTE_TYPE: &str = "invalid-vote-type";
+const RESPONSE_INVALID_VOTE_TARGET: &str = "invalid-vote-target";
 
 #[derive(Deserialize, Serialize)]
 #[serde(crate = "rocket::serde")]
@@ -26,6 +29,7 @@ struct VoteBody<'a> {
 pub async fn vote(
     db: &State<DatabaseConnection>,
     input: Json<VoteBody<'_>>,
+    connection_map: &State<ConnectionMapType>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VoteBody { post_id, vote_type } = input.into_inner();
     let (col, expr) = match vote_type {
@@ -40,14 +44,21 @@ pub async fn vote(
         _ => Err(BadRequest(RESPONSE_INVALID_VOTE_TYPE))?,
     };
 
-    Thought::update_many()
+    let update_res = Thought::update_many()
         .col_expr(col, expr)
         .filter(thought::Column::Id.eq(post_id))
-        .exec(&**db)
+        .exec_with_returning(&**db)
         .await
         .unwrap();
+    let Some(updated_thought) = update_res.first() else {
+        return Err(BadRequest(RESPONSE_INVALID_VOTE_TARGET));
+    };
+
+    let _ = stream_like_data(connection_map, updated_thought).await;
+
     Ok(())
 }
+
 #[cfg(test)]
 mod tests {
     use crate::entities::thought;

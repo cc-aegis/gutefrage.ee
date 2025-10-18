@@ -1,6 +1,8 @@
+use crate::ConnectionMapType;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::minio::Minio;
+use crate::socket::post::stream_post_addition;
 use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
@@ -53,6 +55,7 @@ pub async fn post_thought(
     db: &State<DatabaseConnection>,
     minio: &State<Minio>,
     input: Json<NewThought>,
+    connection_map: &State<ConnectionMapType>,
 ) -> Result<(), BadRequest<&'static str>> {
     let NewThought {
         title,
@@ -105,7 +108,13 @@ pub async fn post_thought(
         ..Default::default()
     };
 
-    Thought::insert(new_thought).exec(&**db).await.unwrap();
+    let created_thought = Thought::insert(new_thought)
+        .exec_with_returning(&**db)
+        .await
+        .unwrap();
+
+    let _ = stream_post_addition(connection_map, created_thought).await;
+
     Ok(())
 }
 

@@ -14,9 +14,6 @@ const disableVoting = ref(false) // this is used to block unvoting, as it is cur
 const score = computed(() => props.likes - props.dislikes)
 
 const likeState = ref<'upvote' | 'downvote' | null>(null)
-const ownScoreEffect = computed(() =>
-  likeState.value === 'upvote' ? 1 : likeState.value === 'downvote' ? -1 : 0,
-)
 
 watch(likeState, async (newLikeState, oldLikeState) => {
   if (newLikeState === null) {
@@ -51,7 +48,7 @@ watch(likeState, async (newLikeState, oldLikeState) => {
         class="size-6 fill-card stroke-orange-400 group-data-[pressed=true]:fill-orange-400 group-data-[pressed=true]:stroke-orange-400"
       />
     </Button>
-    <span class="font-medium text-secondary-foreground">{{ score + ownScoreEffect }}</span>
+    <span class="font-medium text-secondary-foreground">{{ score }}</span>
     <Button
       @click="likeState = likeState === 'downvote' ? null : 'downvote'"
       variant="ghost"
