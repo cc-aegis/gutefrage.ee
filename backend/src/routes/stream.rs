@@ -1,13 +1,14 @@
 use std::sync::Arc;
 
 use rand::Rng;
+use rocket::serde::{self, Serialize};
 use rocket::{State, futures::SinkExt, get, tokio::sync::Mutex};
 use rocket_ws;
 
 use crate::ConnectionMapType;
 
-#[get("/stream_vote")]
-pub async fn stream_vote<'a>(
+#[get("/stream")]
+pub async fn stream<'a>(
     ws: rocket_ws::WebSocket,
     connection_map: &State<ConnectionMapType>,
 ) -> rocket_ws::Channel<'_> {
@@ -49,4 +50,18 @@ pub async fn stream_vote<'a>(
             Ok(())
         })
     })
+}
+
+#[derive(Serialize)]
+#[serde(crate = "rocket::serde")]
+pub struct WebSocketMessage<'a, T>
+where
+    T: Serialize,
+{
+    pub message_id: &'a str,
+    pub message_data: T,
+}
+
+pub fn ws_message<T: Serialize>(message: WebSocketMessage<T>) -> rocket_ws::Message {
+    rocket_ws::Message::Text(serde::json::to_string(&message).unwrap())
 }

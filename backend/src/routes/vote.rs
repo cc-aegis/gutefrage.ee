@@ -1,6 +1,7 @@
 use crate::ConnectionMapType;
 use crate::entities::prelude::Thought;
 use crate::entities::thought::{self, Model};
+use crate::routes::stream::{WebSocketMessage, ws_message};
 use rocket::futures::SinkExt;
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
@@ -13,6 +14,7 @@ use sea_orm::{DatabaseConnection, EntityTrait};
 use serde::Serialize;
 
 const RESPONSE_INVALID_VOTE_TYPE: &str = "invalid-vote-type";
+const RESPONSE_INVALID_VOTE_TARGET: &str = "invalid-vote-target";
 
 #[derive(Deserialize, Serialize)]
 #[serde(crate = "rocket::serde")]
@@ -49,7 +51,9 @@ pub async fn vote(
         .exec_with_returning(&**db)
         .await
         .unwrap();
-    let updated_thought = update_res.first().unwrap();
+    let Some(updated_thought) = update_res.first() else {
+        return Err(BadRequest(RESPONSE_INVALID_VOTE_TARGET));
+    };
 
     let _ = stream_like_data(connection_map, updated_thought).await;
 
@@ -74,14 +78,14 @@ async fn stream_like_data(connection_map: &State<ConnectionMapType>, updated_tho
                 let _ = connection
                     .lock()
                     .await
-                    .send(rocket_ws::Message::Text(
-                        serde::json::to_string(&VoteUpdateMessage {
+                    .send(ws_message(WebSocketMessage {
+                        message_id: "vote_update",
+                        message_data: &VoteUpdateMessage {
                             post_id: updated_thought.id,
                             upvotes: updated_thought.upvotes,
                             downvotes: updated_thought.downvotes,
-                        })
-                        .unwrap(),
-                    ))
+                        },
+                    }))
                     .await;
             }
         }

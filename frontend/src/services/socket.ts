@@ -6,7 +6,12 @@ export const state = reactive({
 
 const URL = import.meta.env.VITE_BACKEND_URL ?? 'ws://localhost:8000';
 
-export const socket = new WebSocket(URL + "/stream_vote");
+export const socket = new WebSocket(URL + "/stream");
+
+type WebSocketMessage = {
+  message_id: "vote_update",
+  message_data: UpdateVoteMessage
+}
 
 type UpdateVoteMessage = {
   post_id: number;
@@ -14,7 +19,16 @@ type UpdateVoteMessage = {
   downvotes: number;
 }
 
-socket.addEventListener("message", (ev: MessageEvent<string>) => {
-  const data = JSON.parse(ev.data) as UpdateVoteMessage
+const handleVoteUpdate = (data: UpdateVoteMessage) => {
   state.likeMap.set(data.post_id, [data.upvotes, data.downvotes])
+}
+
+const wsHandler = {
+  ['vote_update']: handleVoteUpdate
+}
+
+socket.addEventListener("message", (ev: MessageEvent<string>) => {
+  const data = JSON.parse(ev.data) as WebSocketMessage
+
+  wsHandler[data.message_id](data.message_data)
 })

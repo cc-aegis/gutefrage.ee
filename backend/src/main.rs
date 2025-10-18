@@ -9,7 +9,7 @@ use std::sync::Arc;
 use crate::routes::get_thoughts::get_thoughts;
 use crate::routes::post_thought::post_thought;
 use crate::routes::request_presigned_url::request_presigned_url;
-use crate::routes::stream_like::stream_vote;
+use crate::routes::stream::stream;
 use crate::routes::vote::vote;
 use crate::setup::{get_cors, set_up_db, set_up_storage};
 use rocket::futures::stream::SplitSink;
@@ -39,7 +39,7 @@ async fn rocket() -> _ {
                 post_thought,
                 vote,
                 request_presigned_url,
-                stream_vote,
+                stream,
             ],
         )
         .attach(get_cors())
