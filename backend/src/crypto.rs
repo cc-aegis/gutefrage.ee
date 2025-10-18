@@ -1,11 +1,11 @@
-use std::env;
-use std::sync::OnceLock;
 use chrono::Utc;
-use jsonwebtoken::{decode, encode, DecodingKey, EncodingKey, Header, Validation};
+use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use minio::s3::utils::sha256_hash;
 use rand::Rng;
 use rocket::response::status::BadRequest;
 use rocket::serde::{Deserialize, Serialize};
+use std::env;
+use std::sync::OnceLock;
 
 pub fn gen_u128_identifier() -> String {
     format!("{:x}", rand::rng().random::<u128>())
@@ -16,9 +16,9 @@ pub fn hash_password(password: &str, salt: &str) -> String {
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
-pub struct UserClaims {
-    pub user_id: i32,
-    exp: usize
+struct UserClaims {
+    user_id: i32,
+    exp: usize,
 }
 
 const JWT_EXPIRATION_TIME_SECONDS: i64 = 86400;
@@ -30,10 +30,7 @@ fn get_jwt_secret() -> &'static [u8] {
     static JWT_SECRET: OnceLock<&'static [u8]> = OnceLock::new();
     JWT_SECRET.get_or_init(|| {
         dotenv::dotenv().ok();
-        env::var("JWT_SECRET")
-            .unwrap()
-            .leak()
-            .as_bytes()
+        env::var("JWT_SECRET").unwrap().leak().as_bytes()
     })
 }
 
@@ -49,7 +46,7 @@ pub fn generate_jwt(user_id: i32) -> String {
     let encoded = encode(
         &Header::default(),
         &user_claim,
-        &EncodingKey::from_secret(get_jwt_secret())
+        &EncodingKey::from_secret(get_jwt_secret()),
     );
 
     encoded.unwrap()
@@ -59,7 +56,7 @@ pub fn validate_jwt(jwt: String) -> Result<i32, BadRequest<&'static str>> {
     let decoded = decode::<UserClaims>(
         &jwt,
         &DecodingKey::from_secret(get_jwt_secret()),
-        &Validation::default()
+        &Validation::default(),
     );
 
     let UserClaims { user_id, exp } = decoded

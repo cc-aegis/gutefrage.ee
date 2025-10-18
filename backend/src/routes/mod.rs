@@ -1,6 +1,6 @@
 pub mod get_thoughts;
+pub mod login;
 pub mod post_thought;
 pub mod request_presigned_url;
-pub mod vote;
-pub mod login;
 pub mod signup;
+pub mod vote;
