@@ -2,6 +2,7 @@ mod entities;
 mod minio;
 mod routes;
 mod setup;
+mod crypto;
 mod socket;
 
 use std::collections::HashMap;
@@ -16,6 +17,8 @@ use crate::setup::{get_cors, set_up_db, set_up_storage};
 use rocket::futures::stream::SplitSink;
 use rocket::tokio::sync::Mutex;
 use rocket::{launch, routes};
+use crate::routes::login::login;
+use crate::routes::signup::signup;
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 
@@ -41,6 +44,8 @@ async fn rocket() -> _ {
                 vote,
                 request_presigned_url,
                 stream,
+                login,
+                signup
             ],
         )
         .attach(get_cors())
@@ -53,31 +58,24 @@ mod tests {
 
     #[async_std::test]
     async fn find_thought_by_id() -> Result<(), DbErr> {
+        let entry = thought::Model {
+            id: 1,
+            user_id: 1,
+            upvotes: 0,
+            downvotes: 0,
+            content: String::from("Lorem ipsum dolor sit amet"),
+            media_ids: Vec::new(),
+            created_at: Default::default(),
+            title: String::from("creative title"),
+            is_anonymous: false,
+        };
         let db = MockDatabase::new(DatabaseBackend::Postgres)
-            .append_query_results([vec![thought::Model {
-                id: 1,
-                nickname: None,
-                upvotes: 0,
-                downvotes: 0,
-                content: String::from("Lorem ipsum dolor sit amet"),
-                media_ids: Vec::new(),
-                created_at: Default::default(),
-                title: String::from("creative title"),
-            }]])
+            .append_query_results([vec![entry.clone()]])
             .into_connection();
 
         assert_eq!(
             thought::Entity::find_by_id(1).one(&db).await?,
-            Some(thought::Model {
-                id: 1,
-                nickname: None,
-                upvotes: 0,
-                downvotes: 0,
-                content: String::from("Lorem ipsum dolor sit amet"),
-                media_ids: Vec::new(),
-                created_at: Default::default(),
-                title: String::from("creative title"),
-            })
+            Some(entry)
         );
         Ok(())
     }

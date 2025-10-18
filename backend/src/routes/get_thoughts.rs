@@ -4,7 +4,9 @@ use crate::minio::Minio;
 use rocket::serde::json::Json;
 use rocket::{State, get};
 use sea_orm::{DatabaseConnection, EntityTrait, QueryOrder};
+use sea_orm::prelude::DateTimeWithTimeZone;
 
+// TODO: return custom struct including Option<(user_id, username)>
 #[get("/thoughts")]
 pub async fn get_thoughts(
     db: &State<DatabaseConnection>,
