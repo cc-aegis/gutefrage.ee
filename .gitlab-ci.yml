@@ -183,7 +183,7 @@ frontend-docker-build:
   script:
     - cd frontend
     - buildah build -t $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA .
-    - buildah push $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE
+    - buildah push $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE-frontend
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
@@ -235,7 +235,7 @@ backend-docker-build:
   script:
     - cd backend
     - buildah build -t $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA .
-    - buildah push $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE
+    - buildah push $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE-backend
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
