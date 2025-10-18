@@ -27,13 +27,16 @@ http
     error.value = error
   })
 
+const filterRemoved = (input: thoughtType[], removed: number[]) => {
+  return input.filter((item) => removed.find((it) => it === item.id) === undefined)
+}
+
 const data = ref<thoughtType[] | null>(null)
 watch([httpData, state.addedPosts, state.removedPosts], ([httpData, added, removed]) => {
   console.log('watching something')
-  data.value = [
-    ...added,
-    ...(httpData?.filter((item) => removed.find((it) => it === item.id) === undefined) ?? []),
-  ].sort((a, b) => b.created_at.getTime() - a.created_at.getTime())
+  data.value = [...filterRemoved(added, removed), ...filterRemoved(httpData ?? [], removed)].sort(
+    (a, b) => b.created_at.getTime() - a.created_at.getTime(),
+  )
 })
 </script>
 
