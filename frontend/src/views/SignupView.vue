@@ -17,7 +17,7 @@ const passwordConfirm = ref('')
 const loading = ref(false)
 const error = ref<string | null>(null)
 const signupDisabled = computed(() => {
-  return password.value === "" || password.value !== passwordConfirm.value;
+  return password.value === '' || password.value !== passwordConfirm.value
 })
 
 async function signup() {
@@ -60,7 +60,12 @@ async function signup() {
     <!-- TODO: richtige label locales -->
     <div class="grid w-full max-w-sm items-center gap-1.5">
       <Label for="name">{{ $t('signup.nickname.label') }}</Label>
-      <Input id="name" type="text" :placeholder="$t('signup.nickname.placeholder')" v-model="username" />
+      <Input
+        id="name"
+        type="text"
+        :placeholder="$t('signup.nickname.placeholder')"
+        v-model="username"
+      />
     </div>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
