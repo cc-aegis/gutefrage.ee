@@ -140,7 +140,7 @@ backend-migration-lint:
       when: manual
 
 frontend-build:
-  image: node:latest
+  image: node:24
   stage: build
   needs:
     - job: frontend-dependency
@@ -183,9 +183,9 @@ frontend-docker-build:
   script:
     - cd frontend
     - buildah bud -t $CI_PROJECT_NAME:$CI_COMMIT_SHA
-    - buildah push $CI_PROJECT_NAME:$CI_COMMIT_SHA registry.gitlab.cs.ut.ee
+    - buildah push $CI_PROJECT_NAME:$CI_COMMIT_SHA
   after_script:
-    - buildah logout "$REGISTRY_SERVER"
+    - buildah logout $CI_REGISTRY
 
 backend-build:
   image: rust:latest
