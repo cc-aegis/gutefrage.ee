@@ -1,7 +1,10 @@
+import type { thoughtType } from "@/components/thought/types";
 import { reactive } from "vue";
 
 export const state = reactive({
-  likeMap: new Map<number, [number, number]>()
+  likeMap: new Map<number, [number, number]>(),
+  removedPosts: [] as number[],
+  addedPosts: [] as thoughtType[]
 });
 
 const URL = import.meta.env.VITE_BACKEND_URL ?? 'ws://localhost:8000';
@@ -11,6 +14,12 @@ export const socket = new WebSocket(URL + "/stream");
 type WebSocketMessage = {
   message_id: "vote_update",
   message_data: UpdateVoteMessage
+} | {
+  message_id: "post_add",
+  message_data: NewPostMessage
+} | {
+  message_id: "post_remove",
+  message_data: RemovePostMessage
 }
 
 type UpdateVoteMessage = {
@@ -19,16 +28,38 @@ type UpdateVoteMessage = {
   downvotes: number;
 }
 
+type NewPostMessage = {
+  post: thoughtType
+}
+
+type RemovePostMessage = {
+  post_id: number;
+}
+
 const handleVoteUpdate = (data: UpdateVoteMessage) => {
   state.likeMap.set(data.post_id, [data.upvotes, data.downvotes])
 }
 
-const wsHandler = {
-  ['vote_update']: handleVoteUpdate
+const handlePostAddition = (data: NewPostMessage) => {
+  state.addedPosts.push({ ...data.post, created_at: new Date(data.post.created_at) })
+}
+
+const handlePostRemoval = (data: RemovePostMessage) => {
+  state.removedPosts.push(data.post_id)
 }
 
 socket.addEventListener("message", (ev: MessageEvent<string>) => {
   const data = JSON.parse(ev.data) as WebSocketMessage
 
-  wsHandler[data.message_id](data.message_data)
+  switch (data.message_id) {
+    case "vote_update":
+      handleVoteUpdate(data.message_data)
+      break;
+    case "post_add":
+      handlePostAddition(data.message_data)
+      break;
+    case "post_remove":
+      handlePostRemoval(data.message_data)
+      break;
+  }
 })

@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import http from '@/services/http'
 import type { thoughtType } from './types'
 import ThoughtPost from './ThoughtPost.vue'
 import SkeletonThought from './SkeletonThought.vue'
 import ErrorDialog from '@/components/error/ErrorDialog.vue'
+import { state } from '@/services/socket'
 
 const loading = ref(true)
-const data = ref<null | thoughtType[]>(null)
+const httpData = ref<null | thoughtType[]>(null)
 const error = ref<null | unknown>(null)
 
 type apiResponseType = (Omit<thoughtType, 'created_at'> & { created_at: string })[]
@@ -16,7 +17,7 @@ http
   .get('/thoughts')
   .then((res) => {
     loading.value = false
-    data.value = (res.data as apiResponseType).map((post) => {
+    httpData.value = (res.data as apiResponseType).map((post) => {
       return { ...post, created_at: new Date(post.created_at) }
     })
   })
@@ -25,6 +26,15 @@ http
     loading.value = false
     error.value = error
   })
+
+const data = ref<thoughtType[] | null>(null)
+watch([httpData, state.addedPosts, state.removedPosts], ([httpData, added, removed]) => {
+  console.log('watching something')
+  data.value = [
+    ...added,
+    ...(httpData?.filter((item) => removed.find((it) => it === item.id) === undefined) ?? []),
+  ].sort((a, b) => b.created_at.getTime() - a.created_at.getTime())
+})
 </script>
 
 <template>
