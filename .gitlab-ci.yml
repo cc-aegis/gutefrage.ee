@@ -179,13 +179,13 @@ frontend-docker-build:
     - job: frontend-format
     - job: frontend-lint
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | buildah login $REGISTRY_SERVER -u $CI_REGISTRY_USER --password-stdin
+    - echo "$CI_REGISTRY_PASSWORD" | buildah login "$REGISTRY_SERVER" -u "$CI_REGISTRY_USER" --password-stdin
   script:
     - cd frontend
-    - buildah bud -t ${CI_PROJECT_NAME}:${CI_COMMIT_SHA}
-    - buildah push ${CI_PROJECT_NAME}:${CI_COMMIT_SHA} registry.gitlab.cs.ut.ee
+    - buildah bud -t $CI_PROJECT_NAME:$CI_COMMIT_SHA
+    - buildah push $CI_PROJECT_NAME:$CI_COMMIT_SHA registry.gitlab.cs.ut.ee
   after_script:
-    - podman logout $REGISTRY_SERVER
+    - buildah logout "$REGISTRY_SERVER"
 
 backend-build:
   image: rust:latest
