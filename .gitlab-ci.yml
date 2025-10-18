@@ -2,10 +2,11 @@ stages:
   - dependencies
   - analyse
   - build
+  - docker-build
   - test
   - deploy
 
-frontend-dependency-job:
+frontend-dependency:
   image: node:latest
   stage: dependencies
   script:
@@ -30,11 +31,11 @@ frontend-dependency-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-frontend-format-job:
+frontend-format:
   image: node:latest
   stage: analyse
   needs:
-    - job: frontend-dependency-job
+    - job: frontend-dependency
       artifacts: true
   script:
     - cd frontend
@@ -54,11 +55,11 @@ frontend-format-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-frontend-lint-job:
+frontend-lint:
   image: node:latest
   stage: analyse
   needs:
-    - job: frontend-dependency-job
+    - job: frontend-dependency
       artifacts: true
   script:
     - cd frontend
@@ -78,7 +79,7 @@ frontend-lint-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-backend-format-job:
+backend-format:
   image: rust:latest
   stage: analyse
   needs: []
@@ -93,7 +94,7 @@ backend-format-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-backend-migration-format-job:
+backend-migration-format:
   image: rust:latest
   stage: analyse
   needs: []
@@ -108,7 +109,7 @@ backend-migration-format-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-backend-lint-job:
+backend-lint:
   image: rust:latest
   stage: analyse
   needs: []
@@ -123,7 +124,7 @@ backend-lint-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-backend-migration-lint-job:
+backend-migration-lint:
   image: rust:latest
   stage: analyse
   needs: []
@@ -138,14 +139,14 @@ backend-migration-lint-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-frontend-build-job:
+frontend-build:
   image: node:latest
   stage: build
   needs:
-    - job: frontend-dependency-job
+    - job: frontend-dependency
       artifacts: true
-    - job: frontend-format-job
-    - job: frontend-lint-job
+    - job: frontend-format
+    - job: frontend-lint
   script:
     - cd frontend
     - npm run build
@@ -168,15 +169,33 @@ frontend-build-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-backend-build-job:
+frontend-docker-build:
+  image: quay.io/buildah/stable:latest
+  stage: docker-build
+  variables:
+    STORAGE_DRIVER: vfs
+    BUILDAH_FORMAT: docker
+  needs:
+    - job: frontend-format
+    - job: frontend-lint
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | buildah login $REGISTRY_SERVER -u $CI_REGISTRY_USER --password-stdin
+  script:
+    - cd frontend
+    - buildah bud -t ${CI_PROJECT_NAME}:${CI_COMMIT_SHA}
+    - buildah push ${CI_PROJECT_NAME}:${CI_COMMIT_SHA} registry.gitlab.cs.ut.ee
+  after_script:
+    - podman logout $REGISTRY_SERVER
+
+backend-build:
   image: rust:latest
   stage: build
   needs:
-    - job: backend-format-job
-    - job: backend-lint-job
-    - job: backend-migration-format-job
+    - job: backend-format
+    - job: backend-lint
+    - job: backend-migration-format
       optional: true
-    - job: backend-migration-lint-job
+    - job: backend-migration-lint
       optional: true
   script:
     - cd backend
@@ -192,11 +211,11 @@ backend-build-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-backend-test-job:
+backend-test:
   image: rust:latest
   stage: test
   needs:
-    - job: backend-build-job
+    - job: backend-build
   script:
     - cd backend
     - cargo test
@@ -207,11 +226,11 @@ backend-test-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-backend-test-coverage-job:
+backend-test-coverage:
   image: rust:latest
   stage: test
   needs:
-    - job: backend-build-job
+    - job: backend-build
   script:
     - cd backend
     - cargo install cargo-tarpaulin
@@ -224,11 +243,11 @@ backend-test-coverage-job:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-deploy-job:
+deploy:
   stage: deploy
   dependencies:
-    - backend-build-job
-    - frontend-build-job
+    - backend-build
+    - frontend-build
   environment: production
   script:
     - echo "Deploying application..."
