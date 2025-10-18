@@ -183,7 +183,7 @@ frontend-docker-build:
   script:
     - cd frontend
     - buildah build -t $CI_PROJECT_NAME:$CI_COMMIT_SHA .
-    - buildah push $CI_PROJECT_NAME:$CI_COMMIT_SHA $CI_REGISTRY/devops/teams/vertikal-rotierender-fisch/gutefrage.ee
+    - buildah push $CI_PROJECT_NAME:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE
   after_script:
     - buildah logout $CI_REGISTRY
 
