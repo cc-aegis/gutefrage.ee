@@ -8,6 +8,9 @@ use sea_orm::ColumnTrait;
 use sea_orm::{DatabaseConnection, EntityTrait, QueryFilter};
 use serde::Deserialize;
 
+const RESPONSE_MISSING_NICKNAME: &str = "missing-nickname";
+const RESPONSE_MISSING_PASSWORD: &str = "missing-password";
+
 const RESPONSE_USER_DOES_NOT_EXIST: &str = "user-does-not-exist";
 const RESPONSE_INCORRECT_PASSWORD: &str = "incorrect-password";
 
@@ -17,9 +20,21 @@ pub async fn login(
     db: &State<DatabaseConnection>,
     input: Json<LoginBody>,
 ) -> Result<String, BadRequest<&'static str>> {
-    let LoginBody { username, password } = input.into_inner();
+    let LoginBody { nickname, password } = input.into_inner();
+
+    let nickname = nickname.trim();
+    let password = password.trim();
+
+    if nickname.is_empty() {
+        return Err(BadRequest(RESPONSE_MISSING_NICKNAME));
+    }
+
+    if password.is_empty() {
+        return Err(BadRequest(RESPONSE_MISSING_PASSWORD));
+    }
+
     let user = User::find()
-        .filter(user::Column::Nickname.eq(username))
+        .filter(user::Column::Nickname.eq(nickname))
         .one(&**db)
         .await
         .unwrap()
@@ -36,6 +51,6 @@ pub async fn login(
 
 #[derive(Deserialize)]
 struct LoginBody {
-    username: String,
+    nickname: String,
     password: String,
 }
