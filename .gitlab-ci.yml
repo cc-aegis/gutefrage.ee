@@ -179,7 +179,7 @@ frontend-docker-build:
     - job: frontend-format
     - job: frontend-lint
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | buildah login "$REGISTRY_SERVER" -u "$CI_REGISTRY_USER" --password-stdin
+    - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd frontend
     - buildah bud -t $CI_PROJECT_NAME:$CI_COMMIT_SHA
