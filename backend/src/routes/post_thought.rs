@@ -7,6 +7,9 @@ use rocket::serde::json::Json;
 use rocket::{State, post};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use std::ops::RangeInclusive;
+use chrono::Utc;
+use jsonwebtoken::{decode, DecodingKey, Validation};
+use crate::crypto::UserClaims;
 
 const ACCEPTED_NICKNAME_LENGTH: RangeInclusive<usize> = 3..=40;
 const ACCEPTED_TITLE_LENGTH: RangeInclusive<usize> = 1..=80;
@@ -24,7 +27,8 @@ const RESPONSE_MEDIA_NOT_FOUND: &str = "media-not-found";
 #[derive(Deserialize)]
 #[serde(crate = "rocket::serde")]
 struct NewThought {
-    nickname: Option<String>,
+    jwt: String,
+    is_anonymous: bool,
     title: String,
     content: String,
     media_ids: Vec<String>,
@@ -55,21 +59,21 @@ pub async fn post_thought(
     input: Json<NewThought>,
 ) -> Result<(), BadRequest<&'static str>> {
     let NewThought {
+        jwt,
+        is_anonymous,
         title,
-        nickname,
         content,
         media_ids,
     } = input.into_inner();
 
-    let nickname = match nickname {
-        Some(nickname) => Some(validate_str_length(
-            &nickname,
-            ACCEPTED_NICKNAME_LENGTH,
-            BadRequest(RESPONSE_NICKNAME_TOO_SHORT),
-            BadRequest(RESPONSE_NICKNAME_TOO_LONG),
-        )?),
-        None => None,
-    };
+    // TODO: use actual key
+    let UserClaims { user_id, exp } = decode::<UserClaims>(&jwt, &DecodingKey::from_secret("secret".as_ref()), &Validation::default())
+        .unwrap() // TODO: return invalid-token
+        .claims;
+
+    if exp <= Utc::now().timestamp() as usize {
+        todo!("expired-token");
+    }
 
     let title = validate_str_length(
         &title,
@@ -96,7 +100,8 @@ pub async fn post_thought(
     }
 
     let new_thought = thought::ActiveModel {
-        nickname: ActiveValue::Set(nickname),
+        user_id: ActiveValue::Set(user_id),
+        is_anonymous: ActiveValue::Set(is_anonymous),
         title: ActiveValue::Set(title),
         content: ActiveValue::Set(content),
         media_ids: ActiveValue::Set(media_ids),
