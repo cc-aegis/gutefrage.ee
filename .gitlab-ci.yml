@@ -183,9 +183,15 @@ frontend-docker-build:
   script:
     - cd frontend
     - buildah build -t $CI_PROJECT_NAME:$CI_COMMIT_SHA .
-    - buildah push $CI_PROJECT_NAME:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE
+    - buildah push $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE
   after_script:
     - buildah logout $CI_REGISTRY
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
 
 backend-build:
   image: rust:latest
@@ -204,6 +210,34 @@ backend-build:
     paths:
       - backend/target/
     expire_in: 7 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
+backend-docker-build:
+  image: quay.io/buildah/stable:latest
+  stage: docker-build
+  variables:
+    STORAGE_DRIVER: vfs
+    BUILDAH_FORMAT: docker
+  needs:
+    - job: backend-format
+    - job: backend-lint
+    - job: backend-migration-format
+      optional: true
+    - job: backend-migration-lint
+      optional: true
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+  script:
+    - cd frontend
+    - buildah build -t $CI_PROJECT_NAME:$CI_COMMIT_SHA .
+    - buildah push $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE
+  after_script:
+    - buildah logout $CI_REGISTRY
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
