@@ -9,9 +9,9 @@ use serde::Serialize;
 #[derive(Serialize)]
 #[serde(crate = "rocket::serde")]
 pub struct PostAddMessage {
-    post: thought::Model,
-    upvotes: i32,
-    downvotes: i32,
+    pub post: thought::Model,
+    pub upvotes: i32,
+    pub downvotes: i32,
 }
 
 impl PostAddMessage {
@@ -45,12 +45,12 @@ pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, pos
 
 #[derive(Serialize)]
 #[serde(crate = "rocket::serde")]
-struct _PostRemoveMessage {
+pub struct PostRemoveMessage {
     #[serde(alias = "post_id")]
     post_id: i32,
 }
 
-pub async fn _stream_post_removal(connection_map: &State<ConnectionMapType>, post_id: i32) {
+pub async fn stream_post_removal(connection_map: &State<ConnectionMapType>, post_id: i32) {
     match connection_map.try_lock() {
         Ok(mut map) => {
             for connection in map.values_mut() {
@@ -59,7 +59,7 @@ pub async fn _stream_post_removal(connection_map: &State<ConnectionMapType>, pos
                     .await
                     .send(ws_message(WebSocketMessage {
                         message_id: "post_remove",
-                        message_data: &_PostRemoveMessage { post_id: post_id },
+                        message_data: &PostRemoveMessage { post_id: post_id },
                     }))
                     .await;
             }

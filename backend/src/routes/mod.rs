@@ -1,4 +1,5 @@
 pub mod change_password;
+pub mod change_thought_visibility;
 pub mod get_thoughts;
 pub mod login;
 pub mod me;
