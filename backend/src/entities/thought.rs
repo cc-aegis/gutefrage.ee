@@ -9,8 +9,6 @@ pub struct Model {
     #[sea_orm(primary_key)]
     pub id: i32,
     pub content: String,
-    pub upvotes: i32,
-    pub downvotes: i32,
     pub created_at: DateTimeWithTimeZone,
     pub title: String,
     pub media_ids: Vec<String>,
@@ -26,11 +24,19 @@ pub enum Relation {
         to = "super::user::Column::Id"
     )]
     User,
+    #[sea_orm(has_many = "super::vote::Entity")]
+    Vote,
 }
 
 impl Related<super::user::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::User.def()
+    }
+}
+
+impl Related<super::vote::Entity> for crate::entities::user::Entity {
+    fn to() -> RelationDef {
+        crate::entities::user::Relation::Vote.def()
     }
 }
 
