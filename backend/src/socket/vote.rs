@@ -1,14 +1,13 @@
 use crate::ConnectionMapType;
-use crate::entities::thought::Model;
 use crate::routes::stream::{WebSocketMessage, ws_message};
 use rocket::State;
 use rocket::futures::SinkExt;
 use rocket::serde::{self};
 use serde::Serialize;
 
-#[derive(Serialize)]
+#[derive(Serialize, Clone, Copy)]
 #[serde(crate = "rocket::serde")]
-struct VoteUpdateMessage {
+pub struct VoteUpdateMessage {
     #[serde(alias = "post_id")]
     post_id: i32,
     #[serde(alias = "upvotes")]
@@ -17,7 +16,20 @@ struct VoteUpdateMessage {
     downvotes: i32,
 }
 
-pub async fn stream_like_data(connection_map: &State<ConnectionMapType>, updated_thought: &Model) {
+impl VoteUpdateMessage {
+    pub fn new(post_id: i32, upvotes: i32, downvotes: i32) -> Self {
+        VoteUpdateMessage {
+            post_id,
+            upvotes,
+            downvotes,
+        }
+    }
+}
+
+pub async fn stream_like_data(
+    connection_map: &State<ConnectionMapType>,
+    updated_thought: VoteUpdateMessage,
+) {
     match connection_map.try_lock() {
         Ok(mut map) => {
             for connection in map.values_mut() {
@@ -26,11 +38,7 @@ pub async fn stream_like_data(connection_map: &State<ConnectionMapType>, updated
                     .await
                     .send(ws_message(WebSocketMessage {
                         message_id: "vote_update",
-                        message_data: &VoteUpdateMessage {
-                            post_id: updated_thought.id,
-                            upvotes: updated_thought.upvotes,
-                            downvotes: updated_thought.downvotes,
-                        },
+                        message_data: updated_thought,
                     }))
                     .await;
             }

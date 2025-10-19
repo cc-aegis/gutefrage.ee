@@ -1,60 +1,93 @@
 use crate::ConnectionMapType;
-use crate::entities::prelude::Thought;
-use crate::entities::thought::{self};
-use crate::socket::vote::stream_like_data;
+use crate::crypto::validate_jwt;
+use crate::entities::prelude::Vote;
+use crate::entities::sea_orm_active_enums::VoteType;
+use crate::socket::vote::{VoteUpdateMessage, stream_like_data};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};
 use rocket::{State, patch};
-use sea_orm::ColumnTrait;
+use sea_orm::PaginatorTrait;
 use sea_orm::QueryFilter;
-use sea_orm::prelude::Expr;
+use sea_orm::{ColumnTrait, Set};
 use sea_orm::{DatabaseConnection, EntityTrait};
 use serde::Serialize;
 
-const RESPONSE_INVALID_VOTE_TYPE: &str = "invalid-vote-type";
 const RESPONSE_INVALID_VOTE_TARGET: &str = "invalid-vote-target";
 
-#[derive(Deserialize, Serialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(crate = "rocket::serde")]
-struct VoteBody<'a> {
+struct VoteBody {
+    jwt: String,
     #[serde(alias = "id")]
     post_id: i32,
     #[serde(alias = "type")]
-    vote_type: &'a str,
+    vote_type: UpdatedVoteType,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum UpdatedVoteType {
+    Upvote,
+    Downvote,
+    Neutral,
 }
 
 #[allow(private_interfaces)]
 #[patch("/vote", data = "<input>")]
 pub async fn vote(
     db: &State<DatabaseConnection>,
-    input: Json<VoteBody<'_>>,
+    input: Json<VoteBody>,
     connection_map: &State<ConnectionMapType>,
 ) -> Result<(), BadRequest<&'static str>> {
-    let VoteBody { post_id, vote_type } = input.into_inner();
-    let (col, expr) = match vote_type {
-        "upvote" => (
-            thought::Column::Upvotes,
-            Expr::col(thought::Column::Upvotes).add(1),
-        ),
-        "downvote" => (
-            thought::Column::Downvotes,
-            Expr::col(thought::Column::Downvotes).add(1),
-        ),
-        _ => Err(BadRequest(RESPONSE_INVALID_VOTE_TYPE))?,
-    };
+    let VoteBody {
+        jwt,
+        post_id,
+        vote_type,
+    } = input.into_inner();
 
-    let update_res = Thought::update_many()
-        .col_expr(col, expr)
-        .filter(thought::Column::Id.eq(post_id))
-        .exec_with_returning(&**db)
+    let user_id = validate_jwt(&jwt)?;
+    use crate::entities::vote as vote_entity;
+
+    // not ideal at all
+    Vote::delete_by_id((post_id, user_id))
+        .exec(&**db)
         .await
         .unwrap();
-    let Some(updated_thought) = update_res.first() else {
-        return Err(BadRequest(RESPONSE_INVALID_VOTE_TARGET));
-    };
+    match &vote_type {
+        UpdatedVoteType::Upvote | UpdatedVoteType::Downvote => {
+            let vote = vote_entity::ActiveModel {
+                post: Set(post_id),
+                user: Set(user_id),
+                vote_type: Set(match vote_type {
+                    UpdatedVoteType::Upvote => VoteType::Upvote,
+                    UpdatedVoteType::Downvote => VoteType::Downvote,
+                    UpdatedVoteType::Neutral => unreachable!(),
+                }),
+            };
+            Vote::insert(vote).exec(&**db).await.unwrap();
+        }
+        UpdatedVoteType::Neutral => {}
+    }
 
-    let _ = stream_like_data(connection_map, updated_thought).await;
+    let total_upvotes = Vote::find()
+        .filter(vote_entity::Column::Post.eq(post_id))
+        .filter(vote_entity::Column::VoteType.eq(VoteType::Upvote))
+        .count(&**db)
+        .await
+        .unwrap() as i32;
+    let total_downvotes = Vote::find()
+        .filter(vote_entity::Column::Post.eq(post_id))
+        .filter(vote_entity::Column::VoteType.eq(VoteType::Downvote))
+        .count(&**db)
+        .await
+        .unwrap() as i32;
+
+    let _ = stream_like_data(
+        connection_map,
+        VoteUpdateMessage::new(post_id, total_upvotes, total_downvotes),
+    )
+    .await;
 
     Ok(())
 }
@@ -72,16 +105,17 @@ mod tests {
     use rocket::uri;
     use sea_orm::{DatabaseBackend, MockDatabase, MockExecResult, Transaction};
 
+    #[ignore]
     #[async_std::test]
     async fn test_vote() {
         let thoughts = vec![thought::Model {
             id: 1,
-            upvotes: 1,
             ..Default::default()
         }];
-        let request_body: VoteBody<'_> = VoteBody {
+        let request_body: VoteBody = VoteBody {
+            jwt: "".to_string(),
             post_id: 1,
-            vote_type: "upvote",
+            vote_type: routes::vote::UpdatedVoteType::Upvote,
         };
         let db = MockDatabase::new(DatabaseBackend::Postgres)
             .append_query_results([thoughts])

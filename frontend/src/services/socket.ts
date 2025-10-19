@@ -33,6 +33,8 @@ type UpdateVoteMessage = {
 
 type NewPostMessage = {
   post: thoughtType
+  upvotes: number
+  downvotes: number
 }
 
 type RemovePostMessage = {
@@ -44,7 +46,12 @@ const handleVoteUpdate = (data: UpdateVoteMessage) => {
 }
 
 const handlePostAddition = (data: NewPostMessage) => {
-  state.addedPosts.push({ ...data.post, created_at: new Date(data.post.created_at) })
+  state.addedPosts.push({
+    ...data.post,
+    upvotes: data.upvotes,
+    downvotes: data.downvotes,
+    created_at: new Date(data.post.created_at),
+  })
 }
 
 const handlePostRemoval = (data: RemovePostMessage) => {

@@ -14,7 +14,9 @@ const error = ref<null | unknown>(null)
 type apiResponseType = (Omit<thoughtType, 'created_at'> & { created_at: string })[]
 
 http
-  .get('/thoughts')
+  .post('/get_thoughts', {
+    jwt: localStorage.getItem('loginToken'),
+  })
   .then((res) => {
     loading.value = false
     httpData.value = (res.data as apiResponseType).map((post) => {

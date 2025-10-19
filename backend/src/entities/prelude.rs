@@ -2,3 +2,4 @@
 
 pub use super::thought::Entity as Thought;
 pub use super::user::Entity as User;
+pub use super::vote::Entity as Vote;
