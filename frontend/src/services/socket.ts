@@ -13,17 +13,17 @@ export const socket = new WebSocket(URL + '/stream')
 
 type WebSocketMessage =
   | {
-      message_id: 'vote_update'
-      message_data: UpdateVoteMessage
-    }
+    message_id: 'vote_update'
+    message_data: UpdateVoteMessage
+  }
   | {
-      message_id: 'post_add'
-      message_data: NewPostMessage
-    }
+    message_id: 'post_add'
+    message_data: NewPostMessage
+  }
   | {
-      message_id: 'post_remove'
-      message_data: RemovePostMessage
-    }
+    message_id: 'post_remove'
+    message_data: RemovePostMessage
+  }
 
 type UpdateVoteMessage = {
   post_id: number
@@ -73,3 +73,9 @@ socket.addEventListener('message', (ev: MessageEvent<string>) => {
       break
   }
 })
+
+
+export const resetPostOverrides = () => {
+  state.removedPosts.length = 0
+  state.addedPosts.length = 0
+}

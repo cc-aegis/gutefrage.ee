@@ -5,7 +5,7 @@ import type { thoughtType } from './types'
 import ThoughtPost from './ThoughtPost.vue'
 import SkeletonThought from './SkeletonThought.vue'
 import ErrorDialog from '@/components/error/ErrorDialog.vue'
-import { state } from '@/services/socket'
+import { state, resetPostOverrides } from '@/services/socket'
 
 const loading = ref(true)
 const httpData = ref<null | thoughtType[]>(null)
@@ -14,14 +14,13 @@ const error = ref<null | unknown>(null)
 type apiResponseType = (Omit<thoughtType, 'created_at'> & { created_at: string })[]
 
 http
-  .post('/get_thoughts', {
-    jwt: localStorage.getItem('loginToken'),
-  })
+  .get('/get_thoughts')
   .then((res) => {
     loading.value = false
     httpData.value = (res.data as apiResponseType).map((post) => {
       return { ...post, created_at: new Date(post.created_at) }
     })
+    resetPostOverrides()
   })
   .catch((err) => {
     console.error(err)
