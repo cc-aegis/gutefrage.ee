@@ -8,12 +8,24 @@ use serde::Serialize;
 
 #[derive(Serialize)]
 #[serde(crate = "rocket::serde")]
-struct PostAddMessage {
+pub struct PostAddMessage {
     post: thought::Model,
+    upvotes: i32,
+    downvotes: i32,
+}
+
+impl PostAddMessage {
+    pub fn new(post: thought::Model, upvotes: i32, downvotes: i32) -> Self {
+        PostAddMessage {
+            post,
+            upvotes,
+            downvotes,
+        }
+    }
 }
 
 // todo mask user when anonymous + resolve user when not
-pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, post: thought::Model) {
+pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, post: PostAddMessage) {
     match connection_map.try_lock() {
         Ok(mut map) => {
             for connection in map.values_mut() {
@@ -22,7 +34,7 @@ pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, pos
                     .await
                     .send(ws_message(WebSocketMessage {
                         message_id: "post_add",
-                        message_data: &PostAddMessage { post: post.clone() },
+                        message_data: &post,
                     }))
                     .await;
             }

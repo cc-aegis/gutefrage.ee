@@ -29,13 +29,13 @@ pub enum Relation {
     Thought,
 }
 
-impl Related<super::user::Entity> for crate::entities::user::Entity {
+impl Related<super::user::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::User.def()
     }
 }
 
-impl Related<super::thought::Entity> for crate::entities::user::Entity {
+impl Related<super::thought::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Thought.def()
     }

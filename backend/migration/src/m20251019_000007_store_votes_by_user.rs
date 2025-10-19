@@ -1,6 +1,6 @@
-use sea_orm_migration::{prelude::*, schema::*};
 use crate::extension::postgres::Type;
 use crate::sea_orm::{EnumIter, Iterable};
+use sea_orm_migration::{prelude::*, schema::*};
 
 #[derive(DeriveMigrationName)]
 pub struct Migration;
@@ -13,7 +13,7 @@ impl MigrationTrait for Migration {
                 Type::create()
                     .as_enum(VoteType)
                     .values(VoteTypeVariants::iter())
-                    .to_owned()
+                    .to_owned(),
             )
             .await?;
         manager
@@ -23,13 +23,12 @@ impl MigrationTrait for Migration {
                     .if_not_exists()
                     .col(integer(Vote::Post))
                     .col(integer(Vote::User))
-                    .primary_key(
-                        Index::create()
-                            .col(Vote::Post)
-                            .col(Vote::User)
-                            .primary()
-                    )
-                    .col(enumeration(Vote::VoteType, VoteType, VoteTypeVariants::iter()))
+                    .primary_key(Index::create().col(Vote::Post).col(Vote::User).primary())
+                    .col(enumeration(
+                        Vote::VoteType,
+                        VoteType,
+                        VoteTypeVariants::iter(),
+                    ))
                     .to_owned(),
             )
             .await?;
@@ -58,11 +57,7 @@ impl MigrationTrait for Migration {
             .drop_table(Table::drop().table(Vote::Table).to_owned())
             .await?;
         manager
-            .drop_type(
-                Type::drop()
-                    .name(VoteType)
-                    .to_owned()
-            )
+            .drop_type(Type::drop().name(VoteType).to_owned())
             .await
     }
 }

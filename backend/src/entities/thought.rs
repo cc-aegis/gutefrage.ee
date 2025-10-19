@@ -34,7 +34,7 @@ impl Related<super::user::Entity> for Entity {
     }
 }
 
-impl Related<super::vote::Entity> for crate::entities::user::Entity {
+impl Related<super::vote::Entity> for Entity {
     fn to() -> RelationDef {
         crate::entities::user::Relation::Vote.def()
     }

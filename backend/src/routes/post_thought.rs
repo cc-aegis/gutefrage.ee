@@ -3,7 +3,7 @@ use crate::crypto::validate_jwt;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::minio::Minio;
-use crate::socket::post::stream_post_addition;
+use crate::socket::post::{PostAddMessage, stream_post_addition};
 use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
@@ -96,8 +96,6 @@ pub async fn post_thought(
         title: ActiveValue::Set(title),
         content: ActiveValue::Set(content),
         media_ids: ActiveValue::Set(media_ids),
-        upvotes: ActiveValue::Set(0),
-        downvotes: ActiveValue::Set(0),
         ..Default::default()
     };
 
@@ -106,7 +104,7 @@ pub async fn post_thought(
         .await
         .unwrap();
 
-    let _ = stream_post_addition(connection_map, created_thought).await;
+    let _ = stream_post_addition(connection_map, PostAddMessage::new(created_thought, 0, 0)).await;
 
     Ok(())
 }
