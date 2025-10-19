@@ -1,13 +1,11 @@
-use crate::ConnectionMapType;
 use crate::auth::crypto::{gen_u128_identifier, hash_password, verify_password_rules};
 use crate::auth::request::Auth;
 use crate::entities::prelude::User;
-use crate::entities::user;
-use crate::minio::Minio;
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::{State, post};
 use sea_orm::{ActiveModelTrait, DatabaseConnection, EntityTrait, IntoActiveModel, Set};
+use serde::Deserialize;
 
 const RESPONSE_WRONG_PASSWORD: &str = "wrong-password";
 const RESPONSE_EMPTY_PASSWORD: &str = "empty-password";
@@ -52,6 +50,7 @@ pub async fn change_password(
     Ok(())
 }
 
+#[derive(Deserialize)]
 struct PasswordChangeRequest {
     current_password: String,
     updated_password: String,

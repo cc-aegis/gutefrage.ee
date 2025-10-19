@@ -8,7 +8,6 @@ use rocket::serde::json::Json;
 use rocket::{State, post};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use serde::Deserialize;
-use std::ops::RangeInclusive;
 
 const RESPONSE_NICKNAME_ALREADY_EXISTS: &str = "nickname-already-exists";
 
