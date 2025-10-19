@@ -5,6 +5,7 @@ use rocket::response::status::BadRequest;
 use rocket::serde::{Deserialize, Serialize};
 #[cfg(not(test))]
 use std::env;
+use std::ops::RangeInclusive;
 #[cfg(not(test))]
 use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -15,6 +16,41 @@ pub fn gen_u128_identifier() -> String {
 
 pub fn hash_password(password: &str, salt: &str) -> String {
     sha256_hash(format!("{password}{salt}").as_bytes())
+}
+
+const RESPONSE_PASSWORD_TOO_SHORT: &str = "password-too-short";
+const RESPONSE_PASSWORD_MUST_CONTAIN_NUMBER: &str = "password-must-contain-number";
+const RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER: &str =
+    "password-must-contain-special-character";
+const RESPONSE_PASSWORD_CONTAINS_WHITESPACE: &str = "password-contains-whitespace";
+const RESPONSE_NICKNAME_TOO_SHORT: &str = "nickname-too-short";
+const RESPONSE_NICKNAME_TOO_LONG: &str = "nickname-too-long";
+
+const MINIMUM_PASSWORD_LENGTH: usize = 8;
+const ACCEPTED_NICKNAME_LENGTH: RangeInclusive<usize> = 3..=40;
+
+pub fn verify_nickname_rules(nickname: &str) -> Result<(), BadRequest<&'static str>> {
+    if nickname.len() < *ACCEPTED_NICKNAME_LENGTH.start() {
+        Err(BadRequest(RESPONSE_NICKNAME_TOO_SHORT))
+    } else if nickname.len() > *ACCEPTED_NICKNAME_LENGTH.end() {
+        Err(BadRequest(RESPONSE_NICKNAME_TOO_LONG))
+    } else {
+        Ok(())
+    }
+}
+
+pub fn verify_password_rules(password: &str) -> Result<(), BadRequest<&'static str>> {
+    if password.len() < MINIMUM_PASSWORD_LENGTH {
+        Err(BadRequest(RESPONSE_PASSWORD_TOO_SHORT))
+    } else if !password.chars().any(|c| c.is_numeric()) {
+        Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_NUMBER))
+    } else if password.chars().all(|c| c.is_alphanumeric()) {
+        Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER))
+    } else if password.chars().any(|c| c.is_whitespace()) {
+        Err(BadRequest(RESPONSE_PASSWORD_CONTAINS_WHITESPACE))
+    } else {
+        Ok(())
+    }
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
@@ -103,6 +139,65 @@ mod tests {
             hash_password("password", "salt"),
             hash_password("password", "other salt")
         );
+    }
+
+    #[test]
+    fn test_verify_nickname_rules() {
+        assert_eq!(
+            verify_nickname_rules(""),
+            Err(BadRequest(RESPONSE_NICKNAME_TOO_SHORT))
+        );
+        assert_eq!(
+            verify_nickname_rules("a"),
+            Err(BadRequest(RESPONSE_NICKNAME_TOO_SHORT))
+        );
+        assert_eq!(
+            verify_nickname_rules("ab"),
+            Err(BadRequest(RESPONSE_NICKNAME_TOO_SHORT))
+        );
+        assert_eq!(verify_nickname_rules("abc"), Ok(()));
+        assert_eq!(
+            verify_nickname_rules("1234567890123456789012345678901234567890"),
+            Ok(())
+        );
+        assert_eq!(
+            verify_nickname_rules("12345678901234567890123456789012345678901"),
+            Err(BadRequest(RESPONSE_NICKNAME_TOO_LONG))
+        );
+    }
+
+    #[test]
+    fn test_verify_password_rules() {
+        assert_eq!(
+            verify_password_rules(""),
+            Err(BadRequest(RESPONSE_PASSWORD_TOO_SHORT))
+        );
+        assert_eq!(
+            verify_password_rules("1234567"),
+            Err(BadRequest(RESPONSE_PASSWORD_TOO_SHORT))
+        );
+        assert_eq!(
+            verify_password_rules("password"),
+            Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_NUMBER))
+        );
+        assert_eq!(
+            verify_password_rules("password123"),
+            Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER))
+        );
+        assert_eq!(
+            verify_password_rules(" p4ssw@rd"),
+            Err(BadRequest(RESPONSE_PASSWORD_CONTAINS_WHITESPACE))
+        );
+        assert_eq!(
+            verify_password_rules("contains 2 spaces!"),
+            Err(BadRequest(RESPONSE_PASSWORD_CONTAINS_WHITESPACE))
+        );
+        assert_eq!(
+            verify_password_rules("pw w/\tt4b"),
+            Err(BadRequest(RESPONSE_PASSWORD_CONTAINS_WHITESPACE))
+        );
+        assert_eq!(verify_password_rules("v4l1dpw!"), Ok(()));
+        assert_eq!(verify_password_rules("kFxXx%@#7&5&Z!4F6gRu"), Ok(()));
     }
 
     #[test]

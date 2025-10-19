@@ -8,6 +8,7 @@ mod socket;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crate::routes::change_password::change_password;
 use crate::routes::get_thoughts::get_thoughts;
 use crate::routes::login::login;
 use crate::routes::post_thought::post_thought;
@@ -45,7 +46,8 @@ async fn rocket() -> _ {
                 request_presigned_url,
                 stream,
                 login,
-                signup
+                signup,
+                change_password,
             ],
         )
         .attach(get_cors())
