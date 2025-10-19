@@ -1,0 +1,4 @@
+- hosts: vm
+  become: yes
+  roles:
+    - caddy_ansible.caddy_ansible
