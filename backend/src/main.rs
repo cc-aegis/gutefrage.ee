@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::routes::change_password::change_password;
+use crate::routes::change_thought_visibility::change_thought_visibility;
 use crate::routes::get_thoughts::get_thoughts;
 use crate::routes::login::login;
 use crate::routes::me::me;
@@ -43,6 +44,7 @@ async fn rocket() -> _ {
             routes![
                 get_thoughts,
                 post_thought,
+                change_thought_visibility,
                 vote,
                 request_presigned_url,
                 stream,
@@ -70,6 +72,7 @@ mod tests {
             created_at: Default::default(),
             title: String::from("creative title"),
             is_anonymous: false,
+            is_private: false,
         };
         let db = MockDatabase::new(DatabaseBackend::Postgres)
             .append_query_results([vec![entry.clone()]])

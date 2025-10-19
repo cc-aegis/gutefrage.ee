@@ -124,6 +124,7 @@ mod tests {
                     title: String::from("title"),
                     media_ids: Vec::new(),
                     user_id: 2,
+                    is_private: false,
                 },
                 user::Model {
                     id: 2,
@@ -141,6 +142,7 @@ mod tests {
                     title: String::from("another title"),
                     media_ids: Vec::new(),
                     user_id: 1,
+                    is_private: false,
                 },
                 user::Model {
                     id: 1,

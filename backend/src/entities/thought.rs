@@ -14,6 +14,7 @@ pub struct Model {
     pub media_ids: Vec<String>,
     pub user_id: i32,
     pub is_anonymous: bool,
+    pub is_private: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
