@@ -10,12 +10,12 @@ use serde::Serialize;
 #[serde(crate = "rocket::serde")]
 pub struct PostAddMessage {
     pub post: thought::Model,
-    pub upvotes: i32,
-    pub downvotes: i32,
+    pub upvotes: i64,
+    pub downvotes: i64,
 }
 
 impl PostAddMessage {
-    pub fn new(post: thought::Model, upvotes: i32, downvotes: i32) -> Self {
+    pub fn new(post: thought::Model, upvotes: i64, downvotes: i64) -> Self {
         PostAddMessage {
             post,
             upvotes,

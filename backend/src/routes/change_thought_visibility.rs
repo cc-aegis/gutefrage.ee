@@ -1,15 +1,14 @@
 use crate::ConnectionMapType;
 use crate::auth::request::Auth;
 use crate::entities::prelude::Thought;
-use crate::entities::sea_orm_active_enums::VoteType;
 use crate::entities::{thought, vote};
 use crate::socket::post::{PostAddMessage, stream_post_addition, stream_post_removal};
-use migration::{Expr, IntoCondition};
+use migration::{Expr, Func, IntoCondition};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};
 use rocket::{State, patch};
-use sea_orm::{ActiveModelTrait, ColumnTrait, Iterable, QueryFilter, RelationTrait};
+use sea_orm::{ActiveModelTrait, ColumnTrait, FromQueryResult, QueryFilter, RelationTrait};
 use sea_orm::{DatabaseConnection, EntityTrait};
 use sea_orm::{QuerySelect, Set};
 use serde::Serialize;
@@ -30,6 +29,12 @@ enum VisibilityType {
     Public,
 }
 
+#[derive(FromQueryResult)]
+pub struct VoteCounts {
+    pub upvotes: Option<i64>,
+    pub downvotes: Option<i64>,
+}
+
 #[allow(private_interfaces)]
 #[patch("/change_thought_visibility", data = "<input>")]
 pub async fn change_thought_visibility(
@@ -46,20 +51,6 @@ pub async fn change_thought_visibility(
     let user_id = auth.user_id;
 
     let thought: Option<thought::Model> = Thought::find_by_id(post_id)
-        .select_only()
-        .columns(thought::Column::iter())
-        .column_as(
-            Expr::col(vote::Column::VoteType)
-                .count()
-                .eq(VoteType::Upvote),
-            "upvotes",
-        )
-        .column_as(
-            Expr::col(vote::Column::VoteType)
-                .count()
-                .eq(VoteType::Downvote),
-            "downvotes",
-        )
         .filter(thought::Column::UserId.eq(user_id))
         .join(
             sea_orm::JoinType::RightJoin,
@@ -87,12 +78,42 @@ pub async fn change_thought_visibility(
         .map_err(|_| BadRequest(RESPONSE_NO_MATCHING_THOUGHT))?;
 
     if target_visibility == VisibilityType::Public {
+        // also fetch likes & dislikes
+        let vote_counts = vote::Entity::find()
+            .select_only()
+            .expr_as(
+                Func::count(Expr::case(
+                    Expr::col(vote::Column::VoteType)
+                        .cast_as("text")
+                        .eq("upvote"),
+                    1,
+                )),
+                "upvotes",
+            )
+            .expr_as(
+                Func::count(Expr::case(
+                    Expr::col(vote::Column::VoteType)
+                        .cast_as("text")
+                        .eq("downvote"),
+                    1,
+                )),
+                "downvotes",
+            )
+            .filter(vote::Column::Post.eq(post_id))
+            .into_model::<VoteCounts>()
+            .one(&**db)
+            .await
+            .unwrap();
+        let unwrapped_vote_counts = vote_counts.unwrap_or(VoteCounts {
+            upvotes: Some(0),
+            downvotes: Some(0),
+        });
         let _ = stream_post_addition(
             connection_map,
             PostAddMessage {
                 post: thought,
-                upvotes: 0,
-                downvotes: 0,
+                upvotes: unwrapped_vote_counts.upvotes.unwrap_or(0),
+                downvotes: unwrapped_vote_counts.downvotes.unwrap_or(0),
             },
         )
         .await;
