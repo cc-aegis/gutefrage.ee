@@ -11,7 +11,7 @@ impl MigrationTrait for Migration {
         manager
             .create_type(
                 Type::create()
-                    .as_enum(VoteTypeEnum)
+                    .as_enum(VoteType)
                     .values(VoteTypeVariants::iter())
                     .to_owned()
             )
@@ -29,7 +29,7 @@ impl MigrationTrait for Migration {
                             .col(Vote::User)
                             .primary()
                     )
-                    .col(enumeration(Vote::VoteType, VoteTypeEnum, VoteTypeVariants::iter()))
+                    .col(enumeration(Vote::VoteType, VoteType, VoteTypeVariants::iter()))
                     .to_owned(),
             )
             .await?;
@@ -60,7 +60,7 @@ impl MigrationTrait for Migration {
         manager
             .drop_type(
                 Type::drop()
-                    .name(VoteTypeEnum)
+                    .name(VoteType)
                     .to_owned()
             )
             .await
@@ -83,7 +83,7 @@ enum Thought {
 }
 
 #[derive(Iden)]
-struct VoteTypeEnum;
+struct VoteType;
 
 #[derive(Iden, EnumIter)]
 enum VoteTypeVariants {
