@@ -3,14 +3,29 @@ use crate::entities::prelude::{Thought, Vote};
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::entities::{thought, user, vote};
 use crate::minio::Minio;
+use migration::{Expr, Func, IntoCondition};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::{State, get};
-use sea_orm::PaginatorTrait;
-use sea_orm::QueryFilter;
 use sea_orm::prelude::DateTimeWithTimeZone;
-use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryOrder};
+use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, FromQueryResult, QueryOrder};
+use sea_orm::{Iterable, QuerySelect};
+use sea_orm::{QueryFilter, RelationTrait};
 use serde::{Deserialize, Serialize};
+
+#[derive(FromQueryResult)]
+pub struct ThoughtWithVoteCounts {
+    pub id: i32,
+    pub content: String,
+    pub created_at: DateTimeWithTimeZone,
+    pub title: String,
+    pub media_ids: Vec<String>,
+    pub user_id: i32,
+    pub is_anonymous: bool,
+    pub is_private: bool,
+    pub upvotes: Option<i64>,
+    pub downvotes: Option<i64>,
+}
 
 #[allow(private_interfaces)]
 #[get("/get_thoughts")]
@@ -20,25 +35,48 @@ pub async fn get_thoughts<'a>(
     auth: AuthOptional,
 ) -> Result<Json<Vec<RequestResult>>, BadRequest<&'static str>> {
     let thoughts = Thought::find()
+        .select_only()
+        .columns(thought::Column::iter())
         .find_also_related(user::Entity)
+        .expr_as(
+            Func::count(Expr::case(
+                Expr::col(vote::Column::VoteType)
+                    .cast_as("text")
+                    .eq("upvote"),
+                1,
+            )),
+            "upvotes",
+        )
+        .expr_as(
+            Func::count(Expr::case(
+                Expr::col(vote::Column::VoteType)
+                    .cast_as("text")
+                    .eq("downvote"),
+                1,
+            )),
+            "downvotes",
+        )
+        .join(
+            sea_orm::JoinType::RightJoin,
+            vote::Relation::Thought
+                .def()
+                .rev()
+                .on_condition(move |left, right| {
+                    Expr::col((right, vote::Column::Post))
+                        .eq(Expr::col((left, thought::Column::Id)))
+                        .into_condition()
+                }),
+        )
+        .group_by(thought::Column::Id)
+        .group_by(user::Column::Id)
         .order_by_desc(thought::Column::CreatedAt)
+        .into_model::<ThoughtWithVoteCounts, user::Model>()
         .all(&**db)
         .await
         .unwrap();
+
     let mut result = Vec::new();
     for (thought, user) in thoughts {
-        let total_upvotes = Vote::find()
-            .filter(vote::Column::Post.eq(thought.id))
-            .filter(vote::Column::VoteType.eq(VoteType::Upvote))
-            .count(&**db)
-            .await
-            .unwrap() as i32;
-        let total_downvotes = Vote::find()
-            .filter(vote::Column::Post.eq(thought.id))
-            .filter(vote::Column::VoteType.eq(VoteType::Downvote))
-            .count(&**db)
-            .await
-            .unwrap() as i32;
         let vote_state = if let Some(user_id) = auth.user_id {
             Vote::find()
                 .filter(vote::Column::Post.eq(thought.id))
@@ -66,8 +104,8 @@ pub async fn get_thoughts<'a>(
             user: userdata,
             title: thought.title,
             content: thought.content,
-            upvotes: total_upvotes,
-            downvotes: total_downvotes,
+            upvotes: thought.upvotes.unwrap_or(0),
+            downvotes: thought.downvotes.unwrap_or(0),
             vote_state,
             created_at: thought.created_at,
             media_ids: thought
@@ -87,8 +125,8 @@ struct RequestResult {
     user: Option<UserData>,
     title: String,
     content: String,
-    upvotes: i32,
-    downvotes: i32,
+    upvotes: i64,
+    downvotes: i64,
     vote_state: Option<VoteType>,
     created_at: DateTimeWithTimeZone,
     media_ids: Vec<String>,
