@@ -187,9 +187,9 @@ frontend-docker-build:
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
-        - backend/**/*
+        - frontend/**/*
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
@@ -239,7 +239,7 @@ backend-docker-build:
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       changes:
         - backend/**/*
     - if: '$CI_PIPELINE_SOURCE == "web"'
@@ -279,7 +279,7 @@ backend-test-coverage:
 
 deploy:
   stage: deploy
-  dependencies:
+  needs:
     - backend-build
     - frontend-build
   environment: production
