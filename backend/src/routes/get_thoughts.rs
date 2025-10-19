@@ -3,7 +3,7 @@ use crate::entities::prelude::{Thought, Vote};
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::entities::{thought, user, vote};
 use crate::minio::Minio;
-use migration::{Expr, Func, IntoCondition};
+use migration::{Expr, Func, IntoCondition, SimpleExpr};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::{State, get};
@@ -20,6 +20,7 @@ pub struct ThoughtWithVoteCounts {
     pub created_at: DateTimeWithTimeZone,
     pub title: String,
     pub media_ids: Vec<String>,
+    #[allow(unused)]
     pub user_id: i32,
     pub is_anonymous: bool,
     pub is_private: bool,
@@ -67,6 +68,11 @@ pub async fn get_thoughts<'a>(
                         .into_condition()
                 }),
         )
+        // only show public posts or those owned by the currently logged in user
+        .filter(SimpleExpr::or(
+            thought::Column::IsPrivate.eq(false),
+            thought::Column::UserId.eq(auth.user_id.or(Some(-1))),
+        ))
         .group_by(thought::Column::Id)
         .group_by(user::Column::Id)
         .order_by_desc(thought::Column::CreatedAt)
@@ -108,6 +114,7 @@ pub async fn get_thoughts<'a>(
             downvotes: thought.downvotes.unwrap_or(0),
             vote_state,
             created_at: thought.created_at,
+            is_private: thought.is_private,
             media_ids: thought
                 .media_ids
                 .into_iter()
@@ -129,6 +136,7 @@ struct RequestResult {
     downvotes: i64,
     vote_state: Option<VoteType>,
     created_at: DateTimeWithTimeZone,
+    is_private: bool,
     media_ids: Vec<String>,
 }
 
@@ -209,6 +217,7 @@ mod tests {
                     upvotes: 0,
                     downvotes: 0,
                     created_at: Default::default(),
+                    is_private: false,
                     media_ids: Vec::new(),
                     vote_state: None
                 },
@@ -220,6 +229,7 @@ mod tests {
                     upvotes: 0,
                     downvotes: 0,
                     created_at: Default::default(),
+                    is_private: false,
                     media_ids: Vec::new(),
                     vote_state: None
                 }
