@@ -24,7 +24,6 @@ watch(likeState, async (newLikeState, oldLikeState) => {
     .patch('vote', {
       id: props.postid,
       type: newLikeState ?? 'neutral',
-      jwt: localStorage.getItem('loginToken'),
     })
     .catch(() => {
       // undo optimistic update

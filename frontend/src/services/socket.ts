@@ -73,3 +73,8 @@ socket.addEventListener('message', (ev: MessageEvent<string>) => {
       break
   }
 })
+
+export const resetPostOverrides = () => {
+  state.removedPosts.length = 0
+  state.addedPosts.length = 0
+}

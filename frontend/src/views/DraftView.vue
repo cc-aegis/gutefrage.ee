@@ -68,7 +68,6 @@ async function sendThought() {
   // send thoughts post request to backend
   http
     .post('/thoughts', {
-      jwt: localStorage.getItem('loginToken'),
       is_anonymous: anonymous.value,
       title: title.value,
       content: content.value,

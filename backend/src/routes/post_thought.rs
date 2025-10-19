@@ -1,5 +1,5 @@
 use crate::ConnectionMapType;
-use crate::crypto::validate_jwt;
+use crate::auth::request::Auth;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::minio::Minio;
@@ -24,7 +24,6 @@ const RESPONSE_MEDIA_NOT_FOUND: &str = "media-not-found";
 #[derive(Deserialize)]
 #[serde(crate = "rocket::serde")]
 struct NewThought {
-    jwt: String,
     is_anonymous: bool,
     title: String,
     content: String,
@@ -54,17 +53,17 @@ pub async fn post_thought(
     db: &State<DatabaseConnection>,
     minio: &State<Minio>,
     input: Json<NewThought>,
+    auth: Auth,
     connection_map: &State<ConnectionMapType>,
 ) -> Result<(), BadRequest<&'static str>> {
     let NewThought {
-        jwt,
         is_anonymous,
         title,
         content,
         media_ids,
     } = input.into_inner();
 
-    let user_id = validate_jwt(&jwt)?;
+    let user_id = auth.user_id;
 
     let title = validate_str_length(
         &title,

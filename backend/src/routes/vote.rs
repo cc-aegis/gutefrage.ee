@@ -1,5 +1,5 @@
 use crate::ConnectionMapType;
-use crate::crypto::validate_jwt;
+use crate::auth::request::Auth;
 use crate::entities::prelude::Vote;
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::socket::vote::{VoteUpdateMessage, stream_like_data};
@@ -18,7 +18,6 @@ const RESPONSE_INVALID_VOTE_TARGET: &str = "invalid-vote-target";
 #[derive(Serialize, Deserialize)]
 #[serde(crate = "rocket::serde")]
 struct VoteBody {
-    jwt: String,
     #[serde(alias = "id")]
     post_id: i32,
     #[serde(alias = "type")]
@@ -38,15 +37,12 @@ enum UpdatedVoteType {
 pub async fn vote(
     db: &State<DatabaseConnection>,
     input: Json<VoteBody>,
+    auth: Auth,
     connection_map: &State<ConnectionMapType>,
 ) -> Result<(), BadRequest<&'static str>> {
-    let VoteBody {
-        jwt,
-        post_id,
-        vote_type,
-    } = input.into_inner();
+    let VoteBody { post_id, vote_type } = input.into_inner();
 
-    let user_id = validate_jwt(&jwt)?;
+    let user_id = auth.user_id;
     use crate::entities::vote as vote_entity;
 
     // not ideal at all
@@ -113,7 +109,6 @@ mod tests {
             ..Default::default()
         }];
         let request_body: VoteBody = VoteBody {
-            jwt: "".to_string(),
             post_id: 1,
             vote_type: routes::vote::UpdatedVoteType::Upvote,
         };

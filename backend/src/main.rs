@@ -1,4 +1,4 @@
-mod crypto;
+mod auth;
 mod entities;
 mod minio;
 mod routes;

@@ -1,4 +1,4 @@
-use crate::crypto::{gen_u128_identifier, generate_jwt, hash_password};
+use crate::auth::crypto::{gen_u128_identifier, generate_jwt, hash_password};
 use crate::entities::prelude::User;
 use crate::entities::user;
 use rocket::response::status::BadRequest;
