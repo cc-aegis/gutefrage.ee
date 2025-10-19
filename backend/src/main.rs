@@ -61,8 +61,6 @@ mod tests {
         let entry = thought::Model {
             id: 1,
             user_id: 1,
-            upvotes: 0,
-            downvotes: 0,
             content: String::from("Lorem ipsum dolor sit amet"),
             media_ids: Vec::new(),
             created_at: Default::default(),
