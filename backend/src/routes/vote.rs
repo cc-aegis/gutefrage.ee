@@ -1,5 +1,5 @@
 use crate::ConnectionMapType;
-use crate::crypto::validate_jwt;
+use crate::auth::crypto::validate_jwt;
 use crate::entities::prelude::Vote;
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::socket::vote::{VoteUpdateMessage, stream_like_data};

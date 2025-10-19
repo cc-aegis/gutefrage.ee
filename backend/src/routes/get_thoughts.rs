@@ -1,4 +1,4 @@
-use crate::crypto::validate_jwt;
+use crate::auth::crypto::validate_jwt;
 use crate::entities::prelude::{Thought, Vote};
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::entities::{thought, user, vote};
