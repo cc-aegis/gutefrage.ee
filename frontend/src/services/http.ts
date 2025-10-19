@@ -8,7 +8,7 @@ export default axios.create({
   },
   headers: {
     common: {
-      "Authorization": authState.loginToken ? `Bearer ${authState.loginToken}` : undefined
-    }
-  }
+      Authorization: authState.loginToken ? `Bearer ${authState.loginToken}` : undefined,
+    },
+  },
 })
