@@ -74,6 +74,7 @@ const poster = computed(() => props.thought.user?.name ?? trans('home.thought.an
           :likes="likeOverride?.[0] ?? thought.upvotes"
           :dislikes="likeOverride?.[1] ?? thought.downvotes"
           :postid="thought.id"
+          :like-state="thought.vote_state"
         />
         <!-- <span>placeholder for comment feature</span> -->
       </div>

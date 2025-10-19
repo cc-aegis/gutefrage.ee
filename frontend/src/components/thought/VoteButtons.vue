@@ -3,30 +3,29 @@ import { ThumbsUp, ThumbsDown } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { computed, ref, watch } from 'vue'
 import http from '../../services/http'
+import { authState } from '@/services/auth.ts'
 
 const props = defineProps<{
   postid: number
   likes: number
   dislikes: number
+  likeState: 'upvote' | 'downvote' | null
 }>()
 
-const disableVoting = ref(false) // this is used to block unvoting, as it is currently not supported
+const disableVoting = computed(() => {
+  return authState.loginToken === null
+})
 const score = computed(() => props.likes - props.dislikes)
 
-const likeState = ref<'upvote' | 'downvote' | null>(null)
+const likeState = ref<'upvote' | 'downvote' | null>(props.likeState)
 
 watch(likeState, async (newLikeState, oldLikeState) => {
-  if (newLikeState === null) {
-    console.warn('not functional')
-    return
-  }
-
   http
     .patch('vote', {
       id: props.postid,
-      type: newLikeState,
+      type: newLikeState ?? 'neutral',
+      jwt: localStorage.getItem('loginToken'),
     })
-    .then(() => (disableVoting.value = true))
     .catch(() => {
       // undo optimistic update
       likeState.value = oldLikeState
@@ -42,7 +41,7 @@ watch(likeState, async (newLikeState, oldLikeState) => {
       size="icon"
       class="group rounded-l-2xl focus-visible:ring-orange-400 data-[pressed=true]:bg-orange-100 dark:data-[pressed=true]:bg-orange-950/50"
       :disabled="disableVoting"
-      :data-pressed="likeState === 'upvote'"
+      :data-pressed="likeState === 'upvote' && !disableVoting"
     >
       <ThumbsUp
         class="size-6 fill-card stroke-orange-400 group-data-[pressed=true]:fill-orange-400 group-data-[pressed=true]:stroke-orange-400"
@@ -55,7 +54,7 @@ watch(likeState, async (newLikeState, oldLikeState) => {
       size="icon"
       class="group rounded-r-2xl focus-visible:ring-purple-400 data-[pressed=true]:bg-purple-200 dark:data-[pressed=true]:bg-purple-950/50"
       :disabled="disableVoting"
-      :data-pressed="likeState === 'downvote'"
+      :data-pressed="likeState === 'downvote' && !disableVoting"
     >
       <ThumbsDown
         class="size-6 fill-card stroke-purple-400 group-data-[pressed=true]:fill-purple-400 group-data-[pressed=true]:stroke-purple-400"

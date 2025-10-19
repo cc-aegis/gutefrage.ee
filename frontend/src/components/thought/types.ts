@@ -5,6 +5,7 @@ export type thoughtType = {
   media_ids: string[]
   downvotes: number
   upvotes: number
+  vote_state: 'upvote' | 'downvote' | null
   created_at: Date
   title: string
 }
