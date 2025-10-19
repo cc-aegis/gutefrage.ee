@@ -1,31 +1,24 @@
-use crate::auth::crypto::validate_jwt;
+use crate::auth::request::AuthOptional;
 use crate::entities::prelude::{Thought, Vote};
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::entities::{thought, user, vote};
 use crate::minio::Minio;
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
-use rocket::{State, post};
+use rocket::{State, get};
 use sea_orm::PaginatorTrait;
 use sea_orm::QueryFilter;
 use sea_orm::prelude::DateTimeWithTimeZone;
 use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryOrder};
 use serde::{Deserialize, Serialize};
 
-#[derive(Deserialize)]
-struct RequestBody {
-    jwt: Option<String>,
-}
-
 #[allow(private_interfaces)]
-#[post("/get_thoughts", data = "<input>")]
+#[get("/get_thoughts")]
 pub async fn get_thoughts<'a>(
     db: &State<DatabaseConnection>,
     minio: &State<Minio>,
-    input: Json<RequestBody>,
+    auth: AuthOptional,
 ) -> Result<Json<Vec<RequestResult>>, BadRequest<&'static str>> {
-    let RequestBody { jwt } = input.into_inner();
-    let jwt_user_id = jwt.map(|jwt| validate_jwt(&jwt)).transpose()?;
     let thoughts = Thought::find()
         .find_also_related(user::Entity)
         .order_by_desc(thought::Column::CreatedAt)
@@ -46,7 +39,7 @@ pub async fn get_thoughts<'a>(
             .count(&**db)
             .await
             .unwrap() as i32;
-        let vote_state = if let Some(user_id) = jwt_user_id {
+        let vote_state = if let Some(user_id) = auth.user_id {
             Vote::find()
                 .filter(vote::Column::Post.eq(thought.id))
                 .filter(vote::Column::User.eq(user_id))
