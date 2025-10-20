@@ -28,14 +28,24 @@ http
     error.value = error
   })
 
-const filterRemoved = (input: thoughtType[], removed: number[]) => {
-  return input.filter((item) => removed.find((it) => it === item.id) === undefined)
+const filterRemovedAndOverriden = (
+  input: thoughtType[],
+  removed: number[],
+  added: thoughtType[],
+) => {
+  return (
+    input
+      // if item.id is in removed, filter it out
+      .filter((item) => removed.find((it) => it === item.id) === undefined)
+      // if item.id is in added, filter it out
+      .filter((item) => added.find((it) => it.id === item.id) === undefined)
+  )
 }
 
 const data = ref<thoughtType[] | null>(null)
 watch([httpData, state.addedPosts, state.removedPosts], ([httpData, added, removed]) => {
   console.log('watching something')
-  data.value = [...added, ...filterRemoved(httpData ?? [], removed)].sort(
+  data.value = [...added, ...filterRemovedAndOverriden(httpData ?? [], removed, added)].sort(
     (a, b) => b.created_at.getTime() - a.created_at.getTime(),
   )
 })

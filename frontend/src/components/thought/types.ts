@@ -12,4 +12,4 @@ export type thoughtType = {
   title: string
 }
 
-export type apiThoughtType = (Omit<thoughtType, 'created_at'> & { created_at: string })
+export type apiThoughtType = Omit<thoughtType, 'created_at'> & { created_at: string }
