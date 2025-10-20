@@ -1,5 +1,6 @@
-import type { thoughtType } from '@/components/thought/types'
+import type { apiThoughtType, thoughtType } from '@/components/thought/types'
 import { reactive } from 'vue'
+import http from './http'
 
 export const state = reactive({
   likeMap: new Map<number, [number, number]>(),
@@ -18,11 +19,11 @@ type WebSocketMessage =
   }
   | {
     message_id: 'post_add'
-    message_data: NewPostMessage
+    message_data: PostMessage
   }
   | {
     message_id: 'post_remove'
-    message_data: RemovePostMessage
+    message_data: PostMessage
   }
 
 type UpdateVoteMessage = {
@@ -31,13 +32,7 @@ type UpdateVoteMessage = {
   downvotes: number
 }
 
-type NewPostMessage = {
-  post: thoughtType
-  upvotes: number
-  downvotes: number
-}
-
-type RemovePostMessage = {
+type PostMessage = {
   post_id: number
 }
 
@@ -45,24 +40,25 @@ const handleVoteUpdate = (data: UpdateVoteMessage) => {
   state.likeMap.set(data.post_id, [data.upvotes, data.downvotes])
 }
 
-const handlePostAddition = (data: NewPostMessage) => {
-  if (state.addedPosts.find(e => e.id === data.post.id)) {
+const handlePostAddition = (data: PostMessage) => {
+  if (state.addedPosts.find(e => e.id === data.post_id)) {
     // when a previous version of the now created post already exists then remove it
     // this is a precaution for when editing posts would be allowed
     // eventhough this is currently not the case
     state.addedPosts.splice(
-      state.addedPosts.findIndex(e => e.id == data.post.id)
+      state.addedPosts.findIndex(e => e.id == data.post_id)
     )
   }
-  state.addedPosts.push({
-    ...data.post,
-    upvotes: data.upvotes,
-    downvotes: data.downvotes,
-    created_at: new Date(data.post.created_at),
-  })
+  http.get(`/get_thought_by_id/${data.post_id}`).then((res) => {
+    const data = (res.data as apiThoughtType)
+    state.addedPosts.push({
+      ...data,
+      created_at: new Date(data.created_at),
+    })
+  }).catch(e => console.error("error fetching added post: ", e))
 }
 
-const handlePostRemoval = (data: RemovePostMessage) => {
+const handlePostRemoval = (data: PostMessage) => {
   if (state.addedPosts.find(e => e.id === data.post_id)) {
     // remove recently added post
     state.addedPosts.splice(

@@ -1,14 +1,13 @@
 use crate::ConnectionMapType;
 use crate::auth::request::Auth;
 use crate::entities::prelude::Thought;
-use crate::entities::{thought, vote};
-use crate::socket::post::{PostAddMessage, stream_post_addition, stream_post_removal};
-use migration::{Expr, Func};
+use crate::entities::thought;
+use crate::socket::post::{stream_post_addition, stream_post_removal};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};
 use rocket::{State, patch};
-use sea_orm::{ActiveModelTrait, ColumnTrait, FromQueryResult, QueryFilter};
+use sea_orm::{ActiveModelTrait, ColumnTrait, QueryFilter};
 use sea_orm::{DatabaseConnection, EntityTrait};
 use sea_orm::{QuerySelect, Set};
 use serde::Serialize;
@@ -27,12 +26,6 @@ struct VisibilityBody {
 enum VisibilityType {
     Private,
     Public,
-}
-
-#[derive(FromQueryResult)]
-pub struct VoteCounts {
-    pub upvotes: Option<i64>,
-    pub downvotes: Option<i64>,
 }
 
 #[allow(private_interfaces)]
@@ -67,45 +60,7 @@ pub async fn change_thought_visibility(
         .map_err(|_| BadRequest(RESPONSE_NO_MATCHING_THOUGHT))?;
 
     if target_visibility == VisibilityType::Public {
-        // also fetch likes & dislikes
-        let vote_counts = vote::Entity::find()
-            .select_only()
-            .expr_as(
-                Func::count(Expr::case(
-                    Expr::col(vote::Column::VoteType)
-                        .cast_as("text")
-                        .eq("upvote"),
-                    1,
-                )),
-                "upvotes",
-            )
-            .expr_as(
-                Func::count(Expr::case(
-                    Expr::col(vote::Column::VoteType)
-                        .cast_as("text")
-                        .eq("downvote"),
-                    1,
-                )),
-                "downvotes",
-            )
-            .filter(vote::Column::Post.eq(post_id))
-            .into_model::<VoteCounts>()
-            .one(&**db)
-            .await
-            .unwrap();
-        let unwrapped_vote_counts = vote_counts.unwrap_or(VoteCounts {
-            upvotes: Some(0),
-            downvotes: Some(0),
-        });
-        let _ = stream_post_addition(
-            connection_map,
-            PostAddMessage {
-                post: thought,
-                upvotes: unwrapped_vote_counts.upvotes.unwrap_or(0),
-                downvotes: unwrapped_vote_counts.downvotes.unwrap_or(0),
-            },
-        )
-        .await;
+        let _ = stream_post_addition(connection_map, thought.id).await;
     } else {
         let _ = stream_post_removal(connection_map, thought.id).await;
     }

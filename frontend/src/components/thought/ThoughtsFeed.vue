@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import http from '@/services/http'
-import type { thoughtType } from './types'
+import type { apiThoughtType, thoughtType } from './types'
 import ThoughtPost from './ThoughtPost.vue'
 import SkeletonThought from './SkeletonThought.vue'
 import ErrorDialog from '@/components/error/ErrorDialog.vue'
@@ -11,7 +11,7 @@ const loading = ref(true)
 const httpData = ref<null | thoughtType[]>(null)
 const error = ref<null | unknown>(null)
 
-type apiResponseType = (Omit<thoughtType, 'created_at'> & { created_at: string })[]
+type apiResponseType = apiThoughtType[]
 
 http
   .get('/get_thoughts')
