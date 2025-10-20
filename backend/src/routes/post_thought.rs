@@ -103,12 +103,7 @@ pub async fn post_thought(
         .await
         .unwrap();
 
-    let _ = stream_post_addition(
-        connection_map,
-        PostAddMessage::new(created_thought, 0, 0),
-        &vec![],
-    )
-    .await;
+    let _ = stream_post_addition(connection_map, PostAddMessage::new(created_thought, 0, 0)).await;
 
     Ok(())
 }
