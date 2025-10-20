@@ -3,12 +3,12 @@ use crate::auth::request::Auth;
 use crate::entities::prelude::Thought;
 use crate::entities::{thought, vote};
 use crate::socket::post::{PostAddMessage, stream_post_addition, stream_post_removal};
-use migration::{Expr, Func, IntoCondition};
+use migration::{Expr, Func};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};
 use rocket::{State, patch};
-use sea_orm::{ActiveModelTrait, ColumnTrait, FromQueryResult, QueryFilter, RelationTrait};
+use sea_orm::{ActiveModelTrait, ColumnTrait, FromQueryResult, QueryFilter};
 use sea_orm::{DatabaseConnection, EntityTrait};
 use sea_orm::{QuerySelect, Set};
 use serde::Serialize;
@@ -52,17 +52,6 @@ pub async fn change_thought_visibility(
 
     let thought: Option<thought::Model> = Thought::find_by_id(post_id)
         .filter(thought::Column::UserId.eq(user_id))
-        .join(
-            sea_orm::JoinType::RightJoin,
-            vote::Relation::Thought
-                .def()
-                .rev()
-                .on_condition(move |_left, right| {
-                    Expr::col((right, vote::Column::Post))
-                        .eq(post_id)
-                        .into_condition()
-                }),
-        )
         .group_by(thought::Column::Id)
         .one(&**db)
         .await
