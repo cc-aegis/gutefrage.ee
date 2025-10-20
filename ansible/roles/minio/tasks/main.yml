@@ -1,0 +1,62 @@
+- name: Update and upgrade apt packages
+  apt:
+    update_cache: yes
+    upgrade: dist
+    cache_valid_time: 3600
+    force_apt_get: true
+
+- name: Install utility packages
+  apt:
+    name:
+      - git
+      - ufw
+    state: present
+
+- name: Create system user for MinIO
+  user:
+    name: "{{ minio_user }}"
+    shell: /sbin/nologin
+    system: yes
+    state: present
+
+- name: Download MinIO
+  get_url:
+    url: "{{ minio_download_url }}"
+    dest: "{{ minio_bin_path }}"
+    mode: '750'
+    owner: "{{ minio_user }}"
+    group: "{{ minio_user }}"
+
+- name: Create MinIO data and working directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ minio_user }}"
+    group: "{{ minio_user }}"
+    recurse: yes
+  loop:
+    - "{{ minio_data_dir }}"
+    - "{{ minio_work_dir }}"
+
+- name: Create MinIO environment file
+  template:
+    src: files/minio.conf
+    dest: "{{ minio_conf_dir }}"
+    owner: "{{ minio_user }}"
+    group: "{{ minio_user }}"
+    mode: '600'
+
+- name: Create MinIO systemd service file
+  template:
+    src: files/minio.service
+    dest: "{{ minio_service_file }}"
+    owner: root
+    group: root
+    mode: '644'
+
+- name: Reload systemd and enable MinIO service
+  systemd:
+    daemon_reload: true
+    name: minio.service
+    enabled: true
+    state: started
