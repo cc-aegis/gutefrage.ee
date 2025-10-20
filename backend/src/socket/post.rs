@@ -25,10 +25,17 @@ impl PostAddMessage {
 }
 
 // todo mask user when anonymous + resolve user when not
-pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, post: PostAddMessage) {
+pub async fn stream_post_addition(
+    connection_map: &State<ConnectionMapType>,
+    post: PostAddMessage,
+    blacklist: &[i32],
+) {
     match connection_map.try_lock() {
         Ok(mut map) => {
-            for connection in map.values_mut() {
+            for connection in map
+                .values_mut()
+                .filter(|con| con.0.is_none_or(|id| !blacklist.contains(&id)))
+            {
                 let _ = connection
                     .1
                     .lock()
@@ -51,10 +58,17 @@ pub struct PostRemoveMessage {
     post_id: i32,
 }
 
-pub async fn stream_post_removal(connection_map: &State<ConnectionMapType>, post_id: i32) {
+pub async fn stream_post_removal(
+    connection_map: &State<ConnectionMapType>,
+    post_id: i32,
+    blacklist: &[i32],
+) {
     match connection_map.try_lock() {
         Ok(mut map) => {
-            for connection in map.values_mut() {
+            for connection in map
+                .values_mut()
+                .filter(|con| con.0.is_none_or(|id| !blacklist.contains(&id)))
+            {
                 let _ = connection
                     .1
                     .lock()

@@ -104,10 +104,11 @@ pub async fn change_thought_visibility(
                 upvotes: unwrapped_vote_counts.upvotes.unwrap_or(0),
                 downvotes: unwrapped_vote_counts.downvotes.unwrap_or(0),
             },
+            &vec![auth.user_id],
         )
         .await;
     } else {
-        let _ = stream_post_removal(connection_map, thought.id).await;
+        let _ = stream_post_removal(connection_map, thought.id, &vec![auth.user_id]).await;
     }
 
     Ok(())
