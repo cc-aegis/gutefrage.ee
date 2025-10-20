@@ -104,7 +104,7 @@ async function sendThought() {
     </div>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="name">{{ $t('draft.title.label') }}</Label>
+      <Label for="title">{{ $t('draft.title.label') }}</Label>
       <Input
         id="title"
         type="text"

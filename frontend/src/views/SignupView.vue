@@ -69,9 +69,9 @@ async function signup() {
     </div>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="name">{{ $t('signup.password.label') }}</Label>
+      <Label for="password">{{ $t('signup.password.label') }}</Label>
       <Input
-        id="title"
+        id="password"
         type="password"
         :placeholder="$t('signup.password.placeholder')"
         v-model="password"
@@ -80,9 +80,9 @@ async function signup() {
     </div>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="name">{{ $t('signup.password-confirm.label') }}</Label>
+      <Label for="password-confirm">{{ $t('signup.password-confirm.label') }}</Label>
       <Input
-        id="title"
+        id="password-confirm"
         type="password"
         :placeholder="$t('signup.password-confirm.placeholder')"
         v-model="passwordConfirm"

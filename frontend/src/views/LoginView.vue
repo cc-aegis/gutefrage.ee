@@ -65,9 +65,9 @@ async function login() {
     </div>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="name">{{ $t('login.password.label') }}</Label>
+      <Label for="password">{{ $t('login.password.label') }}</Label>
       <Input
-        id="title"
+        id="password"
         type="password"
         :placeholder="$t('login.password.placeholder')"
         v-model="password"

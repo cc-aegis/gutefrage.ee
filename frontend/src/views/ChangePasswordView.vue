@@ -56,9 +56,9 @@ async function login() {
     <h1 class="text-lg font-semibold">{{ $t('change-password.prompt') }}</h1>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="name">{{ $t('change-password.current-password.label') }}</Label>
+      <Label for="current-password">{{ $t('change-password.current-password.label') }}</Label>
       <Input
-        id="title"
+        id="current-password"
         type="password"
         :placeholder="$t('change-password.current-password.placeholder')"
         v-model="currentPassword"
@@ -67,9 +67,9 @@ async function login() {
     </div>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="name">{{ $t('change-password.new-password.label') }}</Label>
+      <Label for="new-password">{{ $t('change-password.new-password.label') }}</Label>
       <Input
-        id="title"
+        id="new-password"
         type="password"
         :placeholder="$t('change-password.new-password.placeholder')"
         v-model="updatedPassword"
@@ -78,9 +78,9 @@ async function login() {
     </div>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="name">{{ $t('change-password.new-password-confirm.label') }}</Label>
+      <Label for="new-password-confirm">{{ $t('change-password.new-password-confirm.label') }}</Label>
       <Input
-        id="title"
+        id="new-password-confirm"
         type="password"
         :placeholder="$t('change-password.new-password-confirm.placeholder')"
         v-model="updatedPasswordConfirm"
