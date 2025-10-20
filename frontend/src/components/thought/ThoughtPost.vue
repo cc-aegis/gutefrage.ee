@@ -6,6 +6,7 @@ import type { thoughtType } from './types'
 import { computed, ref, watch } from 'vue'
 import ThoughtImages from './ThoughtImages.vue'
 import { state } from '@/services/socket'
+import ThoughtDropdown from './ThoughtDropdown.vue'
 
 const { t: trans } = useI18n()
 
@@ -66,7 +67,15 @@ const poster = computed(() => props.thought.user?.name ?? trans('home.thought.an
         <TooltipWrapper :tooltip="props.thought.created_at.toLocaleString()">
           <span>{{ created_ago }}</span>
         </TooltipWrapper>
+        <span
+          v-if="props.thought.is_private"
+          class="bg-orange-600 font-semibold ml-1 text-white py-0.5 px-1 rounded"
+          >Hidden</span
+        >
       </div>
+      <span class="ml-auto h-8 -mt-8">
+        <ThoughtDropdown :thought="props.thought" />
+      </span>
       <p v-if="thought.content.trim() !== ''" class="wrap-anywhere pb-2">{{ thought.content }}</p>
       <ThoughtImages :media_urls="thought.media_ids" />
       <div class="flex justify-between pt-2">
