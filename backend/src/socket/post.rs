@@ -18,7 +18,6 @@ pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, pos
         Ok(mut map) => {
             for connection in map.values_mut() {
                 let _ = connection
-                    .1
                     .lock()
                     .await
                     .send(ws_message(WebSocketMessage {
@@ -37,7 +36,6 @@ pub async fn stream_post_removal(connection_map: &State<ConnectionMapType>, post
         Ok(mut map) => {
             for connection in map.values_mut() {
                 let _ = connection
-                    .1
                     .lock()
                     .await
                     .send(ws_message(WebSocketMessage {
