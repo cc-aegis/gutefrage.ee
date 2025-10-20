@@ -3,7 +3,7 @@ use crate::entities::prelude::{Thought, Vote};
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::entities::{thought, user, vote};
 use crate::minio::Minio;
-use migration::{Expr, Func, IntoCondition, SimpleExpr};
+use migration::{Expr, Func, SimpleExpr};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::{State, get};
@@ -38,7 +38,6 @@ pub async fn get_thoughts<'a>(
     let thoughts = Thought::find()
         .select_only()
         .columns(thought::Column::iter())
-        .find_also_related(user::Entity)
         .expr_as(
             Func::count(Expr::case(
                 Expr::col(vote::Column::VoteType)
@@ -57,17 +56,8 @@ pub async fn get_thoughts<'a>(
             )),
             "downvotes",
         )
-        .join(
-            sea_orm::JoinType::RightJoin,
-            vote::Relation::Thought
-                .def()
-                .rev()
-                .on_condition(move |left, right| {
-                    Expr::col((right, vote::Column::Post))
-                        .eq(Expr::col((left, thought::Column::Id)))
-                        .into_condition()
-                }),
-        )
+        .find_also_related(user::Entity)
+        .join(sea_orm::JoinType::LeftJoin, thought::Relation::Vote.def())
         // only show public posts or those owned by the currently logged in user
         .filter(SimpleExpr::or(
             thought::Column::IsPrivate.eq(false),
