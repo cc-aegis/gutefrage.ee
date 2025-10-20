@@ -1,0 +1,77 @@
+- name: Install required packages
+  apt:
+    update_cache: yes
+    name:
+      - debian-keyring
+      - debian-archive-keyring
+      - apt-transport-https
+      - curl
+    state: present
+
+- name: Create system user for Caddy
+  user:
+    name: "{{ caddy_user }}"
+    shell: /sbin/nologin
+    system: yes
+    state: present
+
+- name: Create config directory
+  file:
+    path: "{{ caddy_conf_dir }}"
+    state: directory
+    owner: "{{ caddy_user }}"
+    group: "{{ caddy_user }}"
+
+- name: Create Caddyfile
+  template:
+    src: files/Caddyfile
+    dest: "{{ caddy_conf_dir }}"
+    owner: "{{ caddy_user }}"
+    group: "{{ caddy_user }}"
+    mode: '640'
+  notify:
+    - restart caddy
+
+- name: Add Caddy repository to sources
+  deb822_repository:
+    name: caddy
+    uris: "{{ caddy_apt_repo_url }}"
+    signed_by: "{{ caddy_apt_gpg_key }}"
+    components: "{{ caddy_apt_repo_components }}"
+    suites: "{{ caddy_apt_repo_suites }}"
+    types: "{{ caddy_apt_repo_types }}"
+    state: present
+    enabled: true
+
+- name: Update and upgrade apt packages
+  apt:
+    update_cache: yes
+    upgrade: dist
+    cache_valid_time: 3600
+    force_apt_get: true
+
+- name: Install Caddy
+  package:
+    name: caddy
+    state: present
+
+- name: Set capability on the binary file to be able to bind to TCP port <1024
+  community.general.capabilities:
+    path: "{{ caddy_bin }}"
+    capability: cap_net_bind_service+eip
+    state: present
+
+- name: Create Caddy systemd service file
+  template:
+    src: files/caddy.service
+    dest: "{{ caddy_service_file }}"
+    owner: root
+    group: root
+    mode: '644'
+
+- name: Enable and start Caddy
+  systemd:
+    daemon_reload: true
+    name: caddy
+    enabled: yes
+    state: started
