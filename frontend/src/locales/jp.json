@@ -6,6 +6,7 @@
   "menu": {
     "login": "ログイン",
     "signup": "登録",
+    "change-password": "パスワード変化",
     "logout": "ログアウト",
     "language": {
       "menu-option": "言語設定",
@@ -86,6 +87,22 @@
       "placeholder": "パスワード確認"
     },
     "submit": "登録"
+  },
+  "change-password": {
+    "prompt": "パスワードを変化",
+    "current-password": {
+      "label": "現在パスワード",
+      "placeholder": "現在パスワード入力"
+    },
+    "new-password": {
+      "label": "新パスワード",
+      "placeholder": "新パスワード入力"
+    },
+    "new-password-confirm": {
+      "label": "又新パスワード",
+      "placeholder": "新パスワード確認"
+    },
+    "submit": "変化"
   },
   "error": {
     "nickname-too-short": {

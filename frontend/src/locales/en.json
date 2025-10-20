@@ -6,6 +6,7 @@
   "menu": {
     "login": "Log in",
     "signup": "Sign up",
+    "change-password": "Change password",
     "logout": "Log out",
     "language": {
       "menu-option": "Change language",
@@ -82,10 +83,26 @@
       "placeholder": "Enter your password here."
     },
     "password-confirm": {
-      "label": "Confirm Password",
+      "label": "Confirm password",
       "placeholder": "Enter your password here again."
     },
     "submit": "Sign up"
+  },
+  "change-password": {
+    "prompt": "Change password",
+    "current-password": {
+      "label": "Current password",
+      "placeholder": "Enter your current password here."
+    },
+    "new-password": {
+      "label": "New password",
+      "placeholder": "Enter your new password here."
+    },
+    "new-password-confirm": {
+      "label": "Confirm new password",
+      "placeholder": "Enter your new password here again."
+    },
+    "submit": "Submit"
   },
   "error": {
     "nickname-too-short": {
