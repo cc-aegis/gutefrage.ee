@@ -8,5 +8,6 @@ export type thoughtType = {
   vote_state: 'upvote' | 'downvote' | null
   created_at: Date
   is_private: boolean
+  owned: boolean
   title: string
 }

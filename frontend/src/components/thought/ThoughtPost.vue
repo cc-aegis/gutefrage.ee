@@ -73,7 +73,7 @@ const poster = computed(() => props.thought.user?.name ?? trans('home.thought.an
           >Hidden</span
         >
       </div>
-      <span class="ml-auto h-8 -mt-8">
+      <span class="ml-auto h-8 -mt-8" v-if="props.thought.owned">
         <ThoughtDropdown :thought="props.thought" />
       </span>
       <p v-if="thought.content.trim() !== ''" class="wrap-anywhere pb-2">{{ thought.content }}</p>
