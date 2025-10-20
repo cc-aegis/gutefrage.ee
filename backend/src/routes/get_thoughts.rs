@@ -1,8 +1,9 @@
 use crate::auth::request::AuthOptional;
-use crate::entities::prelude::{Thought, Vote};
+use crate::entities::prelude::Thought;
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::entities::{thought, user, vote};
 use crate::minio::Minio;
+use crate::routes::get_thought_by_id::qualify_thought;
 use migration::{Expr, Func, SimpleExpr};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
@@ -73,45 +74,7 @@ pub async fn get_thoughts<'a>(
 
     let mut result = Vec::new();
     for (thought, user) in thoughts {
-        let vote_state = if let Some(user_id) = auth.user_id {
-            Vote::find()
-                .filter(vote::Column::Post.eq(thought.id))
-                .filter(vote::Column::User.eq(user_id))
-                .one(&**db)
-                .await
-                .ok()
-                .flatten()
-                .map(|vote| vote.vote_type)
-        } else {
-            None
-        };
-        let userdata = if let Some(user) = user
-            && !thought.is_anonymous
-        {
-            Some(UserData {
-                id: user.id,
-                name: user.nickname,
-            })
-        } else {
-            None
-        };
-        let entry = RequestResult {
-            id: thought.id,
-            user: userdata,
-            title: thought.title,
-            content: thought.content,
-            upvotes: thought.upvotes.unwrap_or(0),
-            downvotes: thought.downvotes.unwrap_or(0),
-            vote_state,
-            created_at: thought.created_at,
-            is_private: thought.is_private,
-            owned: false,
-            media_ids: thought
-                .media_ids
-                .into_iter()
-                .map(|id| minio.generate_object_url(&id))
-                .collect(),
-        };
+        let entry = qualify_thought(thought, user, auth.user_id, db, minio).await;
         result.push(entry);
     }
     Ok(Json(result))
@@ -210,6 +173,7 @@ mod tests {
                     downvotes: 0,
                     created_at: Default::default(),
                     is_private: false,
+                    owned: false,
                     media_ids: Vec::new(),
                     vote_state: None
                 },
@@ -222,6 +186,7 @@ mod tests {
                     downvotes: 0,
                     created_at: Default::default(),
                     is_private: false,
+                    owned: false,
                     media_ids: Vec::new(),
                     vote_state: None
                 }

@@ -56,9 +56,22 @@ pub async fn get_thought_by_id<'a>(
         .unwrap()
         .ok_or(NotFound(()))?;
 
-    let vote_state = if let Some(user_id) = auth.user_id {
+    let entry = qualify_thought(thought, user, auth.user_id, db, minio).await;
+
+    Ok(Json(entry))
+}
+
+// todo: unit test
+pub async fn qualify_thought(
+    thought: ThoughtWithVoteCounts,
+    user: Option<user::Model>,
+    user_id: Option<i32>,
+    db: &State<DatabaseConnection>,
+    minio: &State<Minio>,
+) -> RequestResult {
+    let vote_state = if let Some(user_id) = user_id {
         Vote::find()
-            .filter(vote::Column::Post.eq(id))
+            .filter(vote::Column::Post.eq(thought.id))
             .filter(vote::Column::User.eq(user_id))
             .one(&**db)
             .await
@@ -76,9 +89,9 @@ pub async fn get_thought_by_id<'a>(
         _ => None,
     };
 
-    let owned: bool = matches!(auth.user_id, Some(user_id) if user_id == thought.user_id);
+    let owned: bool = matches!(user_id, Some(user_id) if user_id == thought.user_id);
 
-    let entry = RequestResult {
+    RequestResult {
         id: thought.id,
         user: userdata,
         title: thought.title,
@@ -94,7 +107,5 @@ pub async fn get_thought_by_id<'a>(
             .into_iter()
             .map(|id| minio.generate_object_url(&id))
             .collect(),
-    };
-
-    Ok(Json(entry))
+    }
 }
