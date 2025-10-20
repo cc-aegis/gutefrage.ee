@@ -105,6 +105,7 @@ pub async fn get_thoughts<'a>(
             vote_state,
             created_at: thought.created_at,
             is_private: thought.is_private,
+            owned: false,
             media_ids: thought
                 .media_ids
                 .into_iter()
@@ -117,23 +118,24 @@ pub async fn get_thoughts<'a>(
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
-struct RequestResult {
-    id: i32,
-    user: Option<UserData>,
-    title: String,
-    content: String,
-    upvotes: i64,
-    downvotes: i64,
-    vote_state: Option<VoteType>,
-    created_at: DateTimeWithTimeZone,
-    is_private: bool,
-    media_ids: Vec<String>,
+pub struct RequestResult {
+    pub id: i32,
+    pub user: Option<UserData>,
+    pub title: String,
+    pub content: String,
+    pub upvotes: i64,
+    pub downvotes: i64,
+    pub vote_state: Option<VoteType>,
+    pub created_at: DateTimeWithTimeZone,
+    pub is_private: bool,
+    pub owned: bool,
+    pub media_ids: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
-struct UserData {
-    id: i32,
-    name: String,
+pub struct UserData {
+    pub id: i32,
+    pub name: String,
 }
 
 #[cfg(test)]

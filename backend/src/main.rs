@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use crate::routes::change_password::change_password;
 use crate::routes::change_thought_visibility::change_thought_visibility;
+use crate::routes::get_thought_by_id::get_thought_by_id;
 use crate::routes::get_thoughts::get_thoughts;
 use crate::routes::login::login;
 use crate::routes::me::me;
@@ -44,6 +45,7 @@ async fn rocket() -> _ {
             "/",
             routes![
                 get_thoughts,
+                get_thought_by_id,
                 post_thought,
                 change_thought_visibility,
                 vote,
