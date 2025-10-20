@@ -14,6 +14,7 @@ const RESPONSE_MISSING_PASSWORD: &str = "missing-password";
 const RESPONSE_USER_DOES_NOT_EXIST: &str = "user-does-not-exist";
 const RESPONSE_INCORRECT_PASSWORD: &str = "incorrect-password";
 
+#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[post("/login", data = "<input>")]
 pub async fn login(

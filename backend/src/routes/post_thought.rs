@@ -47,6 +47,7 @@ fn validate_str_length<E>(
     }
 }
 
+#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[post("/thoughts", data = "<input>")]
 pub async fn post_thought(

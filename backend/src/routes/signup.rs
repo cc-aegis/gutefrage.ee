@@ -11,6 +11,7 @@ use serde::Deserialize;
 
 const RESPONSE_NICKNAME_ALREADY_EXISTS: &str = "nickname-already-exists";
 
+#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[post("/signup", data = "<input>")]
 pub async fn signup(

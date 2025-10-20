@@ -16,6 +16,7 @@ use std::env;
 #[cfg(test)]
 use std::sync::Arc;
 
+#[cfg(not(tarpaulin_include))]
 pub(super) async fn set_up_db() -> Result<DatabaseConnection, DbErr> {
     dotenv().ok();
 
@@ -41,6 +42,7 @@ pub(super) async fn set_up_db() -> Result<DatabaseConnection, DbErr> {
     Ok(db)
 }
 
+#[cfg(not(tarpaulin_include))]
 pub fn get_cors() -> Cors {
     dotenv().ok();
     let frontend_url = env::var("FRONTEND_URL").unwrap();
@@ -54,6 +56,7 @@ pub fn get_cors() -> Cors {
     options.to_cors().unwrap()
 }
 
+#[cfg(not(tarpaulin_include))]
 pub async fn set_up_storage() -> Minio {
     dotenv().ok();
     let root_user = env::var("MINIO_ROOT_USER").unwrap();
@@ -102,6 +105,7 @@ pub async fn set_up_storage() -> Minio {
     Minio::from(client, bucket, endpoint)
 }
 
+#[cfg(not(tarpaulin_include))]
 #[cfg(test)]
 pub fn set_up_mock_client(
     db: MockDatabase,

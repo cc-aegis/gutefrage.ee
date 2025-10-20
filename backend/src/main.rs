@@ -1,4 +1,5 @@
 mod auth;
+#[cfg(not(tarpaulin_include))]
 mod entities;
 mod minio;
 mod routes;

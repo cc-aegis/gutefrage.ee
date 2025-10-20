@@ -12,7 +12,6 @@ pub struct PostMessage {
     post_id: i32,
 }
 
-// todo mask user when anonymous + resolve user when not
 pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, post_id: i32) {
     match connection_map.try_lock() {
         Ok(mut map) => {
@@ -47,4 +46,28 @@ pub async fn stream_post_removal(connection_map: &State<ConnectionMapType>, post
         }
         Err(_) => panic!("couldn't send vote update"),
     };
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{collections::HashMap, sync::Arc};
+
+    use rocket::{State, tokio::sync::Mutex};
+
+    use crate::{
+        ConnectionMapType,
+        socket::post::{stream_post_addition, stream_post_removal},
+    };
+
+    #[async_std::test]
+    async fn test_empty_stream_post_addition() {
+        let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
+        stream_post_addition(State::from(&connection_map), 69420).await;
+    }
+
+    #[async_std::test]
+    async fn test_empty_stream_post_removal() {
+        let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
+        stream_post_removal(State::from(&connection_map), 69420).await;
+    }
 }

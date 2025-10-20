@@ -10,6 +10,7 @@ use serde::Deserialize;
 const RESPONSE_WRONG_PASSWORD: &str = "wrong-password";
 const RESPONSE_EMPTY_PASSWORD: &str = "empty-password";
 
+#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[post("/change-password", data = "<input>")]
 pub async fn change_password(

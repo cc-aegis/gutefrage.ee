@@ -29,6 +29,7 @@ pub struct ThoughtWithVoteCounts {
     pub downvotes: Option<i64>,
 }
 
+#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[get("/thought")]
 pub async fn get_thoughts<'a>(

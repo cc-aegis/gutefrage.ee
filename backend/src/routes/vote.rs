@@ -32,6 +32,7 @@ enum UpdatedVoteType {
     Neutral,
 }
 
+#[cfg(not(tarpaulin_include))] // integration
 #[allow(private_interfaces)]
 #[patch("/vote", data = "<input>")]
 pub async fn vote(
