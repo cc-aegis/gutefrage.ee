@@ -5,12 +5,26 @@ import { CircleUserIcon, LogIn, LogOut, UserPlus, UserRoundPenIcon } from 'lucid
 import ThemeSelection from './ThemeSelection.vue'
 import { Button } from '@/components/ui/button'
 import router from '@/router'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { authState, removeLoginToken } from '@/services/auth.ts'
+import http from '@/services/http.ts'
 
 const isLoggedIn = computed(() => {
   return authState.loginToken !== null
 })
+
+const nickname = ref<string | null>(null)
+watch(authState, fetchUsername)
+
+function fetchUsername() {
+  nickname.value = null
+
+  if (authState.loginToken !== null) {
+    http.get('/me').then((res) => {
+      nickname.value = (res.data as { user_id: string; nickname: string }).nickname
+    })
+  }
+}
 
 function onOpenChange(isOpen: boolean) {
   open.value = isOpen
@@ -55,8 +69,7 @@ const open = ref(false)
       >
         <div class="flex w-full justify-between">
           <div class="flex flex-col p-4">
-            <span class="font-semibold">{{ $t('home.anonymous') }}</span>
-            <span class="text-sm font-light">{{ $t('home.anonymous') }}@ut.ee</span>
+            <span class="font-semibold">{{ nickname ?? $t('menu.anonymous') }}</span>
           </div>
           <div class="size-16" aria-label="spacer for profile picture" />
         </div>
