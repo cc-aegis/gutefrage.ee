@@ -4,6 +4,7 @@
     "about": "gutefrage.eeについて"
   },
   "menu": {
+    "anonymous": "無名",
     "login": "ログイン",
     "signup": "登録",
     "change-password": "パスワード変化",

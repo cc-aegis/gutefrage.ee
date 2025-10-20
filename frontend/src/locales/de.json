@@ -4,6 +4,7 @@
     "about": "Über uns"
   },
   "menu": {
+    "anonymous": "Anonym",
     "login": "Anmelden",
     "signup": "Registrieren",
     "change-password": "Password ändern",

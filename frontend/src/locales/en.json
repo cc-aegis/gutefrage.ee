@@ -4,6 +4,7 @@
     "about": "about"
   },
   "menu": {
+    "anonymous": "Anonymous",
     "login": "Log in",
     "signup": "Sign up",
     "change-password": "Change password",
