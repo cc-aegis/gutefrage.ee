@@ -7,6 +7,7 @@ use rocket::{State, get};
 use sea_orm::{DatabaseConnection, EntityTrait};
 use serde::Serialize;
 
+#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[get("/me")]
 pub async fn me<'a>(db: &State<DatabaseConnection>, auth: Auth) -> Result<Json<UserData>, ()> {

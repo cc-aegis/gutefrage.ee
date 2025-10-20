@@ -10,6 +10,7 @@ struct RequestResult {
     id: String,
 }
 
+#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[get("/request_presigned_url")]
 pub async fn request_presigned_url(minio: &State<Minio>) -> Json<RequestResult> {

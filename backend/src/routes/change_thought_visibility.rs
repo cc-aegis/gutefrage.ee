@@ -28,6 +28,7 @@ enum VisibilityType {
     Public,
 }
 
+#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[patch("/change_thought_visibility", data = "<input>")]
 pub async fn change_thought_visibility(

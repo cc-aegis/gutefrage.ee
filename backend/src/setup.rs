@@ -102,6 +102,7 @@ pub async fn set_up_storage() -> Minio {
     Minio::from(client, bucket, endpoint)
 }
 
+#[cfg(not(tarpaulin_include))]
 #[cfg(test)]
 pub fn set_up_mock_client(
     db: MockDatabase,
@@ -121,4 +122,27 @@ pub fn set_up_mock_client(
         .mount("/", routes);
     let client = rocket::local::blocking::Client::tracked(rocket).unwrap();
     (client, DatabaseConnection::MockDatabaseConnection(db))
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{
+        set_up_db,
+        setup::{get_cors, set_up_storage},
+    };
+
+    #[async_std::test]
+    async fn setup_returns_ok() {
+        assert!(set_up_db().await.is_ok())
+    }
+
+    #[test]
+    fn cors_not_panics() {
+        get_cors();
+    }
+
+    #[async_std::test]
+    async fn storage_not_panics() {
+        set_up_storage().await;
+    }
 }

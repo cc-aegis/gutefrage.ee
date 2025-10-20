@@ -25,6 +25,7 @@ pub(crate) enum AuthenticationError {
     Invalid,
 }
 
+#[cfg(not(tarpaulin_include))] // integration
 #[rocket::async_trait]
 impl<'r> FromRequest<'r> for Auth {
     type Error = AuthenticationError;
@@ -39,6 +40,7 @@ impl<'r> FromRequest<'r> for Auth {
     }
 }
 
+#[cfg(not(tarpaulin_include))] // integration
 #[rocket::async_trait]
 impl<'r> FromRequest<'r> for AuthOptional {
     type Error = BadRequest<&'static str>;
