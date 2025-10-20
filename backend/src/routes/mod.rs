@@ -6,3 +6,4 @@ pub mod request_presigned_url;
 pub mod signup;
 pub mod stream;
 pub mod vote;
+pub mod me;

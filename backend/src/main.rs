@@ -22,6 +22,7 @@ use rocket::tokio::sync::Mutex;
 use rocket::{launch, routes};
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
+use crate::routes::me::me;
 
 pub type ConnectionMapType = Arc<Mutex<HashMap<u64, Arc<Mutex<SplitSink<DuplexStream, Message>>>>>>;
 
@@ -48,6 +49,7 @@ async fn rocket() -> _ {
                 login,
                 signup,
                 change_password,
+                me,
             ],
         )
         .attach(get_cors())
