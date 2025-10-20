@@ -1,0 +1,9 @@
+minio_user: minio
+minio_bin_path: /usr/local/bin/minio
+minio_data_dir: /mnt/data
+minio_work_dir: /urs/local/minio
+minio_conf_dir: /etc/default/minio
+minio_service_file: /etc/systemd/system/minio.service
+minio_download_url: https://dl.min.io/server/minio/release/linux-amd64/minio
+minio_root_user: "{{ ENV_ROOT_USER }}"
+minio_root_password: "{{ ENV_ROOT_PASSWORD }}"
