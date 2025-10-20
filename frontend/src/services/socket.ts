@@ -49,7 +49,7 @@ const handlePostAddition = (data: PostMessage) => {
       state.addedPosts.findIndex(e => e.id == data.post_id)
     )
   }
-  http.get(`/get_thought_by_id/${data.post_id}`).then((res) => {
+  http.get(`/thought/${data.post_id}`).then((res) => {
     const data = (res.data as apiThoughtType)
     state.addedPosts.push({
       ...data,

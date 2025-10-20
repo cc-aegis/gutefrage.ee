@@ -30,7 +30,7 @@ pub struct ThoughtWithVoteCounts {
 }
 
 #[allow(private_interfaces)]
-#[get("/get_thoughts")]
+#[get("/thought")]
 pub async fn get_thoughts<'a>(
     db: &State<DatabaseConnection>,
     minio: &State<Minio>,

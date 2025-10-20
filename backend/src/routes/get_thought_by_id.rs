@@ -12,7 +12,7 @@ use sea_orm::{Iterable, QuerySelect};
 use sea_orm::{QueryFilter, RelationTrait};
 
 #[allow(private_interfaces)]
-#[get("/get_thought_by_id/<id>")]
+#[get("/thought/<id>")]
 pub async fn get_thought_by_id<'a>(
     db: &State<DatabaseConnection>,
     minio: &State<Minio>,

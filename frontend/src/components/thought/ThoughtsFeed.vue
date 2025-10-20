@@ -14,7 +14,7 @@ const error = ref<null | unknown>(null)
 type apiResponseType = apiThoughtType[]
 
 http
-  .get('/get_thoughts')
+  .get('/thought')
   .then((res) => {
     loading.value = false
     httpData.value = (res.data as apiResponseType).map((post) => {
