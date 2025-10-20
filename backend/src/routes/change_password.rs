@@ -11,7 +11,7 @@ const RESPONSE_WRONG_PASSWORD: &str = "wrong-password";
 const RESPONSE_EMPTY_PASSWORD: &str = "empty-password";
 
 #[allow(private_interfaces)]
-#[post("/change_password", data = "<input>")]
+#[post("/change-password", data = "<input>")]
 pub async fn change_password(
     db: &State<DatabaseConnection>,
     input: Json<PasswordChangeRequest>,
