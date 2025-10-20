@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import LanguageSelection from './LanguageSelection.vue'
-import { CircleUserIcon, LogIn, LogOut, UserPlus } from 'lucide-vue-next'
+import { CircleUserIcon, LogIn, LogOut, UserPlus, UserRoundPenIcon } from 'lucide-vue-next'
 import ThemeSelection from './ThemeSelection.vue'
 import { Button } from '@/components/ui/button'
 import router from '@/router'
@@ -24,6 +24,11 @@ function login() {
 function signup() {
   open.value = false
   router.push('/signup')
+}
+
+function changePassword() {
+  open.value = false
+  router.push('/change-password')
 }
 
 function logout() {
@@ -67,6 +72,10 @@ const open = ref(false)
           </Button>
           <LanguageSelection />
           <ThemeSelection />
+          <Button @click="changePassword" v-if="isLoggedIn" variant="secondary">
+            <UserRoundPenIcon class="size-4 mr-px" />
+            {{ $t('menu.change-password') }}
+          </Button>
           <Button @click="logout" v-if="isLoggedIn" variant="destructive">
             <LogOut class="size-4 mr-px" />
             {{ $t('menu.logout') }}

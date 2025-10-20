@@ -6,6 +6,7 @@
   "menu": {
     "login": "Anmelden",
     "signup": "Registrieren",
+    "change-password": "Password ändern",
     "logout": "Abmelden",
     "language": {
       "menu-option": "Sprache wechseln",
@@ -86,6 +87,22 @@
       "placeholder": "Hier Passwort wiederholen."
     },
     "submit": "Registrieren"
+  },
+  "change-password": {
+    "prompt": "Password ändern",
+    "current-password": {
+      "label": "Aktuelles Passwort",
+      "placeholder": "Hier aktuelles Passwort eingeben."
+    },
+    "new-password": {
+      "label": "Neues Passwort",
+      "placeholder": "Hier neues Passwort eingeben."
+    },
+    "new-password-confirm": {
+      "label": "Neues Passwort bestätigen",
+      "placeholder": "Hier neues Passwort wiederholen."
+    },
+    "submit": "Absenden"
   },
   "error": {
     "nickname-too-short": {

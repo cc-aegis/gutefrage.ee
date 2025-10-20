@@ -7,7 +7,7 @@ stages:
   - deploy
 
 frontend-dependency:
-  image: node:latest
+  image: node:24
   stage: dependencies
   script:
     - cd frontend
@@ -32,7 +32,7 @@ frontend-dependency:
       when: manual
 
 frontend-format:
-  image: node:latest
+  image: node:24
   stage: analyse
   needs:
     - job: frontend-dependency
@@ -56,7 +56,7 @@ frontend-format:
       when: manual
 
 frontend-lint:
-  image: node:latest
+  image: node:24
   stage: analyse
   needs:
     - job: frontend-dependency
