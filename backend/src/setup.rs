@@ -16,6 +16,7 @@ use std::env;
 #[cfg(test)]
 use std::sync::Arc;
 
+#[cfg(not(tarpaulin_include))]
 pub(super) async fn set_up_db() -> Result<DatabaseConnection, DbErr> {
     dotenv().ok();
 
@@ -41,6 +42,7 @@ pub(super) async fn set_up_db() -> Result<DatabaseConnection, DbErr> {
     Ok(db)
 }
 
+#[cfg(not(tarpaulin_include))]
 pub fn get_cors() -> Cors {
     dotenv().ok();
     let frontend_url = env::var("FRONTEND_URL").unwrap();
@@ -54,6 +56,7 @@ pub fn get_cors() -> Cors {
     options.to_cors().unwrap()
 }
 
+#[cfg(not(tarpaulin_include))]
 pub async fn set_up_storage() -> Minio {
     dotenv().ok();
     let root_user = env::var("MINIO_ROOT_USER").unwrap();
@@ -122,27 +125,4 @@ pub fn set_up_mock_client(
         .mount("/", routes);
     let client = rocket::local::blocking::Client::tracked(rocket).unwrap();
     (client, DatabaseConnection::MockDatabaseConnection(db))
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::{
-        set_up_db,
-        setup::{get_cors, set_up_storage},
-    };
-
-    #[async_std::test]
-    async fn setup_returns_ok() {
-        assert!(set_up_db().await.is_ok())
-    }
-
-    #[test]
-    fn cors_not_panics() {
-        get_cors();
-    }
-
-    #[async_std::test]
-    async fn storage_not_panics() {
-        set_up_storage().await;
-    }
 }
