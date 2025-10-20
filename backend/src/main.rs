@@ -25,7 +25,8 @@ use rocket::{launch, routes};
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 
-pub type ConnectionMapType = Arc<Mutex<HashMap<u64, Arc<Mutex<SplitSink<DuplexStream, Message>>>>>>;
+pub type ConnectionMapType =
+    Arc<Mutex<HashMap<u64, (Option<i32>, Arc<Mutex<SplitSink<DuplexStream, Message>>>)>>>;
 
 #[launch]
 async fn rocket() -> _ {

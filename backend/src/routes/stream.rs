@@ -6,10 +6,12 @@ use rocket::{State, futures::SinkExt, get, tokio::sync::Mutex};
 use rocket_ws;
 
 use crate::ConnectionMapType;
+use crate::auth::request::AuthOptional;
 
 #[get("/stream")]
 pub async fn stream<'a>(
     ws: rocket_ws::WebSocket,
+    auth: AuthOptional,
     connection_map: &State<ConnectionMapType>,
 ) -> rocket_ws::Channel<'_> {
     use rocket::futures::StreamExt;
@@ -23,7 +25,7 @@ pub async fn stream<'a>(
             let connection_id = rand::rng().random::<u64>();
             match connection_map.try_lock() {
                 Ok(mut res) => {
-                    res.insert(connection_id, arc_sender.clone());
+                    res.insert(connection_id, (auth.user_id, arc_sender.clone()));
                     println!("connection something saved")
                 }
                 Err(_) => {

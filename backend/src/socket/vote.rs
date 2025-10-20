@@ -34,6 +34,7 @@ pub async fn stream_like_data(
         Ok(mut map) => {
             for connection in map.values_mut() {
                 let _ = connection
+                    .1
                     .lock()
                     .await
                     .send(ws_message(WebSocketMessage {
