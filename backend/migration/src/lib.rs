@@ -7,6 +7,7 @@ mod m20250921_000004_alter_thought_add_media;
 mod m20251016_000005_create_user_table;
 mod m20251016_000006_alter_thought_store_user;
 mod m20251019_000007_store_votes_by_user;
+mod m20251019_000008_post_visibility;
 
 pub struct Migrator;
 
@@ -21,6 +22,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20251016_000005_create_user_table::Migration),
             Box::new(m20251016_000006_alter_thought_store_user::Migration),
             Box::new(m20251019_000007_store_votes_by_user::Migration),
+            Box::new(m20251019_000008_post_visibility::Migration),
         ]
     }
 }

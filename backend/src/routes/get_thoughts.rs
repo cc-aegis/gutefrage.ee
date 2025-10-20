@@ -1,103 +1,104 @@
 use crate::auth::request::AuthOptional;
-use crate::entities::prelude::{Thought, Vote};
+use crate::entities::prelude::Thought;
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::entities::{thought, user, vote};
 use crate::minio::Minio;
+use crate::routes::get_thought_by_id::qualify_thought;
+use migration::{Expr, Func, SimpleExpr};
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::{State, get};
-use sea_orm::PaginatorTrait;
-use sea_orm::QueryFilter;
 use sea_orm::prelude::DateTimeWithTimeZone;
-use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryOrder};
+use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, FromQueryResult, QueryOrder};
+use sea_orm::{Iterable, QuerySelect};
+use sea_orm::{QueryFilter, RelationTrait};
 use serde::{Deserialize, Serialize};
 
+#[derive(FromQueryResult)]
+pub struct ThoughtWithVoteCounts {
+    pub id: i32,
+    pub content: String,
+    pub created_at: DateTimeWithTimeZone,
+    pub title: String,
+    pub media_ids: Vec<String>,
+    #[allow(unused)]
+    pub user_id: i32,
+    pub is_anonymous: bool,
+    pub is_private: bool,
+    pub upvotes: Option<i64>,
+    pub downvotes: Option<i64>,
+}
+
 #[allow(private_interfaces)]
-#[get("/get_thoughts")]
+#[get("/thought")]
 pub async fn get_thoughts<'a>(
     db: &State<DatabaseConnection>,
     minio: &State<Minio>,
     auth: AuthOptional,
 ) -> Result<Json<Vec<RequestResult>>, BadRequest<&'static str>> {
     let thoughts = Thought::find()
+        .select_only()
+        .columns(thought::Column::iter())
+        .expr_as(
+            Func::count(Expr::case(
+                Expr::col(vote::Column::VoteType)
+                    .cast_as("text")
+                    .eq("upvote"),
+                1,
+            )),
+            "upvotes",
+        )
+        .expr_as(
+            Func::count(Expr::case(
+                Expr::col(vote::Column::VoteType)
+                    .cast_as("text")
+                    .eq("downvote"),
+                1,
+            )),
+            "downvotes",
+        )
         .find_also_related(user::Entity)
+        .join(sea_orm::JoinType::LeftJoin, thought::Relation::Vote.def())
+        // only show public posts or those owned by the currently logged in user
+        .filter(SimpleExpr::or(
+            thought::Column::IsPrivate.eq(false),
+            thought::Column::UserId.eq(auth.user_id.or(Some(-1))),
+        ))
+        .group_by(thought::Column::Id)
+        .group_by(user::Column::Id)
         .order_by_desc(thought::Column::CreatedAt)
+        .into_model::<ThoughtWithVoteCounts, user::Model>()
         .all(&**db)
         .await
         .unwrap();
+
     let mut result = Vec::new();
     for (thought, user) in thoughts {
-        let total_upvotes = Vote::find()
-            .filter(vote::Column::Post.eq(thought.id))
-            .filter(vote::Column::VoteType.eq(VoteType::Upvote))
-            .count(&**db)
-            .await
-            .unwrap() as i32;
-        let total_downvotes = Vote::find()
-            .filter(vote::Column::Post.eq(thought.id))
-            .filter(vote::Column::VoteType.eq(VoteType::Downvote))
-            .count(&**db)
-            .await
-            .unwrap() as i32;
-        let vote_state = if let Some(user_id) = auth.user_id {
-            Vote::find()
-                .filter(vote::Column::Post.eq(thought.id))
-                .filter(vote::Column::User.eq(user_id))
-                .one(&**db)
-                .await
-                .ok()
-                .flatten()
-                .map(|vote| vote.vote_type)
-        } else {
-            None
-        };
-        let userdata = if let Some(user) = user
-            && !thought.is_anonymous
-        {
-            Some(UserData {
-                id: user.id,
-                name: user.nickname,
-            })
-        } else {
-            None
-        };
-        let entry = RequestResult {
-            id: thought.id,
-            user: userdata,
-            title: thought.title,
-            content: thought.content,
-            upvotes: total_upvotes,
-            downvotes: total_downvotes,
-            vote_state,
-            created_at: thought.created_at,
-            media_ids: thought
-                .media_ids
-                .into_iter()
-                .map(|id| minio.generate_object_url(&id))
-                .collect(),
-        };
+        let entry = qualify_thought(thought, user, auth.user_id, db, minio).await;
         result.push(entry);
     }
     Ok(Json(result))
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
-struct RequestResult {
-    id: i32,
-    user: Option<UserData>,
-    title: String,
-    content: String,
-    upvotes: i32,
-    downvotes: i32,
-    vote_state: Option<VoteType>,
-    created_at: DateTimeWithTimeZone,
-    media_ids: Vec<String>,
+pub struct RequestResult {
+    pub id: i32,
+    pub user: Option<UserData>,
+    pub title: String,
+    pub content: String,
+    pub upvotes: i64,
+    pub downvotes: i64,
+    pub vote_state: Option<VoteType>,
+    pub created_at: DateTimeWithTimeZone,
+    pub is_private: bool,
+    pub owned: bool,
+    pub media_ids: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
-struct UserData {
-    id: i32,
-    name: String,
+pub struct UserData {
+    pub id: i32,
+    pub name: String,
 }
 
 #[cfg(test)]
@@ -124,6 +125,7 @@ mod tests {
                     title: String::from("title"),
                     media_ids: Vec::new(),
                     user_id: 2,
+                    is_private: false,
                 },
                 user::Model {
                     id: 2,
@@ -141,6 +143,7 @@ mod tests {
                     title: String::from("another title"),
                     media_ids: Vec::new(),
                     user_id: 1,
+                    is_private: false,
                 },
                 user::Model {
                     id: 1,
@@ -169,6 +172,8 @@ mod tests {
                     upvotes: 0,
                     downvotes: 0,
                     created_at: Default::default(),
+                    is_private: false,
+                    owned: false,
                     media_ids: Vec::new(),
                     vote_state: None
                 },
@@ -180,6 +185,8 @@ mod tests {
                     upvotes: 0,
                     downvotes: 0,
                     created_at: Default::default(),
+                    is_private: false,
+                    owned: false,
                     media_ids: Vec::new(),
                     vote_state: None
                 }

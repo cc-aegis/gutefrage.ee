@@ -1,0 +1,69 @@
+use crate::ConnectionMapType;
+use crate::auth::request::Auth;
+use crate::entities::prelude::Thought;
+use crate::entities::thought;
+use crate::socket::post::{stream_post_addition, stream_post_removal};
+use rocket::response::status::BadRequest;
+use rocket::serde::json::Json;
+use rocket::serde::{self, Deserialize};
+use rocket::{State, patch};
+use sea_orm::{ActiveModelTrait, ColumnTrait, QueryFilter};
+use sea_orm::{DatabaseConnection, EntityTrait};
+use sea_orm::{QuerySelect, Set};
+use serde::Serialize;
+
+const RESPONSE_NO_MATCHING_THOUGHT: &str = "no-matching-thought";
+
+#[derive(Serialize, Deserialize)]
+#[serde(crate = "rocket::serde")]
+struct VisibilityBody {
+    post_id: i32,
+    target_visibility: VisibilityType,
+}
+
+#[derive(Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+enum VisibilityType {
+    Private,
+    Public,
+}
+
+#[allow(private_interfaces)]
+#[patch("/change_thought_visibility", data = "<input>")]
+pub async fn change_thought_visibility(
+    db: &State<DatabaseConnection>,
+    input: Json<VisibilityBody>,
+    auth: Auth,
+    connection_map: &State<ConnectionMapType>,
+) -> Result<(), BadRequest<&'static str>> {
+    let VisibilityBody {
+        post_id,
+        target_visibility,
+    } = input.into_inner();
+
+    let user_id = auth.user_id;
+
+    let thought: Option<thought::Model> = Thought::find_by_id(post_id)
+        .filter(thought::Column::UserId.eq(user_id))
+        .group_by(thought::Column::Id)
+        .one(&**db)
+        .await
+        .map_err(|_| BadRequest(RESPONSE_NO_MATCHING_THOUGHT))?;
+    let mut thought: thought::ActiveModel = thought.unwrap().into();
+    if thought.is_private.take().unwrap() == (target_visibility == VisibilityType::Private) {
+        return Ok(());
+    }
+    thought.is_private = Set(target_visibility == VisibilityType::Private);
+    let thought: thought::Model = thought
+        .update(&**db)
+        .await
+        .map_err(|_| BadRequest(RESPONSE_NO_MATCHING_THOUGHT))?;
+
+    if target_visibility == VisibilityType::Public {
+        let _ = stream_post_addition(connection_map, thought.id).await;
+    } else {
+        let _ = stream_post_removal(connection_map, thought.id).await;
+    }
+
+    Ok(())
+}

@@ -3,7 +3,7 @@ use crate::auth::request::Auth;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::minio::Minio;
-use crate::socket::post::{PostAddMessage, stream_post_addition};
+use crate::socket::post::stream_post_addition;
 use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
@@ -103,7 +103,7 @@ pub async fn post_thought(
         .await
         .unwrap();
 
-    let _ = stream_post_addition(connection_map, PostAddMessage::new(created_thought, 0, 0)).await;
+    let _ = stream_post_addition(connection_map, created_thought.id).await;
 
     Ok(())
 }
