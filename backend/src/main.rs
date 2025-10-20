@@ -11,6 +11,7 @@ use std::sync::Arc;
 use crate::routes::change_password::change_password;
 use crate::routes::get_thoughts::get_thoughts;
 use crate::routes::login::login;
+use crate::routes::me::me;
 use crate::routes::post_thought::post_thought;
 use crate::routes::request_presigned_url::request_presigned_url;
 use crate::routes::signup::signup;
@@ -22,7 +23,6 @@ use rocket::tokio::sync::Mutex;
 use rocket::{launch, routes};
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
-use crate::routes::me::me;
 
 pub type ConnectionMapType = Arc<Mutex<HashMap<u64, Arc<Mutex<SplitSink<DuplexStream, Message>>>>>>;
 
