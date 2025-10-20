@@ -78,7 +78,9 @@ async function login() {
     </div>
 
     <div class="grid w-full max-w-sm items-center gap-1.5">
-      <Label for="new-password-confirm">{{ $t('change-password.new-password-confirm.label') }}</Label>
+      <Label for="new-password-confirm">{{
+        $t('change-password.new-password-confirm.label')
+      }}</Label>
       <Input
         id="new-password-confirm"
         type="password"
