@@ -35,7 +35,7 @@ const filterRemoved = (input: thoughtType[], removed: number[]) => {
 const data = ref<thoughtType[] | null>(null)
 watch([httpData, state.addedPosts, state.removedPosts], ([httpData, added, removed]) => {
   console.log('watching something')
-  data.value = [...filterRemoved(added, removed), ...filterRemoved(httpData ?? [], removed)].sort(
+  data.value = [...added, ...filterRemoved(httpData ?? [], removed)].sort(
     (a, b) => b.created_at.getTime() - a.created_at.getTime(),
   )
 })

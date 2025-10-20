@@ -13,17 +13,17 @@ export const socket = new WebSocket(URL + '/stream')
 
 type WebSocketMessage =
   | {
-      message_id: 'vote_update'
-      message_data: UpdateVoteMessage
-    }
+    message_id: 'vote_update'
+    message_data: UpdateVoteMessage
+  }
   | {
-      message_id: 'post_add'
-      message_data: NewPostMessage
-    }
+    message_id: 'post_add'
+    message_data: NewPostMessage
+  }
   | {
-      message_id: 'post_remove'
-      message_data: RemovePostMessage
-    }
+    message_id: 'post_remove'
+    message_data: RemovePostMessage
+  }
 
 type UpdateVoteMessage = {
   post_id: number
@@ -46,6 +46,14 @@ const handleVoteUpdate = (data: UpdateVoteMessage) => {
 }
 
 const handlePostAddition = (data: NewPostMessage) => {
+  if (state.addedPosts.find(e => e.id === data.post.id)) {
+    // when a previous version of the now created post already exists then remove it
+    // this is a precaution for when editing posts would be allowed
+    // eventhough this is currently not the case
+    state.addedPosts.splice(
+      state.addedPosts.findIndex(e => e.id == data.post.id)
+    )
+  }
   state.addedPosts.push({
     ...data.post,
     upvotes: data.upvotes,
@@ -55,7 +63,14 @@ const handlePostAddition = (data: NewPostMessage) => {
 }
 
 const handlePostRemoval = (data: RemovePostMessage) => {
-  state.removedPosts.push(data.post_id)
+  if (state.addedPosts.find(e => e.id === data.post_id)) {
+    // remove recently added post
+    state.addedPosts.splice(
+      state.addedPosts.findIndex(e => e.id == data.post_id)
+    )
+  } else {
+    state.removedPosts.push(data.post_id)
+  }
 }
 
 socket.addEventListener('message', (ev: MessageEvent<string>) => {
