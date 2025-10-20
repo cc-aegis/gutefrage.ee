@@ -57,10 +57,10 @@ pub async fn change_thought_visibility(
         .await
         .map_err(|_| BadRequest(RESPONSE_NO_MATCHING_THOUGHT))?;
     let mut thought: thought::ActiveModel = thought.unwrap().into();
-    if thought.is_private.take().unwrap() == (target_visibility == VisibilityType::Public) {
+    if thought.is_private.take().unwrap() == (target_visibility == VisibilityType::Private) {
         return Ok(());
     }
-    thought.is_private = Set(target_visibility == VisibilityType::Public);
+    thought.is_private = Set(target_visibility == VisibilityType::Private);
     let thought: thought::Model = thought
         .update(&**db)
         .await
