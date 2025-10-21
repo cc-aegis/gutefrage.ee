@@ -14,6 +14,6 @@ FROM nginx:stable-alpine AS production
 
 COPY --from=builder /usr/app/dist /usr/share/nginx/html
 
-EXPOSE 5173
+EXPOSE 80
 
 ENTRYPOINT ["nginx", "-g", "daemon off;"]

@@ -53,6 +53,6 @@
     restart_policy: "always"
     network_mode: "bridge"
     published_ports:
-      - "{{ frontend_port }}:5173"
+      - "{{ frontend_port }}:80"
     env:
       VITE_BACKEND_URL: "{{ frontend_url }}"
