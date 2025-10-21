@@ -1,7 +1,5 @@
-use crate::auth::request::{Auth, AuthOptional};
+use crate::auth::request::Auth;
 use crate::entities::prelude::User;
-use crate::minio::Minio;
-use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::{State, get};
 use sea_orm::{DatabaseConnection, EntityTrait};

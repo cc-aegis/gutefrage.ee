@@ -59,7 +59,7 @@
   "error": {
     "nickname-too-short": {
       "title": "Hüüdnimi on liiga lühike",
-      "description": "Hüüdnimi peab olema anonüümne või vähemalt kolme tähemärgi pikkune."
+      "description": "Hüüdnimi peab sisaldama vähemalt 3 tähemärki."
     },
     "nickname-too-long": {
       "title": "Hüüdnimi on liiga pikk",

@@ -108,7 +108,7 @@
   "error": {
     "nickname-too-short": {
       "title": "Nutzername zu kurz",
-      "description": "Nutzername muss anonym oder mindestens drei Zeichen lang sein."
+      "description": "Nutzername muss mindestens drei Zeichen lang sein."
     },
     "nickname-too-long": {
       "title": "Nutzername zu lang",
@@ -129,6 +129,34 @@
     "thought-too-long": {
       "title": "Gedanke zu lang",
       "description": "Gedanke darf maximal 480 Zeichen lang sein."
+    },
+    "nickname-already-taken": {
+      "title": "Nutzername ist bereits vergeben",
+      "description": "Ein anderer Nutzer verwendet bereits den Namen. Bitte verwende einen anderen."
+    },
+    "password-does-not-meet-rules": {
+      "title": "Passwortregeln nicht erfüllt",
+      "description": "Passwörter müssen aus mindestens acht Zeichen bestehen, darunter Nummern und Sonderzeichen. Leerzeichen sind nicht erlaubt."
+    },
+    "missing-nickname": {
+      "title": "Fehlender Nutzername",
+      "description": "Bitte gebe einen Nutzernamen ein."
+    },
+    "missing-password": {
+      "title": "Fehlendes Passwort",
+      "description": "Bitte gebe ein Password ein."
+    },
+    "incorrect-password": {
+      "title": "Falsches Passwort",
+      "description": "Eingegebenes Passwort ist inkorrekt. Bitte gebe das richtige ein."
+    },
+    "user-does-not-exist": {
+      "title": "Nutzer existiert nicht",
+      "description": "Nutzer mit eingegebenem Namen existiert nicht. Bitte überprüfe deine Eingabe."
+    },
+    "thought-does-not-exist": {
+      "title": "Gedanke existiert nicht",
+      "description": "Der interagierte Gedanke existiert nicht. Bitte versuche etwas anderes."
     },
     "invalid-request-error": {
       "title": "Invalid Request Error",

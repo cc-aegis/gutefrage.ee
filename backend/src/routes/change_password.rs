@@ -7,8 +7,8 @@ use rocket::{State, post};
 use sea_orm::{ActiveModelTrait, DatabaseConnection, EntityTrait, IntoActiveModel, Set};
 use serde::Deserialize;
 
-const RESPONSE_WRONG_PASSWORD: &str = "wrong-password";
-const RESPONSE_EMPTY_PASSWORD: &str = "empty-password";
+const RESPONSE_INCORRECT_PASSWORD: &str = "incorrect-password";
+const RESPONSE_MISSING_PASSWORD: &str = "missing-password";
 
 #[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
@@ -24,7 +24,7 @@ pub async fn change_password(
     } = input.into_inner();
 
     if current_password.is_empty() || updated_password.is_empty() {
-        return Err(BadRequest(RESPONSE_EMPTY_PASSWORD));
+        return Err(BadRequest(RESPONSE_MISSING_PASSWORD));
     }
 
     verify_password_rules(&updated_password)?;
@@ -36,7 +36,7 @@ pub async fn change_password(
         .unwrap();
 
     if hash_password(&current_password, &user.salt) != user.password_hash {
-        return Err(BadRequest(RESPONSE_WRONG_PASSWORD));
+        return Err(BadRequest(RESPONSE_INCORRECT_PASSWORD));
     }
 
     let mut user = user.into_active_model();

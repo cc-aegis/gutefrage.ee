@@ -18,11 +18,8 @@ pub fn hash_password(password: &str, salt: &str) -> String {
     sha256_hash(format!("{password}{salt}").as_bytes())
 }
 
-const RESPONSE_PASSWORD_TOO_SHORT: &str = "password-too-short";
-const RESPONSE_PASSWORD_MUST_CONTAIN_NUMBER: &str = "password-must-contain-number";
-const RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER: &str =
-    "password-must-contain-special-character";
-const RESPONSE_PASSWORD_CONTAINS_WHITESPACE: &str = "password-contains-whitespace";
+// use same error code for all rule validation so that observers cannot deduce, which rule was violated
+const RESPONSE_PASSWORD_DOES_NOT_MEET_RULES: &str = "password-does-not-meet-rules";
 const RESPONSE_NICKNAME_TOO_SHORT: &str = "nickname-too-short";
 const RESPONSE_NICKNAME_TOO_LONG: &str = "nickname-too-long";
 
@@ -40,14 +37,13 @@ pub fn verify_nickname_rules(nickname: &str) -> Result<(), BadRequest<&'static s
 }
 
 pub fn verify_password_rules(password: &str) -> Result<(), BadRequest<&'static str>> {
-    if password.len() < MINIMUM_PASSWORD_LENGTH {
-        Err(BadRequest(RESPONSE_PASSWORD_TOO_SHORT))
-    } else if !password.chars().any(|c| c.is_numeric()) {
-        Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_NUMBER))
-    } else if password.chars().all(|c| c.is_alphanumeric()) {
-        Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER))
-    } else if password.chars().any(|c| c.is_whitespace()) {
-        Err(BadRequest(RESPONSE_PASSWORD_CONTAINS_WHITESPACE))
+    let too_short = password.len() < MINIMUM_PASSWORD_LENGTH;
+    let no_numbers = password.chars().all(|c| !c.is_numeric());
+    let no_special_character = password.chars().all(|c| c.is_alphanumeric());
+    let contains_whitespace = password.chars().any(|c| c.is_whitespace());
+
+    if too_short || no_numbers || no_special_character || contains_whitespace {
+        Err(BadRequest(RESPONSE_PASSWORD_DOES_NOT_MEET_RULES))
     } else {
         Ok(())
     }
@@ -170,31 +166,31 @@ mod tests {
     fn test_verify_password_rules() {
         assert_eq!(
             verify_password_rules(""),
-            Err(BadRequest(RESPONSE_PASSWORD_TOO_SHORT))
+            Err(BadRequest(RESPONSE_PASSWORD_DOES_NOT_MEET_RULES))
         );
         assert_eq!(
             verify_password_rules("1234567"),
-            Err(BadRequest(RESPONSE_PASSWORD_TOO_SHORT))
+            Err(BadRequest(RESPONSE_PASSWORD_DOES_NOT_MEET_RULES))
         );
         assert_eq!(
             verify_password_rules("password"),
-            Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_NUMBER))
+            Err(BadRequest(RESPONSE_PASSWORD_DOES_NOT_MEET_RULES))
         );
         assert_eq!(
             verify_password_rules("password123"),
-            Err(BadRequest(RESPONSE_PASSWORD_MUST_CONTAIN_SPECIAL_CHARACTER))
+            Err(BadRequest(RESPONSE_PASSWORD_DOES_NOT_MEET_RULES))
         );
         assert_eq!(
             verify_password_rules(" p4ssw@rd"),
-            Err(BadRequest(RESPONSE_PASSWORD_CONTAINS_WHITESPACE))
+            Err(BadRequest(RESPONSE_PASSWORD_DOES_NOT_MEET_RULES))
         );
         assert_eq!(
             verify_password_rules("contains 2 spaces!"),
-            Err(BadRequest(RESPONSE_PASSWORD_CONTAINS_WHITESPACE))
+            Err(BadRequest(RESPONSE_PASSWORD_DOES_NOT_MEET_RULES))
         );
         assert_eq!(
             verify_password_rules("pw w/\tt4b"),
-            Err(BadRequest(RESPONSE_PASSWORD_CONTAINS_WHITESPACE))
+            Err(BadRequest(RESPONSE_PASSWORD_DOES_NOT_MEET_RULES))
         );
         assert_eq!(verify_password_rules("v4l1dpw!"), Ok(()));
         assert_eq!(verify_password_rules("kFxXx%@#7&5&Z!4F6gRu"), Ok(()));
