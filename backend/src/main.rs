@@ -1,3 +1,5 @@
+#![allow(unexpected_cfgs)] // tarpaulin
+
 mod auth;
 #[cfg(not(tarpaulin_include))]
 mod entities;
