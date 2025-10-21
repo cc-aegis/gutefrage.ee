@@ -1,3 +1,9 @@
 gutefrage.cloud.ut.ee {
+    handle /* {
+        reverse_proxy  localhost:{{ frontend_port }}
+    }
 
+    handle /api/* {
+        reverse_proxy /api localhost:{{ backend_port }}
+    }
 }
