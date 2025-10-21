@@ -45,6 +45,8 @@
     owner: "{{ minio_user }}"
     group: "{{ minio_user }}"
     mode: '600'
+  notify:
+    - reload minio
 
 - name: Create MinIO systemd service file
   template:
