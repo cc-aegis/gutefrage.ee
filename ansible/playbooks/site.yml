@@ -12,8 +12,8 @@
       force_apt_get: true
 
   roles:
-    #- caddy
+    - caddy
     #- docker
-    #- postgres
-    #- minio
-    #- application
+    - postgres
+    - minio
+    - application
