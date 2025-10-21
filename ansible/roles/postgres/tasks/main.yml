@@ -23,7 +23,7 @@
 - name: Run Postgres container
   docker_container:
     name: postgres
-    image: postgres
+    image: postgres:alpine
     state: started
     restart_policy: "always"
     volumes:
