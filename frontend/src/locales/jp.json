@@ -108,11 +108,11 @@
   "error": {
     "nickname-too-short": {
       "title": "綽名は短すぎる",
-      "description": "綽名は無名でなければ、３文字以上４０文字以下であることが必要です。"
+      "description": "綽名は３文字以上４０文字以下であることが必要です。"
     },
     "nickname-too-long": {
       "title": "綽名は長すぎる",
-      "description": "綽名は無名でなければ、３文字以上４０文字以下であることが必要です。"
+      "description": "綽名は３文字以上４０文字以下であることが必要です。"
     },
     "title-too-short": {
       "title": "タイトルは短すぎる",

@@ -108,7 +108,7 @@
   "error": {
     "nickname-too-short": {
       "title": "Nickname too short",
-      "description": "Nickname must be anonymous or at least three characters long."
+      "description": "Nickname must be at least three characters long."
     },
     "nickname-too-long": {
       "title": "Nickname too long",
@@ -129,6 +129,34 @@
     "thought-too-long": {
       "title": "Thought too long",
       "description": "Thought must at most be 480 characters long."
+    },
+    "nickname-already-exists": {
+      "title": "Nickname already exists",
+      "description": "Another user already uses that nickname. Please choose a different one."
+    },
+    "password-does-not-meet-rules": {
+      "title": "Password does not meet rules",
+      "description": "Password must include at least eight characters, including numbers and special characters. Spaces are not allowed."
+    },
+    "missing-nickname": {
+      "title": "Missing nickname",
+      "description": "Please enter your nickname."
+    },
+    "missing-password": {
+      "title": "Missing password",
+      "description": "Please enter your password."
+    },
+    "incorrect-password": {
+      "title": "Incorrect password",
+      "description": "Entered password is incorrect. Please input the correct one."
+    },
+    "user-does-not-exist": {
+      "title": "User does not exist",
+      "description": "User with entered username does not exist. Please input a correct one."
+    },
+    "thought-does-not-exist": {
+      "title": "Thought does not exist",
+      "description": "Interacted thought does not exist. Please try something else."
     },
     "invalid-request-error": {
       "title": "Invalid Request Error",
