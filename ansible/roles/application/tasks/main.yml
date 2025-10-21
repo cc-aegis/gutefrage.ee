@@ -1,0 +1,58 @@
+- name: Ensure Docker is installed
+  package:
+    name: docker.io
+    state: present
+
+- name: Ensure Docker service is running
+  service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Login to Gitlab registry
+  docker_login:
+    registry_url: "{{ GITLAB_REGISTRY }}"
+    username: "{{ REGISTRY_USER }}"
+    password: "{{ REGISTRY_PASSWORD }}"
+    state: present
+
+- name: Pull application images
+  docker_image:
+    name: "{{ item }}"
+    source: pull
+  loop:
+    - "{{ gitlab_registry_image }}/{{ backend_image }}"
+    - "{{ gitlab_registry_image }}/{{ frontend_image }}"
+
+- name: Run backend image
+  docker_container:
+    name: backend
+    image: "{{ gitlab_registry_image }}/{{ backend_image }}"
+    state: started
+    restart_policy: "always"
+    network_mode: "bridge"
+    published_ports:
+      - "{{ backend_port }}:8000"
+    env:
+      POSTGRES_USER: "{{ postgres_user }}"
+      POSTGRES_PASSWORD: "{{ postgres_password }}"
+      POSTGRES_DB: "{{ postgres_db }}"
+      DATABASE_URL_SHORT: "{{ postgres_url_short }}"
+      DATABASE_URL: "{{ postgres_url }}"
+      FRONTEND_URL: "{{ frontend_url }}"
+      MINIO_ROOT_USER: "{{ minio_user }}"
+      MINIO_ROOT_PASSWORD: "{{ minio_password }}"
+      MINIO_ENDPOINT: "{{ minio_docker_endpoint }}"
+      MINIO_BUCKET_NAME: "{{ minio_bucket_name }}"
+
+- name: Run frontend image
+  docker_container:
+    name: frontend
+    image: "{{ gitlab_registry_image }}/{{ frontend_image }}"
+    state: started
+    restart_policy: "always"
+    network_mode: "bridge"
+    published_ports:
+      - "{{ frontend_port }}:5173"
+    env:
+      VITE_BACKEND_URL: "{{ frontend_url }}"

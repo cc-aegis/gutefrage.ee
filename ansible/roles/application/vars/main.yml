@@ -1,0 +1,11 @@
+gitlab_registry: "{{ GITLAB_REGISTRY }}"
+gitlab_registry_image: "{{ GITLAB_REGISTRY_IMAGE }}"
+backend_image: backend:latest
+frontend_image: frontend:latest
+registry_user: "{{ REGISTRY_USER }}"
+registry_password: "{{ REGISTRY_PASSWORD }}"
+postgres_docker_host: "{{ POSTGRES_DOCKER_HOST }}"
+backend_port: "{{ BACKEND_PORT }}"
+frontend_port: "{{ FRONTEND_PORT }}"
+backend_url: "http://172.17.0.1:{{ backend_port }}"
+frontend_url: "http://172.17.0.1:{{ backend_port }}"
