@@ -12,7 +12,7 @@ use sea_orm::{DatabaseConnection, EntityTrait};
 use sea_orm::{QuerySelect, Set};
 use serde::Serialize;
 
-const RESPONSE_NO_MATCHING_THOUGHT: &str = "no-matching-thought";
+const RESPONSE_THOUGHT_DOES_NOT_EXIST: &str = "thought-does-not-exist";
 
 #[derive(Serialize, Deserialize)]
 #[serde(crate = "rocket::serde")]
@@ -48,7 +48,7 @@ pub async fn change_thought_visibility(
         .group_by(thought::Column::Id)
         .one(&**db)
         .await
-        .map_err(|_| BadRequest(RESPONSE_NO_MATCHING_THOUGHT))?;
+        .map_err(|_| BadRequest(RESPONSE_THOUGHT_DOES_NOT_EXIST))?;
     let mut thought: thought::ActiveModel = thought.unwrap().into();
     if thought.is_private.take().unwrap() == (target_visibility == VisibilityType::Private) {
         return Ok(());
@@ -57,7 +57,7 @@ pub async fn change_thought_visibility(
     let thought: thought::Model = thought
         .update(&**db)
         .await
-        .map_err(|_| BadRequest(RESPONSE_NO_MATCHING_THOUGHT))?;
+        .map_err(|_| BadRequest(RESPONSE_THOUGHT_DOES_NOT_EXIST))?;
 
     if target_visibility == VisibilityType::Public {
         let _ = stream_post_addition(connection_map, thought.id).await;

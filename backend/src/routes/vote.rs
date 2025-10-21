@@ -1,6 +1,6 @@
 use crate::ConnectionMapType;
 use crate::auth::request::Auth;
-use crate::entities::prelude::Vote;
+use crate::entities::prelude::{Thought, Vote};
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::socket::vote::{VoteUpdateMessage, stream_like_data};
 use rocket::response::status::BadRequest;
@@ -13,7 +13,7 @@ use sea_orm::{ColumnTrait, Set};
 use sea_orm::{DatabaseConnection, EntityTrait};
 use serde::Serialize;
 
-const RESPONSE_INVALID_VOTE_TARGET: &str = "invalid-vote-target";
+const RESPONSE_THOUGHT_DOES_NOT_EXIST: &str = "thought-does-not-exist";
 
 #[derive(Serialize, Deserialize)]
 #[serde(crate = "rocket::serde")]
@@ -44,6 +44,11 @@ pub async fn vote(
 
     let user_id = auth.user_id;
     use crate::entities::vote as vote_entity;
+
+    let _ = Thought::find_by_id(post_id)
+        .one(&**db)
+        .await
+        .map_err(|_| BadRequest(RESPONSE_THOUGHT_DOES_NOT_EXIST))?;
 
     // not ideal at all
     Vote::delete_by_id((post_id, user_id))
