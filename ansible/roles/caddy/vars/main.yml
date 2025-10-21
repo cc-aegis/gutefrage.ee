@@ -6,4 +6,5 @@ caddy_apt_repo_suites: [any-version]
 caddy_apt_repo_types: [deb]
 caddy_bin: /usr/bin/caddy
 caddy_conf_dir: /etc/caddy
+caddy_cert_dir: /etc/ssl/caddy
 caddy_service_file: /etc/systemd/system/caddy.service

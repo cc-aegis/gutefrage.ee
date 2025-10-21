@@ -17,10 +17,13 @@
 
 - name: Create config directory
   file:
-    path: "{{ caddy_conf_dir }}"
+    path: "{{ item }}"
     state: directory
     owner: "{{ caddy_user }}"
     group: "{{ caddy_user }}"
+  loop:
+    - "{{ caddy_conf_dir }}"
+    - "{{ caddy_cert_dir }}"
 
 - name: Create Caddyfile
   template:
