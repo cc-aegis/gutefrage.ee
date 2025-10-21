@@ -29,7 +29,6 @@ pub struct ThoughtWithVoteCounts {
     pub downvotes: Option<i64>,
 }
 
-#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[get("/thought")]
 pub async fn get_thoughts<'a>(
@@ -113,7 +112,6 @@ mod tests {
     use rocket::{routes, uri};
     use sea_orm::{DatabaseBackend, MockDatabase};
 
-    #[ignore]
     #[async_std::test]
     async fn test_get_thoughts() {
         let all_thoughts = vec![
