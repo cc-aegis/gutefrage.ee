@@ -1,57 +1,35 @@
-- name: Install utility packages
-  apt:
-    name:
-      - git
-      - ufw
+- name: Ensure Docker is installed
+  package:
+    name: docker.io
     state: present
 
-- name: Create system user for MinIO
-  user:
-    name: "{{ minio_user }}"
-    shell: /sbin/nologin
-    system: yes
-    state: present
-
-- name: Download MinIO
-  get_url:
-    url: "{{ minio_download_url }}"
-    dest: "{{ minio_bin_path }}"
-    mode: '750'
-    owner: "{{ minio_user }}"
-    group: "{{ minio_user }}"
-
-- name: Create MinIO data and working directories
-  file:
-    path: "{{ item }}"
-    state: directory
-    owner: "{{ minio_user }}"
-    group: "{{ minio_user }}"
-    recurse: yes
-  loop:
-    - "{{ minio_data_dir }}"
-    - "{{ minio_work_dir }}"
-
-- name: Create MinIO environment file
-  template:
-    src: files/minio.conf
-    dest: "{{ minio_conf_dir }}"
-    owner: "{{ minio_user }}"
-    group: "{{ minio_user }}"
-    mode: '600'
-  notify:
-    - reload minio
-
-- name: Create MinIO systemd service file
-  template:
-    src: files/minio.service
-    dest: "{{ minio_service_file }}"
-    owner: root
-    group: root
-    mode: '644'
-
-- name: Reload systemd and enable MinIO service
-  systemd:
-    daemon_reload: true
-    name: minio.service
-    enabled: true
+- name: Ensure Docker service is running
+  service:
+    name: docker
     state: started
+    enabled: true
+
+- name: Pull MinIO image
+  docker_image:
+    name: quay.io/minio/minio
+    source: pull
+
+- name: Create MinIO directory for mounting
+  file:
+    path: "{{ minio_data_dir }}"
+    state: directory
+
+- name: Run MinIO container
+  docker_container:
+    name: minio
+    image: quay.io/minio/minio
+    state: started
+    restart_policy: "always"
+    volumes:
+      - "{{ minio_data_dir }}:{{ minio_data_dir }}"
+    published_ports:
+      - "{{ MINIO_PORT }}:9000"
+    env:
+      MINIO_ROOT_PASSWORD: "{{ minio_password }}"
+      MINIO_ROOT_USER: "{{ minio_user }}"
+    command: "server {{ minio_data_dir }} --console-address :9001"

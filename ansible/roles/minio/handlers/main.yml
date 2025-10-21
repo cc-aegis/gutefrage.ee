@@ -1,5 +1,0 @@
-- name: reload minio
-  service:
-    name: minio
-    enabled: true
-    state: started

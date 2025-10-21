@@ -1,10 +1,7 @@
-minio_user: minio
-minio_bin_path: /usr/local/bin/minio
 minio_data_dir: /mnt/data
-minio_work_dir: /urs/local/minio
-minio_conf_dir: /etc/default/minio
-minio_service_file: /etc/systemd/system/minio.service
-minio_download_url: https://dl.min.io/server/minio/release/linux-amd64/minio
-minio_root_user: "{{ MINIO_ROOT_USER }}"
-minio_root_password: "{{ MINIO_ROOT_PASSWORD }}"
-minio_endpoint_addr: "{{ MINIO_ENDPOINT}}"
+minio_user: "{{ MINIO_USER }}"
+minio_password: "{{ MINIO_PASSWORD }}"
+minio_port: "{{ MINIO_PORT }}"
+minio_endpoint: "localhost:{{ MINIO_PORT }}"
+minio_bucket_name: "{{ MINIO_BUCKET_NAME }}"
+minio_docker_endpoint: "http://172.17.0.1:{{ MINIO_PORT }}"
