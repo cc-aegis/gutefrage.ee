@@ -9,6 +9,10 @@
       - python3-docker
       - virtualenv
       - python3-setuptools
+    #  - apparmor
+    #  - apparmor-utils
+    #  - apparmor-profiles
+    #  - apparmor-profiles-extra
     state: present
 
 - name: Add GPG key for Docker
