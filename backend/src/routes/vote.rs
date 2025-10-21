@@ -96,7 +96,9 @@ pub async fn vote(
 
 #[cfg(test)]
 mod tests {
+    use crate::entities::sea_orm_active_enums::VoteType;
     use crate::entities::thought;
+    use crate::entities::vote::Model;
     use crate::minio::Minio;
     use crate::routes;
     use crate::routes::vote::VoteBody;
@@ -119,11 +121,29 @@ mod tests {
             vote_type: routes::vote::UpdatedVoteType::Upvote,
         };
         let db = MockDatabase::new(DatabaseBackend::Postgres)
-            .append_query_results([thoughts])
+            .append_query_results([thoughts]) // thought exists
             .append_exec_results([MockExecResult {
+                // delete vote
                 last_insert_id: 1,
                 rows_affected: 1,
-            }]);
+            }])
+            .append_exec_results([MockExecResult {
+                // set vote
+                last_insert_id: 1,
+                rows_affected: 1,
+            }])
+            .append_query_results([vec![Model {
+                // get upvotes
+                post: 1,
+                user: 0,
+                vote_type: VoteType::Upvote,
+            }]])
+            .append_query_results([vec![Model {
+                // get upvotes
+                post: 1,
+                user: 0,
+                vote_type: VoteType::Upvote,
+            }]]); // get downvotes
         let (client, db) = set_up_mock_client(db, Minio::mock(), routes![vote]);
         let response = client
             .patch(uri!(super::vote))
