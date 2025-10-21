@@ -4,6 +4,7 @@ gutefrage.cloud.ut.ee {
     }
 
     handle /api/* {
+        uri strip_prefix /api
         reverse_proxy /api localhost:{{ backend_port }}
     }
 }
