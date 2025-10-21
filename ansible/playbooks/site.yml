@@ -2,9 +2,18 @@
   become: yes
   #vars_files:
    # - /vars/env.yml
+
+  tasks:
+  - name: Update and upgrade apt packages
+    apt:
+      update_cache: yes
+      upgrade: dist
+      cache_valid_time: 3600
+      force_apt_get: true
+
   roles:
     #- caddy
-    - docker
+    #- docker
     #- postgres
     #- minio
     #- application
