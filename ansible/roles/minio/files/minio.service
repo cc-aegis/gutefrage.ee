@@ -13,7 +13,7 @@ Group={{ minio_user }}
 
 EnvironmentFile={{ minio_conf_dir }}
 ExecStartPre=/bin/bash -c "if [ -z \"${MINIO_VOLUMES}\" ]; then echo 'MINIO_VOLUMES not set'; exit 1; fi"
-ExecStart= {{ minio_bin_path }} server ${MINIO_OPTS} ${MINIO_VOLUMES}
+ExecStart= {{ minio_bin_path }} server --address {{ minio_endpoint_addr }} ${MINIO_VOLUMES}
 
 LimitNOFILE=65536
 TimeoutStopSec=infinity
