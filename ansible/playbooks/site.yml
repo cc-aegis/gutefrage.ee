@@ -3,7 +3,7 @@
   #vars_files:
    # - /vars/env.yml
   roles:
-    - caddy
+    #- caddy
     #- docker
     #- postgres
     #- minio
