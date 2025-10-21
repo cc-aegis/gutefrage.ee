@@ -15,6 +15,7 @@ const isLoggedIn = computed(() => {
 
 const nickname = ref<string | null>(null)
 watch(authState, fetchUsername)
+fetchUsername()
 
 function fetchUsername() {
   nickname.value = null
