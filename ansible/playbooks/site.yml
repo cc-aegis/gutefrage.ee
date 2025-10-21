@@ -4,7 +4,7 @@
    # - /vars/env.yml
   roles:
     #- caddy
-    #- docker
+    - docker
     #- postgres
     #- minio
     #- application

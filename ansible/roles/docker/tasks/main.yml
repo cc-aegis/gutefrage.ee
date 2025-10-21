@@ -1,0 +1,35 @@
+- name: Install  required packages
+  apt:
+    update_cache: yes
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - software-properties-common
+      - python3-docker
+      - virtualenv
+      - python3-setuptools
+    state: present
+
+- name: Add GPG key for Docker
+  shell: 'curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc'
+
+- name: Add Docker repository to sources
+  shell: 'echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null'
+
+- name: Install Docker
+  apt:
+    update_cache: yes
+    name:
+      - docker-ce
+    state: present
+
+- name: Enable and start Docker
+  systemd:
+    daemon_reload: true
+    name: docker
+    enabled: true
+    state: started
