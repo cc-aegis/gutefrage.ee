@@ -9,7 +9,7 @@ use rocket::{State, post};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use serde::Deserialize;
 
-const RESPONSE_NICKNAME_ALREADY_EXISTS: &str = "nickname-already-exists";
+const RESPONSE_NICKNAME_ALREADY_TAKEN: &str = "nickname-already-taken";
 
 #[allow(private_interfaces)]
 #[post("/signup", data = "<input>")]
@@ -38,7 +38,7 @@ pub async fn signup(
     let user_id = User::insert(new_user)
         .exec(&**db)
         .await
-        .map_err(|_| BadRequest(RESPONSE_NICKNAME_ALREADY_EXISTS))?
+        .map_err(|_| BadRequest(RESPONSE_NICKNAME_ALREADY_TAKEN))?
         .last_insert_id;
 
     Ok(generate_jwt(user_id))

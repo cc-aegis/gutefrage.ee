@@ -130,7 +130,7 @@
       "title": "Gedanke zu lang",
       "description": "Gedanke darf maximal 480 Zeichen lang sein."
     },
-    "nickname-already-exists": {
+    "nickname-already-taken": {
       "title": "Nutzername ist bereits vergeben",
       "description": "Ein anderer Nutzer verwendet bereits den Namen. Bitte verwende einen anderen."
     },

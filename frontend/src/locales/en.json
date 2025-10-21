@@ -130,8 +130,8 @@
       "title": "Thought too long",
       "description": "Thought must at most be 480 characters long."
     },
-    "nickname-already-exists": {
-      "title": "Nickname already exists",
+    "nickname-already-taken": {
+      "title": "Nickname already taken",
       "description": "Another user already uses that nickname. Please choose a different one."
     },
     "password-does-not-meet-rules": {
