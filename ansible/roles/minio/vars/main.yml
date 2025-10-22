@@ -1,0 +1,7 @@
+minio_data_dir: /mnt/data
+minio_user: "{{ MINIO_USER }}"
+minio_password: "{{ MINIO_PASSWORD }}"
+minio_port: "{{ MINIO_PORT }}"
+minio_endpoint: "localhost:{{ MINIO_PORT }}"
+minio_bucket_name: "{{ MINIO_BUCKET_NAME }}"
+minio_docker_endpoint: "http://172.17.0.1:{{ MINIO_PORT }}"

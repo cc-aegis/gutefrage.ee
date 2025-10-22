@@ -1,0 +1,17 @@
+- hosts: vm
+  become: yes
+
+  tasks:
+  - name: Update and upgrade apt packages
+    apt:
+      update_cache: yes
+      upgrade: dist
+      cache_valid_time: 3600
+      force_apt_get: true
+
+  roles:
+    - caddy
+    #- docker
+    - postgres
+    - minio
+    - application

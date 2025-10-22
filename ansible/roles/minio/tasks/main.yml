@@ -1,0 +1,35 @@
+- name: Ensure Docker is installed
+  package:
+    name: docker.io
+    state: present
+
+- name: Ensure Docker service is running
+  service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Pull MinIO image
+  docker_image:
+    name: quay.io/minio/minio
+    source: pull
+
+- name: Create MinIO directory for mounting
+  file:
+    path: "{{ minio_data_dir }}"
+    state: directory
+
+- name: Run MinIO container
+  docker_container:
+    name: minio
+    image: quay.io/minio/minio
+    state: started
+    restart_policy: "always"
+    volumes:
+      - "{{ minio_data_dir }}:{{ minio_data_dir }}"
+    published_ports:
+      - "{{ MINIO_PORT }}:9000"
+    env:
+      MINIO_ROOT_PASSWORD: "{{ minio_password }}"
+      MINIO_ROOT_USER: "{{ minio_user }}"
+    command: "server {{ minio_data_dir }} --console-address :9001"

@@ -1,9 +1,9 @@
 stages:
   - dependencies
   - analyse
+  - test
   - build
   - docker-build
-  - test
   - deploy
 
 frontend-dependency:
@@ -187,9 +187,9 @@ frontend-docker-build:
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
-        - backend/**/*
+        - frontend/**/*
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
@@ -197,12 +197,8 @@ backend-build:
   image: rust:latest
   stage: build
   needs:
-    - job: backend-format
-    - job: backend-lint
-    - job: backend-migration-format
-      optional: true
-    - job: backend-migration-lint
-      optional: true
+    - job: backend-test
+    - job: backend-test-coverage
   script:
     - cd backend
     - cargo build
@@ -224,12 +220,8 @@ backend-docker-build:
     STORAGE_DRIVER: vfs
     BUILDAH_FORMAT: docker
   needs:
-    - job: backend-format
-    - job: backend-lint
-    - job: backend-migration-format
-      optional: true
-    - job: backend-migration-lint
-      optional: true
+    - job: backend-test
+    - job: backend-test-coverage
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
@@ -239,7 +231,7 @@ backend-docker-build:
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - backend/**/*
     - if: '$CI_PIPELINE_SOURCE == "web"'
@@ -249,7 +241,12 @@ backend-test:
   image: rust:latest
   stage: test
   needs:
-    - job: backend-build
+    - job: backend-format
+    - job: backend-lint
+    - job: backend-migration-format
+      optional: true
+    - job: backend-migration-lint
+      optional: true
   script:
     - cd backend
     - cargo test
@@ -264,7 +261,12 @@ backend-test-coverage:
   image: rust:latest
   stage: test
   needs:
-    - job: backend-build
+    - job: backend-format
+    - job: backend-lint
+    - job: backend-migration-format
+      optional: true
+    - job: backend-migration-lint
+      optional: true
   script:
     - cd backend
     - cargo install cargo-tarpaulin
@@ -279,7 +281,7 @@ backend-test-coverage:
 
 deploy:
   stage: deploy
-  dependencies:
+  needs:
     - backend-build
     - frontend-build
   environment: production
