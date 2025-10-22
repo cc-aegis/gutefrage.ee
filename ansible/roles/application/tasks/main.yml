@@ -11,9 +11,9 @@
 
 - name: Login to Gitlab registry
   docker_login:
-    registry_url: "{{ GITLAB_REGISTRY }}"
-    username: "{{ REGISTRY_USER }}"
-    password: "{{ REGISTRY_PASSWORD }}"
+    registry_url: "{{ gitlab_registry }}"
+    username: "{{ registry_user }}"
+    password: "{{ registry_password }}"
     state: present
 
 - name: Pull application images

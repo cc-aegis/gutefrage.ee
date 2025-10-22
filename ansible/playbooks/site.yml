@@ -1,7 +1,5 @@
 - hosts: vm
   become: yes
-  #vars_files:
-   # - /vars/env.yml
 
   tasks:
   - name: Update and upgrade apt packages
