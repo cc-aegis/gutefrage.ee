@@ -7,7 +7,6 @@ use rocket_ws;
 
 use crate::ConnectionMapType;
 
-#[cfg(not(tarpaulin_include))]
 #[get("/stream")]
 pub async fn stream<'a>(
     ws: rocket_ws::WebSocket,

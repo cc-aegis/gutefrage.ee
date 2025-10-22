@@ -11,7 +11,6 @@ use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryOrder};
 use sea_orm::{Iterable, QuerySelect};
 use sea_orm::{QueryFilter, RelationTrait};
 
-#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[get("/thought/<id>")]
 pub async fn get_thought_by_id<'a>(
