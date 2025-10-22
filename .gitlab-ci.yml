@@ -1,4 +1,5 @@
 stages:
+  - security
   - dependencies
   - analyse
   - test
@@ -8,6 +9,17 @@ stages:
 
 include:
   - template: Security/Secret-Detection.gitlab-ci.yml
+
+secret_detection:
+  stage: security
+  allow_failure: false
+  script:
+    - /analyzer run
+    - |
+      if [ -f gl-secret-detection-report.json ] && [ "$(jq '.vulnerabilities | length' gl-secret-detection-report.json)" -gt 0 ]; then
+      echo "❌ Secrets detected! Failing job."
+      exit 1
+      fi
 
 frontend-dependency:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
