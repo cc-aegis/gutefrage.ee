@@ -4,8 +4,8 @@ backend_image: backend:latest
 frontend_image: frontend:latest
 registry_user: "{{ REGISTRY_USER }}"
 registry_password: "{{ REGISTRY_PASSWORD }}"
-postgres_docker_host: "{{ POSTGRES_DOCKER_HOST }}"
-backend_port: "{{ BACKEND_PORT }}"
-frontend_port: "{{ FRONTEND_PORT }}"
+postgres_docker_host: 172.17.0.1
+backend_port: 8000
+frontend_port: 69
 backend_url: "http://gutefrage.cloud.ut.ee/api"
 frontend_url: "http://gutefrage.cloud.ut.ee"

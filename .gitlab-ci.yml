@@ -10,7 +10,7 @@ include:
   - template: Security/Secret-Detection.gitlab-ci.yml
 
 frontend-dependency:
-  image: node:24
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
   stage: dependencies
   script:
     - cd frontend
@@ -35,7 +35,7 @@ frontend-dependency:
       when: manual
 
 frontend-format:
-  image: node:24
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
   stage: analyse
   needs:
     - job: frontend-dependency
@@ -59,7 +59,7 @@ frontend-format:
       when: manual
 
 frontend-lint:
-  image: node:24
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
   stage: analyse
   needs:
     - job: frontend-dependency
@@ -83,7 +83,7 @@ frontend-lint:
       when: manual
 
 backend-format:
-  image: rust:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
   stage: analyse
   needs: []
   script:
@@ -98,7 +98,7 @@ backend-format:
       when: manual
 
 backend-migration-format:
-  image: rust:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
   stage: analyse
   needs: []
   script:
@@ -113,7 +113,7 @@ backend-migration-format:
       when: manual
 
 backend-lint:
-  image: rust:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
   stage: analyse
   needs: []
   script:
@@ -128,7 +128,7 @@ backend-lint:
       when: manual
 
 backend-migration-lint:
-  image: rust:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
   stage: analyse
   needs: []
   script:
@@ -143,7 +143,7 @@ backend-migration-lint:
       when: manual
 
 frontend-build:
-  image: node:24
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
   stage: build
   needs:
     - job: frontend-dependency
@@ -173,7 +173,7 @@ frontend-build:
       when: manual
 
 frontend-docker-build:
-  image: quay.io/buildah/stable:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
   stage: docker-build
   variables:
     STORAGE_DRIVER: vfs
@@ -182,10 +182,11 @@ frontend-docker-build:
     - job: frontend-format
     - job: frontend-lint
   before_script:
+    - export BACKEND_URL=$(echo -n "$BACKEND_URL" | base64 -d)
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd frontend
-    - buildah build -t $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA .
+    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA .
     - buildah push $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/frontend
   after_script:
     - buildah logout $CI_REGISTRY
@@ -195,9 +196,8 @@ frontend-docker-build:
         - frontend/**/*
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
-
 backend-build:
-  image: rust:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
   stage: build
   needs:
     - job: backend-test
@@ -217,7 +217,7 @@ backend-build:
       when: manual
 
 backend-docker-build:
-  image: quay.io/buildah/stable:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
   stage: docker-build
   variables:
     STORAGE_DRIVER: vfs
@@ -241,7 +241,7 @@ backend-docker-build:
       when: manual
 
 backend-test:
-  image: rust:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
   stage: test
   needs:
     - job: backend-format
@@ -261,7 +261,7 @@ backend-test:
       when: manual
 
 backend-test-coverage:
-  image: rust:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
   stage: test
   needs:
     - job: backend-format
@@ -283,6 +283,7 @@ backend-test-coverage:
       when: manual
 
 deploy:
+  image: quay.io/lib/python
   stage: deploy
   needs:
     - job: backend-docker-build
@@ -290,6 +291,22 @@ deploy:
     - job: frontend-docker-build
       optional: true
   environment: production
+  before_script:
+    - mkdir -p ~/.ssh
+    - chmod -R 600 ~/.ssh
+    - echo "$VM_PRIVATE_KEY" | base64 --decode > ~/.ssh/id_ed25519
+    - chmod 400 ~/.ssh/id_ed25519
+    - pip install ansible-core
+    - pip install ansible
+    - pip install docker
   script:
-    - echo "Deploying application..."
-    - echo "Application successfully deployed."
+    - cd ansible
+    - chmod 700 .
+    - ansible-playbook -i inventory/hosts playbooks/site.yml --extra-vars "PG_USER=$PG_USER PG_PASSWORD=$PG_PASSWORD PG_DB=$PG_DB MINIO_USER=$MINIO_USER MINIO_PASSWORD=$MINIO_PASSWORD MINIO_BUCKET_NAME=$MINIO_BUCKET GITLAB_REGISTRY=$CI_REGISTRY GITLAB_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE REGISTRY_USER=$CI_REGISTRY_USER REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD JWT_SECRET=$JWT_SECRET"
+  after_script:
+    - rm -rf ~/.ssh
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual

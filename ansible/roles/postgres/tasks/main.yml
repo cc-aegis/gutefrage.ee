@@ -9,10 +9,17 @@
     state: started
     enabled: true
 
+- name: Login to Gitlab registry
+  docker_login:
+    registry_url: "{{ gitlab_registry }}"
+    username: "{{ registry_user }}"
+    password: "{{ registry_password }}"
+    state: present
+
 - name: Pull Postgres image
   docker_image:
-    name: postgres
-    tag: alpine
+    name: "{{ gitlab_registry_image }}/postgres"
+    tag: latest
     source: pull
 
 - name: Create Postgres directory for mounting
@@ -23,13 +30,13 @@
 - name: Run Postgres container
   docker_container:
     name: postgres
-    image: postgres:alpine
+    image: "{{ gitlab_registry_image }}/postgres"
     state: started
     restart_policy: "always"
     volumes:
       - "{{ postgres_data_dir }}:/var/lib/postgresql"
     published_ports:
-      - "{{ PG_PORT}}:5432"
+      - "{{ postgres_port }}:5432"
     env:
       POSTGRES_PASSWORD: "{{ postgres_password }}"
       POSTGRES_USER: "{{ postgres_user }}"

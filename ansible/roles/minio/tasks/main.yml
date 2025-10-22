@@ -9,9 +9,16 @@
     state: started
     enabled: true
 
+- name: Login to Gitlab registry
+  docker_login:
+    registry_url: "{{ gitlab_registry }}"
+    username: "{{ registry_user }}"
+    password: "{{ registry_password }}"
+    state: present
+
 - name: Pull MinIO image
   docker_image:
-    name: quay.io/minio/minio
+    name: "{{ gitlab_registry_image }}/minio"
     source: pull
 
 - name: Create MinIO directory for mounting
@@ -22,13 +29,13 @@
 - name: Run MinIO container
   docker_container:
     name: minio
-    image: quay.io/minio/minio
+    image: "{{ gitlab_registry_image }}/minio"
     state: started
     restart_policy: "always"
     volumes:
       - "{{ minio_data_dir }}:{{ minio_data_dir }}"
     published_ports:
-      - "{{ MINIO_PORT }}:9000"
+      - "{{ minio_port }}:9000"
     env:
       MINIO_ROOT_PASSWORD: "{{ minio_password }}"
       MINIO_ROOT_USER: "{{ minio_user }}"

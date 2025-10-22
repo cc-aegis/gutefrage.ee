@@ -1,4 +1,4 @@
-FROM rust:alpine AS dependencies
+FROM registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:alpine AS dependencies
 
 RUN apk add openssl-dev openssl-libs-static musl-dev
 
@@ -20,7 +20,7 @@ COPY ./migration/src ./migration/src
 RUN touch -am ./src/main.rs && touch -am ./migration/src/*.rs
 RUN cargo build --release
 
-FROM rust:alpine AS production
+FROM registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:alpine AS production
 
 COPY --from=builder /usr/app/target/release/backend .
 ENV ROCKET_ADDRESS=0.0.0.0

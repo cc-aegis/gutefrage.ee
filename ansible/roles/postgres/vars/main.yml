@@ -1,7 +1,11 @@
+gitlab_registry: "{{ GITLAB_REGISTRY }}"
+gitlab_registry_image: "{{ GITLAB_REGISTRY_IMAGE }}"
+registry_user: "{{ REGISTRY_USER }}"
+registry_password: "{{ REGISTRY_PASSWORD }}"
 postgres_user: "{{ PG_USER }}"
 postgres_password: "{{ PG_PASSWORD }}"
 postgres_db: "{{ PG_DB }}"
-postgres_port: "{{ PG_PORT }}"
+postgres_port: 5432
 postgres_data_dir: /var/lib/postgresql
 postgres_url_short: "postgres://{{ postgres_user }}:{{ postgres_password }}@172.17.0.1:{{ postgres_port }}/"
 postgres_url: "{{ postgres_url_short }}{{ postgres_db }}"
