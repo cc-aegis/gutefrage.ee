@@ -150,6 +150,10 @@
       "title": "Incorrect password",
       "description": "Entered password is incorrect. Please input the correct one."
     },
+    "invalid-nickname": {
+      "title": "Invalid nickname",
+      "description": "Entered nickname cannot be used. Please try something else."
+    },
     "user-does-not-exist": {
       "title": "User does not exist",
       "description": "User with entered username does not exist. Please input a correct one."
