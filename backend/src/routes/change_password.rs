@@ -1,4 +1,6 @@
-use crate::auth::crypto::{gen_u128_identifier, hash_password, verify_password_rules};
+#[cfg(not(test))]
+use crate::auth::crypto::gen_u128_identifier;
+use crate::auth::crypto::{hash_password, verify_password_rules};
 use crate::auth::request::Auth;
 use crate::entities::prelude::User;
 use rocket::response::status::BadRequest;
@@ -9,6 +11,11 @@ use serde::{Deserialize, Serialize};
 
 const RESPONSE_INCORRECT_PASSWORD: &str = "incorrect-password";
 const RESPONSE_MISSING_PASSWORD: &str = "missing-password";
+
+#[cfg(test)]
+pub fn gen_u128_identifier() -> String {
+    String::from("1234567890abcdef1234567890abcdef")
+}
 
 #[allow(private_interfaces)]
 #[post("/change-password", data = "<input>")]
@@ -58,24 +65,25 @@ struct PasswordChangeRequest {
 
 #[cfg(test)]
 mod tests {
-    use crate::auth::crypto::hash_password;
+    use crate::auth::crypto::{gen_u128_identifier, hash_password};
     use crate::entities::user;
     use crate::minio::Minio;
     use crate::routes::change_password::{PasswordChangeRequest, change_password};
     use crate::setup::set_up_mock_client;
     use rocket::serde::json::serde_json;
     use rocket::{routes, uri};
-    use sea_orm::Value::BigUnsigned;
+    use sea_orm::Value::{BigUnsigned, String as VString};
     use sea_orm::{DatabaseBackend, MockDatabase, MockExecResult, Transaction};
 
     #[test]
     fn test_change_password() {
+        let salt = gen_u128_identifier();
         let db = MockDatabase::new(DatabaseBackend::Postgres)
             .append_query_results([vec![user::Model {
                 id: 0,
                 nickname: String::from("Hans Werner"),
-                password_hash: hash_password("b4dpassw@rd", "0b00b1e5"),
-                salt: String::from("0b00bie5"),
+                password_hash: hash_password("b4dpassw@rd", &salt),
+                salt,
             }]])
             .append_exec_results([MockExecResult {
                 last_insert_id: 42,
@@ -95,11 +103,27 @@ mod tests {
 
         assert_eq!(
             db.into_transaction_log(),
-            [Transaction::from_sql_and_values(
-                DatabaseBackend::Postgres,
-                "SELECT \"user\".\"id\", \"user\".\"nickname\", \"user\".\"password_hash\", \"user\".\"salt\" FROM \"user\" WHERE \"user\".\"id\" = $1 LIMIT $2",
-                [0.into(), BigUnsigned(Some(1))],
-            )]
+            [
+                Transaction::from_sql_and_values(
+                    DatabaseBackend::Postgres,
+                    "SELECT \"user\".\"id\", \"user\".\"nickname\", \"user\".\"password_hash\", \"user\".\"salt\" FROM \"user\" WHERE \"user\".\"id\" = $1 LIMIT $2",
+                    [0.into(), BigUnsigned(Some(1))],
+                ),
+                Transaction::from_sql_and_values(
+                    DatabaseBackend::Postgres,
+                    "UPDATE \"user\" SET \"password_hash\" = $1, \"salt\" = $2 WHERE \"user\".\"id\" = $3 RETURNING \"id\", \"nickname\", \"password_hash\", \"salt\"",
+                    [
+                        VString(Some(Box::new(hash_password(
+                            "342C]lC8DVzscI&-",
+                            "1234567890abcdef1234567890abcdef"
+                        )))),
+                        VString(Some(Box::new(
+                            "1234567890abcdef1234567890abcdef".to_string()
+                        ))),
+                        0.into()
+                    ]
+                )
+            ]
         );
     }
 }
