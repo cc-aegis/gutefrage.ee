@@ -13,7 +13,7 @@ const RESPONSE_INCORRECT_PASSWORD: &str = "incorrect-password";
 const RESPONSE_MISSING_PASSWORD: &str = "missing-password";
 
 #[cfg(test)]
-pub fn gen_u128_identifier() -> String {
+fn gen_u128_identifier() -> String {
     String::from("1234567890abcdef1234567890abcdef")
 }
 
