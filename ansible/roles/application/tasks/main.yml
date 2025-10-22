@@ -55,4 +55,4 @@
     published_ports:
       - "{{ frontend_port }}:80"
     env:
-      VITE_BACKEND_URL: "{{ frontend_url }}"
+      VITE_BACKEND_URL: "{{ backend_url }}"
