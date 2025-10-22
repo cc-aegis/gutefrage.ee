@@ -15,7 +15,7 @@ secret_detection:
   allow_failure: false
   script:
     - /analyzer run
-    - apt install jq
+    - apk add --no-cache jq
     - |
       if [ -f gl-secret-detection-report.json ] && [ "$(jq '.vulnerabilities | length' gl-secret-detection-report.json)" -gt 0 ]; then
       echo "Secrets detected! Failing job."
