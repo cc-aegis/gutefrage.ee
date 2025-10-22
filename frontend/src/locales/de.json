@@ -150,6 +150,10 @@
       "title": "Falsches Passwort",
       "description": "Eingegebenes Passwort ist inkorrekt. Bitte gebe das richtige ein."
     },
+    "invalid-nickname": {
+      "title": "Unerlaubter Nutzername",
+      "description": "Der eingegebene Nutzername kann nicht verwendet werden. Bitte verwende einen anderen."
+    },
     "user-does-not-exist": {
       "title": "Nutzer existiert nicht",
       "description": "Nutzer mit eingegebenem Namen existiert nicht. Bitte überprüfe deine Eingabe."

@@ -8,6 +8,8 @@ use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
 use rocket::{State, post};
+use sanitize_html::rules::Rules;
+use sanitize_html::sanitize_str;
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use std::ops::RangeInclusive;
 
@@ -66,12 +68,16 @@ pub async fn post_thought(
 
     let user_id = auth.user_id;
 
+    let title = sanitize_str(&Rules::default(), &title).unwrap();
+
     let title = validate_str_length(
         &title,
         ACCEPTED_TITLE_LENGTH,
         BadRequest(RESPONSE_TITLE_TOO_SHORT),
         BadRequest(RESPONSE_TITLE_TOO_LONG),
     )?;
+
+    let content = sanitize_str(&Rules::default(), &content).unwrap();
 
     let content = validate_str_length(
         &content,
