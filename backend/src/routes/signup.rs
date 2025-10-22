@@ -25,8 +25,7 @@ pub async fn signup(
 
     let nickname = nickname.trim().to_string();
 
-    let sanitized = sanitize_str(&Rules::default(), &nickname)
-        .unwrap();
+    let sanitized = sanitize_str(&Rules::default(), &nickname).unwrap();
 
     if sanitized != nickname {
         return Err(BadRequest(RESPONSE_INVALID_NICKNAME));
