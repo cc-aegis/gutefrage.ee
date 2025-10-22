@@ -10,6 +10,8 @@ use rocket::serde::json::Json;
 use rocket::{State, post};
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use std::ops::RangeInclusive;
+use sanitize_html::rules::Rules;
+use sanitize_html::sanitize_str;
 
 const ACCEPTED_TITLE_LENGTH: RangeInclusive<usize> = 1..=80;
 const ACCEPTED_THOUGHT_LENGTH_WITHOUT_ATTACHMENTS: RangeInclusive<usize> = 1..=480;
@@ -66,12 +68,18 @@ pub async fn post_thought(
 
     let user_id = auth.user_id;
 
+    let title = sanitize_str(&Rules::default(), &title)
+        .unwrap();
+
     let title = validate_str_length(
         &title,
         ACCEPTED_TITLE_LENGTH,
         BadRequest(RESPONSE_TITLE_TOO_SHORT),
         BadRequest(RESPONSE_TITLE_TOO_LONG),
     )?;
+
+    let content = sanitize_str(&Rules::default(), &content)
+        .unwrap();
 
     let content = validate_str_length(
         &content,
