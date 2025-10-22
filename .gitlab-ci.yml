@@ -282,8 +282,10 @@ backend-test-coverage:
 deploy:
   stage: deploy
   needs:
-    - backend-build
-    - frontend-build
+    - job: backend-docker-build
+      optional: true
+    - job: frontend-docker-build
+      optional: true
   environment: production
   script:
     - echo "Deploying application..."
