@@ -6,6 +6,9 @@ stages:
   - docker-build
   - deploy
 
+include:
+  - template: Security/Secret-Detection.gitlab-ci.yml
+
 frontend-dependency:
   image: node:24
   stage: dependencies
