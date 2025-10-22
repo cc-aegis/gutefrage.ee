@@ -25,11 +25,11 @@ pub(crate) enum AuthenticationError {
     Invalid,
 }
 
-#[cfg(not(tarpaulin_include))] // integration
 #[rocket::async_trait]
 impl<'r> FromRequest<'r> for Auth {
     type Error = AuthenticationError;
     #[cfg(not(test))]
+    #[cfg(not(tarpaulin_include))]
     async fn from_request(request: &'r rocket::Request<'_>) -> Outcome<Self, Self::Error> {
         match request.headers().get_one(AUTHORIZATION) {
             None => Outcome::Error((Status::Unauthorized, AuthenticationError::Missing)),
