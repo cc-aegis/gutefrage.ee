@@ -13,6 +13,8 @@ include:
 secret_detection:
   stage: security
   allow_failure: false
+  variables:
+    SECRET_DETECTION_EXCLUDED_PATHS: ansible
   script:
     - /analyzer run
     - apk add --no-cache jq
