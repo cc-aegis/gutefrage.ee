@@ -14,7 +14,6 @@ use serde::Deserialize;
 const RESPONSE_NICKNAME_ALREADY_TAKEN: &str = "nickname-already-taken";
 const RESPONSE_INVALID_NICKNAME: &str = "invalid-nickname";
 
-#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[post("/signup", data = "<input>")]
 pub async fn signup(
