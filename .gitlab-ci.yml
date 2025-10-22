@@ -15,7 +15,8 @@ frontend-dependency:
   script:
     - cd frontend
     - npm ci
-    - echo $"IMPORTANT_ENV_VAR"
+    - echo ${IMPORTANT_ENV_VAR}
+    -
   cache:
     key:
       files:
