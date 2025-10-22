@@ -7,4 +7,8 @@ gutefrage.cloud.ut.ee {
         uri strip_prefix /api
         reverse_proxy /api localhost:{{ backend_port }}
     }
+
+}
+cdn.devops.timoschwarzbach.de {
+    reverse_proxy localhost:{{ minio_port }}
 }

@@ -1,7 +1,11 @@
+gitlab_registry: "{{ GITLAB_REGISTRY }}"
+gitlab_registry_image: "{{ GITLAB_REGISTRY_IMAGE }}"
+registry_user: "{{ REGISTRY_USER }}"
+registry_password: "{{ REGISTRY_PASSWORD }}"
 minio_data_dir: /mnt/data
 minio_user: "{{ MINIO_USER }}"
 minio_password: "{{ MINIO_PASSWORD }}"
-minio_port: "{{ MINIO_PORT }}"
+minio_port: 9000
 minio_endpoint: "localhost:{{ MINIO_PORT }}"
 minio_bucket_name: "{{ MINIO_BUCKET_NAME }}"
-minio_docker_endpoint: "http://172.17.0.1:{{ MINIO_PORT }}"
+minio_docker_endpoint: "https://cdn.devops.timoschwarzbach.de/"
