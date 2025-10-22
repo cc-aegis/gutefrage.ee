@@ -28,7 +28,6 @@ frontend-dependency:
   script:
     - cd frontend
     - npm ci
-    - cat .env
   cache:
     key:
       files:
