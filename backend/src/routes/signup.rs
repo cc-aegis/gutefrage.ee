@@ -6,10 +6,13 @@ use crate::entities::user;
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::{State, post};
+use sanitize_html::rules::Rules;
+use sanitize_html::sanitize_str;
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
 use serde::Deserialize;
 
 const RESPONSE_NICKNAME_ALREADY_TAKEN: &str = "nickname-already-taken";
+const RESPONSE_INVALID_NICKNAME: &str = "invalid-nickname";
 
 #[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
@@ -21,6 +24,13 @@ pub async fn signup(
     let SignupBody { nickname, password } = input.into_inner();
 
     let nickname = nickname.trim().to_string();
+
+    let sanitized = sanitize_str(&Rules::default(), &nickname)
+        .unwrap();
+
+    if sanitized != nickname {
+        return Err(BadRequest(RESPONSE_INVALID_NICKNAME));
+    }
 
     verify_nickname_rules(&nickname)?;
     verify_password_rules(&password)?;
