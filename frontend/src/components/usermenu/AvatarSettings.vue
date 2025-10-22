@@ -49,6 +49,7 @@ function changePassword() {
 function logout() {
   removeLoginToken()
   router.push('/')
+  window.location.reload()
 }
 
 const open = ref(false)
