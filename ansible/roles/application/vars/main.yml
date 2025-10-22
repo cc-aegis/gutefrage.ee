@@ -9,3 +9,4 @@ backend_port: 8000
 frontend_port: 69
 backend_url: "https://gutefrage.cloud.ut.ee/api"
 frontend_url: "https://gutefrage.cloud.ut.ee"
+jwt_secret: "{{ JWT_SECRET }}"
