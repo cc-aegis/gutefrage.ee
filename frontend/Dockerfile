@@ -16,7 +16,7 @@ RUN npm run build
 FROM registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/nginx:stable-alpine AS production
 
 COPY --from=builder /usr/app/dist /usr/share/nginx/html
-COPY --from=build-stage /usr/app/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /usr/app/nginx/default.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 
