@@ -25,7 +25,7 @@
     password: "{{ registry_password }}"
     state: present
 
-- name: Delete latest Docker image on registry
+- name: Delete latest Docker image on Host
   docker_image:
     name: "{{ item }}"
     state: absent
@@ -34,7 +34,7 @@
     - "{{ gitlab_registry_image }}/{{ backend_image }}"
     - "{{ gitlab_registry_image }}/{{ frontend_image }}"
 
-- name: Pull application images
+- name: Pull new application images
   docker_image:
     name: "{{ item }}"
     source: pull
