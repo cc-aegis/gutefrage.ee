@@ -10,5 +10,7 @@ gutefrage.cloud.ut.ee {
 
 }
 cdn.devops.timoschwarzbach.de {
-    reverse_proxy localhost:{{ minio_port }}
+    reverse_proxy localhost:{{ minio_port }} {
+        header_up -Authorization
+    }
 }
