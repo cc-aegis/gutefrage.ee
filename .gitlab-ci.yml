@@ -315,12 +315,12 @@ deploy:
     - pip install ansible
     - pip install docker
     - export PG_USER=$(echo -n "$PG_USER" | base64 -d)
-    - export PG_PASSWORD=$(echo -n "$PG_PG_PASSWORD" | base64 -d)
+    - export PG_PASSWORD=$(echo -n "$PG_PASSWORD" | base64 -d)
     - export PG_DB=$(echo -n "$PG_DB" | base64 -d)
     - export MINIO_USER=$(echo -n "$MINIO_USER" | base64 -d)
     - export MINIO_PASSWORD=$(echo -n "$MINIO_PASSWORD" | base64 -d)
     - export MINIO_BUCKET=$(echo -n "$MINIO_BUCKET" | base64 -d)
-    - export JWT_SECRET=$(echo -n "$PG_SECRET" | base64 -d)
+    - export JWT_SECRET=$(echo -n "$JWT_SECRET" | base64 -d)
   script:
     - cd ansible
     - chmod 700 .
