@@ -8,4 +8,4 @@ minio_password: "{{ MINIO_PASSWORD }}"
 minio_port: 9000
 minio_endpoint: "localhost:{{ MINIO_PORT }}"
 minio_bucket_name: "{{ MINIO_BUCKET_NAME }}"
-minio_docker_endpoint: "https://cdn.devops.timoschwarzbach.de/"
+minio_docker_endpoint: "https://cdn.devops.timoschwarzbach.de"
