@@ -43,6 +43,7 @@ async function uploadMedia() {
           .put(presigned.url, file, {
             headers: {
               'Content-Type': file.type,
+              Authorization: '', // do not send auth to minio
             },
           })
           .then(() => resolve(presigned.id))
