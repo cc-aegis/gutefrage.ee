@@ -49,7 +49,10 @@ export const addPostById = (id: number) => {
     // when a previous version of the now created post already exists then remove it
     // this is a precaution for when editing posts would be allowed
     // eventhough this is currently not the case
-    state.addedPosts.splice(state.addedPosts.findIndex((e) => e.id == id))
+    state.addedPosts.splice(
+      state.addedPosts.findIndex((e) => e.id == id),
+      1,
+    )
   }
   http
     .get(`/thought/${id}`)
