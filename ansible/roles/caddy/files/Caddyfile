@@ -10,7 +10,9 @@ gutefrage.cloud.ut.ee {
 
 }
 cdn.devops.timoschwarzbach.de {
-    reverse_proxy localhost:{{ minio_port }} {
+    @browser header_regexp User-Agent "Mozilla|Chrome|Safari|Firefox|Edge"
+    reverse_proxy @browser localhost:{{ minio_port }} {
         header_up -Authorization
     }
+    reverse_proxy localhost:{{ minio_port }}
 }
