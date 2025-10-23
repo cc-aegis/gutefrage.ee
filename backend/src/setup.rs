@@ -105,7 +105,6 @@ pub async fn set_up_storage() -> Minio {
     Minio::from(client, bucket, endpoint)
 }
 
-#[cfg(not(tarpaulin_include))]
 #[cfg(test)]
 pub fn set_up_mock_client(
     db: MockDatabase,

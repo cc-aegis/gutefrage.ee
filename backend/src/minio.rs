@@ -25,7 +25,6 @@ impl Minio {
         }
     }
 
-    #[cfg(not(tarpaulin_include))]
     #[cfg(test)]
     pub fn mock() -> Self {
         Minio {

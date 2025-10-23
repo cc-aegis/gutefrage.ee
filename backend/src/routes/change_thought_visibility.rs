@@ -28,7 +28,6 @@ enum VisibilityType {
     Public,
 }
 
-#[cfg(not(tarpaulin_include))]
 #[allow(private_interfaces)]
 #[patch("/change_thought_visibility", data = "<input>")]
 pub async fn change_thought_visibility(
@@ -67,4 +66,57 @@ pub async fn change_thought_visibility(
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::minio::Minio;
+    use crate::setup::set_up_mock_client;
+    use migration::Value::BigUnsigned;
+    use rocket::serde::json::serde_json;
+    use rocket::{routes, uri};
+    use sea_orm::{DatabaseBackend, MockDatabase, MockExecResult, Transaction};
+
+    #[test]
+    fn test_change_thought_visibility() {
+        let db = MockDatabase::new(DatabaseBackend::Postgres)
+            .append_query_results([vec![thought::Model {
+                id: 0,
+                is_private: false,
+                ..Default::default()
+            }]])
+            .append_exec_results([MockExecResult {
+                last_insert_id: 0,
+                rows_affected: 1,
+            }]);
+        let (client, db) =
+            set_up_mock_client(db, Minio::mock(), routes![change_thought_visibility]);
+        let response = client
+            .patch(uri!(change_thought_visibility))
+            .body(
+                serde_json::to_string(&VisibilityBody {
+                    post_id: 0,
+                    target_visibility: VisibilityType::Private,
+                })
+                .unwrap(),
+            )
+            .dispatch();
+
+        assert_eq!(
+            db.into_transaction_log(),
+            [
+                Transaction::from_sql_and_values(
+                    DatabaseBackend::Postgres,
+                    "SELECT \"thought\".\"id\", \"thought\".\"content\", \"thought\".\"created_at\", \"thought\".\"title\", \"thought\".\"media_ids\", \"thought\".\"user_id\", \"thought\".\"is_anonymous\", \"thought\".\"is_private\" FROM \"thought\" WHERE \"thought\".\"id\" = $1 AND \"thought\".\"user_id\" = $2 GROUP BY \"thought\".\"id\" LIMIT $3",
+                    [0.into(), 0.into(), BigUnsigned(Some(1))],
+                ),
+                Transaction::from_sql_and_values(
+                    DatabaseBackend::Postgres,
+                    "UPDATE \"thought\" SET \"is_private\" = $1 WHERE \"thought\".\"id\" = $2 RETURNING \"id\", \"content\", \"created_at\", \"title\", \"media_ids\", \"user_id\", \"is_anonymous\", \"is_private\"",
+                    [true.into(), 0.into()]
+                )
+            ]
+        );
+    }
 }
