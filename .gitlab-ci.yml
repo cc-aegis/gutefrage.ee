@@ -3,7 +3,6 @@ stages:
   - dependencies
   - analyse
   - test
-  - build
   - docker-build
   - deploy
 
@@ -157,36 +156,6 @@ backend-migration-lint:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
-frontend-build:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
-  stage: build
-  needs:
-    - job: frontend-dependency
-      artifacts: true
-    - job: frontend-format
-    - job: frontend-lint
-  script:
-    - cd frontend
-    - npm run build
-  artifacts:
-    paths:
-      - frontend/dist/
-    expire_in: 7 days
-  cache:
-    key:
-      files:
-        - frontend/package-lock.json
-    paths:
-      - frontend/node_modules/
-      - frontend/.npm
-    policy: pull
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-      changes:
-        - frontend/**/*
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-      when: manual
-
 frontend-docker-build:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
   stage: docker-build
@@ -209,25 +178,6 @@ frontend-docker-build:
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - frontend/**/*
-    - if: '$CI_PIPELINE_SOURCE == "web"'
-      when: manual
-backend-build:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
-  stage: build
-  needs:
-    - job: backend-test
-    - job: backend-test-coverage
-  script:
-    - cd backend
-    - cargo build
-  artifacts:
-    paths:
-      - backend/target/
-    expire_in: 7 days
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-      changes:
-        - backend/**/*
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
