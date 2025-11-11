@@ -171,8 +171,8 @@ frontend-docker-build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd frontend
-    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $IMAGE-TAG.
-    - buildah push $IMAGE-TAG $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $IMAGE_TAG.
+    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
