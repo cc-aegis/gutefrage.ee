@@ -248,7 +248,7 @@ backend-test-coverage:
       when: manual
 
 deploy:
-  image: quay.io/lib/python
+  image: bitnami/kubectl:latest
   stage: deploy
   needs:
     - job: backend-docker-build
@@ -256,27 +256,8 @@ deploy:
     - job: frontend-docker-build
       optional: true
   environment: production
-  before_script:
-    - mkdir -p ~/.ssh
-    - chmod -R 600 ~/.ssh
-    - echo "$VM_PRIVATE_KEY" | base64 --decode > ~/.ssh/id_ed25519
-    - chmod 400 ~/.ssh/id_ed25519
-    - pip install ansible-core
-    - pip install ansible
-    - pip install docker
-    - export PG_USER=$(echo -n "$PG_USER" | base64 -d)
-    - export PG_PASSWORD=$(echo -n "$PG_PASSWORD" | base64 -d)
-    - export PG_DB=$(echo -n "$PG_DB" | base64 -d)
-    - export MINIO_USER=$(echo -n "$MINIO_USER" | base64 -d)
-    - export MINIO_PASSWORD=$(echo -n "$MINIO_PASSWORD" | base64 -d)
-    - export MINIO_BUCKET=$(echo -n "$MINIO_BUCKET" | base64 -d)
-    - export JWT_SECRET=$(echo -n "$JWT_SECRET" | base64 -d)
   script:
-    - cd ansible
-    - chmod 700 .
-    - ansible-playbook -i inventory/hosts playbooks/site.yml --extra-vars "PG_USER=$PG_USER PG_PASSWORD=$PG_PASSWORD PG_DB=$PG_DB MINIO_USER=$MINIO_USER MINIO_PASSWORD=$MINIO_PASSWORD MINIO_BUCKET_NAME=$MINIO_BUCKET GITLAB_REGISTRY=$CI_REGISTRY GITLAB_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE REGISTRY_USER=$CI_REGISTRY_USER REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD JWT_SECRET=$JWT_SECRET"
-  after_script:
-    - rm -rf ~/.ssh
+    - echo "WIP"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always

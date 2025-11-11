@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-deployment
+  labels:
+    app: gutefrage
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: gutefrage
+  template:
+    metadata:
+      labels:
+        app: gutefrage
+    spec:
+      containers:
+        - name: backend
+          image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/backend:latest
+          ports:
+            - containerPort: 8000
+        - name: frontend
+          image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/frontend:latest
+          ports:
+            - containerPort: 5173

@@ -1,0 +1,15 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgresql-cluster
+  namespace: vertikal-rotierender-fisch-staging
+spec:
+  instances: 2
+  bootstrap:
+    initdb:
+      database: appDB
+      owner: app
+      secret:
+        name: app-secret
+  storage:
+    size: 1Gi
