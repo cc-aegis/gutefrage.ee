@@ -1,3 +1,5 @@
+#![allow(unexpected_cfgs)]
+
 pub use sea_orm_migration::prelude::*;
 
 #[cfg(not(tarpaulin_include))]

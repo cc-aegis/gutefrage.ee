@@ -25,11 +25,20 @@ use crate::routes::vote::vote;
 use crate::setup::{get_cors, set_up_db, set_up_storage};
 use rocket::futures::stream::SplitSink;
 use rocket::tokio::sync::Mutex;
-use rocket::{launch, routes};
+use rocket::{State, get, launch, routes};
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
+use sea_orm::DatabaseConnection;
 
 pub type ConnectionMapType = Arc<Mutex<HashMap<u64, Arc<Mutex<SplitSink<DuplexStream, Message>>>>>>;
+
+#[get("/healthz")]
+pub async fn health() {}
+
+#[get("/readyz")]
+pub async fn ready(db: &State<DatabaseConnection>) {
+    db.ping().await.unwrap()
+}
 
 #[launch]
 async fn rocket() -> _ {
@@ -57,6 +66,8 @@ async fn rocket() -> _ {
                 signup,
                 change_password,
                 me,
+                health,
+                ready,
             ],
         )
         .attach(get_cors())
