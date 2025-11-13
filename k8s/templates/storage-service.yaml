@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: storage
+spec:
+  containers:
+    - name: minio
+      image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/minio:latest
+      volumeMounts:
+        - mountPath: /
+          name: data
+  imagePullSecrets:
+    - name: regcred
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: data-pvc
