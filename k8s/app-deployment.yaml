@@ -23,3 +23,5 @@ spec:
           image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/frontend:latest
           ports:
             - containerPort: 5173
+      imagePullSecrets:
+        - name: regcred
