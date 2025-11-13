@@ -37,7 +37,7 @@ pub async fn health() {}
 
 #[get("/readyz")]
 pub async fn ready(db: &State<DatabaseConnection>) {
-    dbg!(db.ping().await.unwrap())
+    db.ping().await.unwrap()
 }
 
 #[launch]
