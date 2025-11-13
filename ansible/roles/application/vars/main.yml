@@ -1,7 +1,7 @@
 gitlab_registry: "{{ GITLAB_REGISTRY }}"
 gitlab_registry_image: "{{ GITLAB_REGISTRY_IMAGE }}"
-backend_image: backend:latest
-frontend_image: frontend:latest
+backend_image: backend:"{{ COMMIT_SHA }}"
+frontend_image: frontend:"{{ COMMIT_SHA }}"
 registry_user: "{{ REGISTRY_USER }}"
 registry_password: "{{ REGISTRY_PASSWORD }}"
 postgres_docker_host: 172.17.0.1
