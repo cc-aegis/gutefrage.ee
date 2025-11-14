@@ -10,5 +10,8 @@ spec:
     app: {{ .Values.appName }}
   ports:
     - name: http
-      port: 8000
-      targetPort: 8000
+      port: {{ .Values.backendPort }}
+      targetPort: {{ .Values.backendPort }}
+    - name: http
+      port: {{ .Values.frontendPort }}
+      targetPort: {{ .Values.frontendPort }}
