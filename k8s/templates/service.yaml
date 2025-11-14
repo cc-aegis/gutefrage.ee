@@ -10,6 +10,62 @@ spec:
     - name: http
       port: 8000
       targetPort: 8000
+  env:
+    - name: POSTGRES_USER
+      valueFrom:
+        configMapRef:
+          name: OUR-CONFIG-MAP-NAME
+          key: DB_USER
+    - name: POSTGRES_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: OUR-SECRET-MAP-NAME
+          key: DB_PASSWORD
+    - name: POSTGRES_DB
+      valueFrom:
+        configMapRef:
+          name: OUR-CONFIG-MAP-NAME
+          key: DB_NAME
+    - name: DATABASE_URL_SHORT
+      valueFrom:
+        configMapRef:
+          name: OUR-CONFIG-MAP-NAME
+          key: DB_URL_SHORT
+    - name: DATABASE_URL
+      valueFrom:
+        configMapRef:
+          name: OUR-CONFIG-MAP-NAME
+          key: DB_URL
+    - name: FRONTEND_URL
+      valueFrom:
+        configMapRef:
+          name: OUR-CONFIG-MAP-NAME
+          key: FRONTEND_URL
+    - name: MINIO_ROOT_USER
+      valueFrom:
+        configMapRef:
+          name: OUR-CONFIG-MAP-NAME
+          key: MINIO_USER
+    - name: MINIO_ROOT_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: OUR-SECRET-MAP-NAME
+          key: MINIO_PASSWORD
+    - name: MINIO_ENDPOINT
+      valueFrom:
+        configMapRef:
+          name: OUR-CONFIG-MAP-NAME
+          key: MINIO_ENDPOINT
+    - name: MINIO_BUCKET_NAME
+      valueFrom:
+        configMapRef:
+          name: OUR-CONFIG-MAP-NAME
+          key: MINIO_BUCKET_NAME
+    - name: JWT_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: OUR-SECRET-MAP-NAME
+          key: JWT_SECRET
 ---
 apiVersion: v1
 kind: Service
@@ -23,3 +79,9 @@ spec:
     - name: http
       port: 5173
       targetPort: 5173
+  env:
+    - name: VITE_BACKEND_URL
+      valueFrom:
+        configMapRef:
+          name: OUR-CONFIG-MAP-NAME
+          key: BACKEND_URL
