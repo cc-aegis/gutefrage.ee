@@ -232,7 +232,6 @@ backend-test-coverage:
     - job: backend-format
     - job: backend-lint
     - job: backend-migration-format
-      optional: true
     - job: backend-migration-lint
       optional: true
   script:
@@ -241,6 +240,8 @@ backend-test-coverage:
     - cargo tarpaulin
   coverage: '/^\d+.\d+% coverage/'
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - backend/**/*
