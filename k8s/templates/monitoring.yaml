@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: app-monitoring
-  namespace: example
+  namespace: vertikal-rotierender-fisch-staging
   labels:
     app: gutefrage
   annotations:
