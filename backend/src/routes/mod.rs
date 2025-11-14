@@ -4,6 +4,7 @@ pub mod get_thought_by_id;
 pub mod get_thoughts;
 pub mod login;
 pub mod me;
+pub mod metrics;
 pub mod post_thought;
 pub mod request_presigned_url;
 pub mod signup;

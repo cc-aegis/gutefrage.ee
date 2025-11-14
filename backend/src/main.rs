@@ -17,6 +17,7 @@ use crate::routes::get_thought_by_id::get_thought_by_id;
 use crate::routes::get_thoughts::get_thoughts;
 use crate::routes::login::login;
 use crate::routes::me::me;
+use crate::routes::metrics::{thought_metrics, user_metrics};
 use crate::routes::post_thought::post_thought;
 use crate::routes::request_presigned_url::request_presigned_url;
 use crate::routes::signup::signup;
@@ -68,6 +69,8 @@ async fn rocket() -> _ {
                 me,
                 health,
                 ready,
+                thought_metrics,
+                user_metrics,
             ],
         )
         .attach(get_cors())
