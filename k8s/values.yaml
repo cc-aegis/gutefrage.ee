@@ -1,24 +1,28 @@
 #overriden in GitLab Pipeline
-MINIO_USER: sample
-MINIO_PASSWORD: password
-MINIO_PORT: 9000
-MINIO_ENDPOINT: "localhost:{{ MINIO_PORT }}"
-MINIO_BUCKET_NAME: thought-bucket
-MINIO_DATA_DIR: /mnt/data
----
-DB_USER: sample
-DB_PASSWORD: password
-DB_NAME: thoughts
-DB_PORT: 5432
-DB_DATA_DIR: /var/lib/postgresql
-DB_URL_SHORT: "postgres://{{ DB_USER }}:{{ DB_PASSWORD }}@127.0.0.1:{{ DB_PORT }}/"
-DB_URL: "{{ DB_URL_SHORT }}{{ DB_NAME }}"
----
-IMAGE_TAG: latest
-BACKEND_IMAGE: "backend:{{ IMAGE_TAG }}"
-FRONTEND_IMAGE: "frontend:{{ IMAGE_TAG }}"
-BACKEND_PORT: 8000
-FRONTEND_PORT: 5173
-BACKEND_URL: "https://gutefrage.kubernetes.devops.cs.ut.ee/api"
-FRONTEND_URL: "https://gutefrage.kubernetes.devops.cs.ut.ee/"
-JWT_SECRET: secret
+appName: gutefrage
+namespace: vertikal-rotierender-fisch-staging
+
+minioUser:
+minioPassword:
+minioPort: 9000
+minioEndpoint: "localhost:{{ minioPort }}"
+minioBucketName: thought-bucket
+minioDataDir: /mnt/data
+
+dbUser:
+dbPassword:
+dbName: thoughts
+dbPort: 5432
+dbDataDir: /var/lib/postgresql
+dbUrlShort: "postgres://{{ dbUser }}:{{ dbPassword }}@127.0.0.1:{{ dbPort }}/"
+dbUrl: "{{ dbUrlShort }}{{ dbName }}"
+
+imageTag:
+imageRegistry: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/
+backendImage: "{{ imageRegistry }}backend:{{ imageTag }}"
+frontendImage: "frontend:{{ imageTag }}"
+backendPort: 8000
+frontendPort: 5173
+backendUrl: "https://gutefrage.kubernetes.devops.cs.ut.ee/api"
+frontendUrl: "https://gutefrage.kubernetes.devops.cs.ut.ee/"
+jwtSecret:

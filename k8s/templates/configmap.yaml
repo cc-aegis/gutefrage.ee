@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.appName }}-configMap
+  namespace: {{ .Values.namespace }}
+data:
+  minioUser: "{{ .Values.minioUser }}"
+  minioEndpoint: "{{ .Values.minioEndpoint }}"
+  minioBucketName: "{{ .Values.minioBucketName }}"
+  dbUser: "{{ .Values.dbUser }}"
+  dbName: "{{ .Values.dbName }}"
+  dbUrlShort: "{{ .Values.dbUrlShort }}"
+  dbUrl: "{{ .Values.dbUrl }}"
+  frontendUrl: "{{ .Values.frontendUrl }}"
+  backendUrl: "{{ .Values.backendUrl }}"

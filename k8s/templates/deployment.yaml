@@ -1,27 +1,28 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: app-deployment
+  name: {{ .Values.appName }}-deployment
+  namespace: {{ .Values.namespace }}
   labels:
-    app: gutefrage
+    app: {{ .Values.appName }}
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: gutefrage
+      app: {{ .Values.appName }}
   template:
     metadata:
       labels:
-        app: gutefrage
+        app: {{ .Values.appName }}
     spec:
       containers:
         - name: backend
-          image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/backend:latest
+          image: {{ .Values.backendImage }}
           ports:
-            - containerPort: 8000
+            - containerPort: {{ .Values.backendPort }}
         - name: frontend
-          image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/frontend:latest
+          image: {{ .Values.frontendImage }}
           ports:
-            - containerPort: 5173
+            - containerPort: {{ .Values.frontendPort }}
       imagePullSecrets:
         - name: regcred
