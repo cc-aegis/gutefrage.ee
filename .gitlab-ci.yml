@@ -172,7 +172,7 @@ frontend-docker-build:
   script:
     - cd frontend
     - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $IMAGE_TAG .
-    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/frontend:latest
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
@@ -197,7 +197,7 @@ backend-docker-build:
   script:
     - cd backend
     - buildah build -t $IMAGE_TAG .
-    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/backend:latest
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
@@ -206,6 +206,24 @@ backend-docker-build:
         - backend/**/*
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
+
+republish-latest-containers:
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
+  stage: docker-build
+  needs:
+    - job: frontend-docker-build
+      optional: true
+    - job: backend-docker-build
+      optional: true
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+  script:
+    - buildah pull $CI_REGISTRY_IMAGE/frontend:latest
+    - buildah pull $CI_REGISTRY_IMAGE/backend:latest
+    - buildah tag $CI_REGISTRY_IMAGE/frontend:latest $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - buildah tag $CI_REGISTRY_IMAGE/backend:latest $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    - buildah push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - buildah push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
 
 backend-test:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
@@ -256,6 +274,8 @@ deploy:
     - job: backend-docker-build
       optional: true
     - job: frontend-docker-build
+      optional: true
+    - job: republish-latest-containers
       optional: true
   environment: production
   before_script:
