@@ -5,6 +5,7 @@ metadata:
   namespace: {{ .Values.namespace }}
 data:
   minioUser: "{{ .Values.minioUser }}"
+  minioPort: "{{ .Values.minioPort }}"
   minioEndpoint: "{{ .Values.minioEndpoint }}"
   minioBucketName: "{{ .Values.minioBucketName }}"
   dbUser: "{{ .Values.dbUser }}"

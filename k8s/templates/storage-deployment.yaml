@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.appName }}-storage
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Values.appName }}
+  template:
+    spec:
+      containers:
+        - name: minio
+          image: {{ .Values.imageRegistry }}minio:latest
+          ports:
+            - containerPort: {{ .Values.minioPort }}
+          volumeMounts:
+            - mountPath: /
+              name: data
+      imagePullSecrets:
+        - name: regcred
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data-pvc

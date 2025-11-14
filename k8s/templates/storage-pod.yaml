@@ -1,17 +1,14 @@
 apiVersion: v1
-kind: Pod
+kind: Service
 metadata:
-  name: storage
+  name: {{ .Values.appName }}-minio
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.appName }}
 spec:
-  containers:
-    - name: minio
-      image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/minio:latest
-      volumeMounts:
-        - mountPath: /
-          name: data
-  imagePullSecrets:
-    - name: regcred
-  volumes:
-    - name: data
-      persistentVolumeClaim:
-        claimName: data-pvc
+  selector:
+    app: {{ .Values.appName }}
+  ports:
+    - name: http
+      port: {{ .Values.minioPort }}
+      targetPort: {{ .Values.minioPort }}
