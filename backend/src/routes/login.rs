@@ -40,7 +40,7 @@ pub async fn login(
         .unwrap()
         .ok_or(BadRequest(RESPONSE_USER_DOES_NOT_EXIST))?;
 
-    if hash_password(&password, &user.salt) != user.password_hash {
+    if hash_password(password, &user.salt) != user.password_hash {
         return Err(BadRequest(RESPONSE_INCORRECT_PASSWORD));
     }
 

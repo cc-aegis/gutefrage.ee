@@ -23,11 +23,11 @@ use crate::routes::request_presigned_url::request_presigned_url;
 use crate::routes::signup::signup;
 use crate::routes::stream::stream;
 use crate::routes::vote::vote;
-use crate::setup::{clone_postgres_db, get_cors, set_up_db, set_up_storage};
+use crate::setup::{get_cors, set_up_db, set_up_storage};
 use rocket::futures::stream::SplitSink;
-use rocket::tokio::sync::Mutex;
-use rocket::{State, get, routes, Config, launch, Rocket, Build};
 use rocket::tokio::select;
+use rocket::tokio::sync::Mutex;
+use rocket::{Build, Config, Rocket, State, get, launch, routes};
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 use sea_orm::DatabaseConnection;
@@ -79,12 +79,7 @@ async fn metrics_server() -> Rocket<Build> {
 
     rocket::custom(Config::figment().merge(("port", 9000)))
         .manage(db)
-        .mount(
-            "/",
-            routes![
-                metrics,
-            ],
-        )
+        .mount("/", routes![metrics,])
         .attach(get_cors())
 }
 

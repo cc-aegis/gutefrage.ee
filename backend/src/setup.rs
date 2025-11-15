@@ -125,12 +125,3 @@ pub fn set_up_mock_client(
     let client = rocket::local::blocking::Client::tracked(rocket).unwrap();
     (client, DatabaseConnection::MockDatabaseConnection(db))
 }
-
-pub fn clone_postgres_db(db: &DatabaseConnection) -> Option<DatabaseConnection> {
-    match db {
-        DatabaseConnection::SqlxPostgresPoolConnection(db) => {
-            Some(DatabaseConnection::SqlxPostgresPoolConnection(db.clone()))
-        },
-        _ => None,
-    }
-}

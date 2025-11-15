@@ -21,7 +21,7 @@ pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, pos
                     .await
                     .send(ws_message(WebSocketMessage {
                         message_id: "post_add",
-                        message_data: &PostMessage { post_id: post_id },
+                        message_data: &PostMessage { post_id },
                     }))
                     .await;
             }
@@ -39,7 +39,7 @@ pub async fn stream_post_removal(connection_map: &State<ConnectionMapType>, post
                     .await
                     .send(ws_message(WebSocketMessage {
                         message_id: "post_remove",
-                        message_data: &PostMessage { post_id: post_id },
+                        message_data: &PostMessage { post_id },
                     }))
                     .await;
             }
