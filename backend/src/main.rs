@@ -17,16 +17,17 @@ use crate::routes::get_thought_by_id::get_thought_by_id;
 use crate::routes::get_thoughts::get_thoughts;
 use crate::routes::login::login;
 use crate::routes::me::me;
-use crate::routes::metrics::{thought_metrics, user_metrics};
+use crate::routes::metrics::metrics;
 use crate::routes::post_thought::post_thought;
 use crate::routes::request_presigned_url::request_presigned_url;
 use crate::routes::signup::signup;
 use crate::routes::stream::stream;
 use crate::routes::vote::vote;
-use crate::setup::{get_cors, set_up_db, set_up_storage};
+use crate::setup::{clone_postgres_db, get_cors, set_up_db, set_up_storage};
 use rocket::futures::stream::SplitSink;
 use rocket::tokio::sync::Mutex;
-use rocket::{State, get, launch, routes};
+use rocket::{State, get, routes, Config, launch, Rocket, Build};
+use rocket::tokio::select;
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 use sea_orm::DatabaseConnection;
@@ -34,22 +35,21 @@ use sea_orm::DatabaseConnection;
 pub type ConnectionMapType = Arc<Mutex<HashMap<u64, Arc<Mutex<SplitSink<DuplexStream, Message>>>>>>;
 
 #[get("/healthz")]
-pub async fn health() {}
+async fn health() {}
 
 #[get("/readyz")]
-pub async fn ready(db: &State<DatabaseConnection>) {
+async fn ready(db: &State<DatabaseConnection>) {
     db.ping().await.unwrap()
 }
 
-#[launch]
-async fn rocket() -> _ {
+async fn main_server() -> Rocket<Build> {
     let db = set_up_db().await.unwrap();
     let minio = set_up_storage().await;
 
     // this is a <number, ws_connection> map - we keep track of all websocket connections to update all listeners on like
     let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
 
-    rocket::build()
+    rocket::custom(Config::figment().merge(("port", 8000)))
         .manage(db)
         .manage(minio)
         .manage(connection_map)
@@ -69,11 +69,33 @@ async fn rocket() -> _ {
                 me,
                 health,
                 ready,
-                thought_metrics,
-                user_metrics,
             ],
         )
         .attach(get_cors())
+}
+
+async fn metrics_server() -> Rocket<Build> {
+    let db = set_up_db().await.unwrap();
+
+    rocket::custom(Config::figment().merge(("port", 9000)))
+        .manage(db)
+        .mount(
+            "/",
+            routes![
+                metrics,
+            ],
+        )
+        .attach(get_cors())
+}
+
+#[launch]
+async fn rocket() -> _ {
+    select! {
+        _ = main_server().await.launch() => {},
+        _ = metrics_server().await.launch() => {},
+    }
+
+    rocket::build()
 }
 
 #[cfg(test)]

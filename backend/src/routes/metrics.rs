@@ -1,14 +1,20 @@
 use crate::entities::prelude::{Thought, User};
 use rocket::serde::json::Json;
 use rocket::{State, get};
+use rocket::serde::Serialize;
 use sea_orm::{DatabaseConnection, EntityTrait, PaginatorTrait};
 
-#[get("/metrics/thoughts")]
-pub async fn thought_metrics(db: &State<DatabaseConnection>) -> Json<u64> {
-    Thought::find().count(&**db).await.unwrap().into()
+#[allow(private_interfaces)]
+#[get("/metrics")]
+pub async fn metrics(db: &State<DatabaseConnection>) -> Json<MetricsResult> {
+    let thought_count = Thought::find().count(&**db).await.unwrap();
+    let user_count = User::find().count(&**db).await.unwrap();
+
+    Json(MetricsResult { thought_count, user_count })
 }
 
-#[get("/metrics/users")]
-pub async fn user_metrics(db: &State<DatabaseConnection>) -> Json<u64> {
-    User::find().count(&**db).await.unwrap().into()
+#[derive(Serialize)]
+struct MetricsResult {
+    thought_count: u64,
+    user_count: u64,
 }
