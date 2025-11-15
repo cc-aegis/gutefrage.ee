@@ -16,6 +16,5 @@ backendImage: "backend"
 frontendImage: "frontend"
 backendPort: "8000"
 frontendPort: "80"
-backendUrl: "https://gutefrage.kubernetes.devops.cs.ut.ee/api"
 frontendUrl: "https://gutefrage.kubernetes.devops.cs.ut.ee/"
 jwtSecret:

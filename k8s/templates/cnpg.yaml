@@ -8,8 +8,8 @@ spec:
   bootstrap:
     initdb:
       database: {{ .Values.dbName }}
-      owner: {{ .Values.dbUser | b64dec }}
+      owner: {{ .Values.dbUser | toString | b64dec }}
       secret:
-        name: {{ .Values.appName}}-cnpg-secrets
+        name: {{ .Values.appName }}-cnpg-secrets
   storage:
     size: 1Gi
