@@ -1,16 +1,18 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Values.appName }}-configMap
+  name: {{ .Values.appName }}-configmap
   namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.appName }}
 data:
   minioUser: "{{ .Values.minioUser }}"
   minioPort: "{{ .Values.minioPort }}"
-  minioEndpoint: "{{ .Values.minioEndpoint }}"
+  minioEndpoint: "http://{{ .Values.appName }}-storage-service:{{ .Values.minioPort }}"
   minioBucketName: "{{ .Values.minioBucketName }}"
-  dbUser: "{{ .Values.dbUser }}"
+  dbUser: "{{ .Values.dbUser | b64dec }}"
   dbName: "{{ .Values.dbName }}"
-  dbUrlShort: "{{ .Values.dbUrlShort }}"
-  dbUrl: "{{ .Values.dbUrl }}"
+  dbUrlShort: "postgres://{{ .Values.dbUser | toString | b64dec }}:{{ .Values.dbPassword | toString | b64dec }}@{{ .Values.appName }}-cluster-rw:{{ .Values.dbPort }}/"
+  dbUrl: "postgres://{{ .Values.dbUser | toString | b64dec }}:{{ .Values.dbPassword | toString | b64dec }}@{{ .Values.appName }}-cluster-rw:{{ .Values.dbPort }}/{{ .Values.dbName }}"
   frontendUrl: "{{ .Values.frontendUrl }}"
   backendUrl: "{{ .Values.backendUrl }}"
