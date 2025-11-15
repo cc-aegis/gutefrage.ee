@@ -3,6 +3,10 @@ kind: Service
 metadata:
   name: {{ .Values.appName }}-service
   namespace: {{ .Values.namespace }}
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9000"
+    prometheus.io/path: "/metrics"
   labels:
     app: {{ .Values.appName }}
 spec:
@@ -12,6 +16,9 @@ spec:
     - name: backend
       port: {{ .Values.backendPort }}
       targetPort: {{ .Values.backendPort }}
+    - name: metrics
+      port: 9000
+      targetPort: 9000
     - name: frontend
       port: {{ .Values.frontendPort }}
       targetPort: {{ .Values.frontendPort }}
