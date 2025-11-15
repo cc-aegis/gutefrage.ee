@@ -79,8 +79,7 @@ async fn metrics_server() -> Rocket<Build> {
 
     rocket::custom(Config::figment().merge(("port", 9000)))
         .manage(db)
-        .mount("/", routes![metrics,])
-        .attach(get_cors())
+        .mount("/", routes![metrics])
 }
 
 #[launch]
