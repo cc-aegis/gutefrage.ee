@@ -8,7 +8,7 @@ use rocket_ws;
 use crate::ConnectionMapType;
 
 #[get("/stream")]
-pub async fn stream<'a>(
+pub async fn stream(
     ws: rocket_ws::WebSocket,
     connection_map: &State<ConnectionMapType>,
 ) -> rocket_ws::Channel<'_> {

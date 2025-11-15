@@ -7,7 +7,7 @@ use serde::Serialize;
 
 #[allow(private_interfaces)]
 #[get("/me")]
-pub async fn me<'a>(db: &State<DatabaseConnection>, auth: Auth) -> Result<Json<UserData>, ()> {
+pub async fn me(db: &State<DatabaseConnection>, auth: Auth) -> Result<Json<UserData>, ()> {
     let model = User::find_by_id(auth.user_id)
         .one(&**db)
         .await
