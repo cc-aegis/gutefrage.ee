@@ -1,15 +1,21 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: postgresql-cluster
+  name: {{ .Values.appName }}-cluster
   namespace: {{ .Values.namespace }}
 spec:
   instances: 1
   bootstrap:
     initdb:
-      database: {{ .Values.dbName}}
-      owner: {{ .Values.dbUser}}
+      database: {{ .Values.dbName }}
+      owner: {{ .Values.dbUser | b64dec }}
       secret:
-        name: dbPassword
+        name: {{ .Values.appName}}-cnpg-secrets
+  managed:
+    roles:
+      - name: {{ .Values.dbUser }}
+        login: true
+        superuser: true
+        createdb: true
   storage:
     size: 1Gi
