@@ -16,13 +16,76 @@ spec:
         app: {{ .Values.appName }}
     spec:
       containers:
-        - name: backend
-          image: {{ .Values.backendImage }}
+        - name: "backend"
+          image: {{ .Values.imageRegistry}}{{ .Values.backendImage}}:{{ .Values.imageTag}}
           ports:
-            - containerPort: {{ .Values.backendPort }}
-        - name: frontend
-          image: {{ .Values.frontendImage }}
+            - containerPort: {{ .Values.backendPort | int }}
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName}}-configmap
+                  key: dbUser
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.appName}}-secrets
+                  key: dbPassword
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName }}-configmap
+                  key: dbName
+            - name: DATABASE_URL_SHORT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName }}-configmap
+                  key: dbUrlShort
+            - name: DATABASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName }}-configmap
+                  key: dbUrl
+            - name: FRONTEND_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName }}-configmap
+                  key: frontendUrl
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName }}-configmap
+                  key: minioUser
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.appName }}-secrets
+                  key: minioPassword
+            - name: MINIO_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName }}-configmap
+                  key: minioEndpoint
+            - name: MINIO_BUCKET_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName }}-configmap
+                  key: minioBucketName
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.appName }}-secrets
+                  key: jwtSecret
+
+        - name: "frontend"
+          image: {{ .Values.imageRegistry}}{{ .Values.frontendImage}}:{{ .Values.imageTag}}
           ports:
-            - containerPort: {{ .Values.frontendPort }}
+            - containerPort: {{ .Values.frontendPort | int }}
+          env:
+            - name: VITE_BACKEND_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName}}-configmap
+                  key: backendUrl
       imagePullSecrets:
         - name: regcred

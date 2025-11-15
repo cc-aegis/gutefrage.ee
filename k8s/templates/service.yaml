@@ -9,9 +9,9 @@ spec:
   selector:
     app: {{ .Values.appName }}
   ports:
-    - name: http
+    - name: backend
       port: {{ .Values.backendPort }}
       targetPort: {{ .Values.backendPort }}
-    - name: http
+    - name: frontend
       port: {{ .Values.frontendPort }}
       targetPort: {{ .Values.frontendPort }}
