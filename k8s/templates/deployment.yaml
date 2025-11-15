@@ -17,19 +17,19 @@ spec:
     spec:
       containers:
         - name: "backend"
-          image: {{ .Values.imageRegistry}}{{ .Values.backendImage}}:{{ .Values.imageTag}}
+          image: {{ .Values.imageRegistry }}{{ .Values.backendImage }}:{{ .Values.imageTag }}
           ports:
             - containerPort: {{ .Values.backendPort | int }}
           env:
             - name: POSTGRES_USER
               valueFrom:
-                configMapKeyRef:
-                  name: {{ .Values.appName}}-configmap
+                secretKeyRef:
+                  name: {{ .Values.appName }}-secrets
                   key: dbUser
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.appName}}-secrets
+                  name: {{ .Values.appName }}-secrets
                   key: dbPassword
             - name: POSTGRES_DB
               valueFrom:
@@ -38,13 +38,13 @@ spec:
                   key: dbName
             - name: DATABASE_URL_SHORT
               valueFrom:
-                configMapKeyRef:
-                  name: {{ .Values.appName }}-configmap
+                secretKeyRef:
+                  name: {{ .Values.appName }}-secrets
                   key: dbUrlShort
             - name: DATABASE_URL
               valueFrom:
-                configMapKeyRef:
-                  name: {{ .Values.appName }}-configmap
+                secretKeyRef:
+                  name: {{ .Values.appName }}-secrets
                   key: dbUrl
             - name: FRONTEND_URL
               valueFrom:
@@ -78,14 +78,8 @@ spec:
                   key: jwtSecret
 
         - name: "frontend"
-          image: {{ .Values.imageRegistry}}{{ .Values.frontendImage}}:{{ .Values.imageTag}}
+          image: {{ .Values.imageRegistry }}{{ .Values.frontendImage }}:{{ .Values.imageTag }}
           ports:
             - containerPort: {{ .Values.frontendPort | int }}
-          env:
-            - name: VITE_BACKEND_URL
-              valueFrom:
-                configMapKeyRef:
-                  name: {{ .Values.appName}}-configmap
-                  key: backendUrl
       imagePullSecrets:
         - name: regcred

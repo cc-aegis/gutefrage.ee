@@ -6,17 +6,16 @@ minioPassword:
 minioPort: "9000"
 minioBucketName: "thought-bucket"
 minioDataDir: "/mnt/data"
-dbUser: "ZGJVc2Vy"
+dbUser:
 dbPassword:
 dbName: "thoughts"
 dbPort: "5432"
-dbDataDir: "/var/lib/postgresql"
 imageTag: "60985d481d64e82a5ba1aad946370d9094882de8"
 imageRegistry: "registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/"
 backendImage: "backend"
 frontendImage: "frontend"
 backendPort: "8000"
-frontendPort: "5173"
+frontendPort: "80"
 backendUrl: "https://gutefrage.kubernetes.devops.cs.ut.ee/api"
 frontendUrl: "https://gutefrage.kubernetes.devops.cs.ut.ee/"
 jwtSecret:

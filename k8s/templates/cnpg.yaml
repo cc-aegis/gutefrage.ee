@@ -11,11 +11,5 @@ spec:
       owner: {{ .Values.dbUser | b64dec }}
       secret:
         name: {{ .Values.appName}}-cnpg-secrets
-  managed:
-    roles:
-      - name: {{ .Values.dbUser }}
-        login: true
-        superuser: true
-        createdb: true
   storage:
     size: 1Gi
