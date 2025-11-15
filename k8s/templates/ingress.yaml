@@ -5,8 +5,9 @@ metadata:
   namespace: {{ .Values.namespace }}
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/enable-cors: "false"
 spec:
   ingressClassName: nginx
   tls:
@@ -17,21 +18,21 @@ spec:
     - host: gutefrage.kubernetes.devops.cs.ut.ee
       http:
         paths:
-          - path: /api(/|$)(.*)
+          - path: /api?(.*)
             pathType: ImplementationSpecific
             backend:
               service:
                 name: {{ .Values.appName }}-service
                 port:
                   number: {{ .Values.backendPort }}
-          - path: /
-            pathType: Prefix
+          - path: /?(.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: {{ .Values.appName }}-service
                 port:
                   number: {{ .Values.frontendPort }}
-          - path: /cdn(/|$)(.*)
+          - path: /cdn?(.*)
             pathType: ImplementationSpecific
             backend:
               service:
