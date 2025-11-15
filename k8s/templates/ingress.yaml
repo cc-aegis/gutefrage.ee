@@ -5,16 +5,20 @@ metadata:
   namespace: {{ .Values.namespace }}
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: /$1
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - gutefrage.kubernetes.devops.cs.ut.ee
+      secretName: ingress-cert
   rules:
     - host: gutefrage.kubernetes.devops.cs.ut.ee
       http:
         paths:
-          - path: /api(/*)
-            pathType: Prefix
+          - path: /api(/|$)(.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: {{ .Values.appName }}-service
@@ -27,3 +31,10 @@ spec:
                 name: {{ .Values.appName }}-service
                 port:
                   number: {{ .Values.frontendPort }}
+          - path: /cdn(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: {{ .Values.appName}}-cluster-rw
+                port:
+                  number: {{ .Values.minioPort }}
