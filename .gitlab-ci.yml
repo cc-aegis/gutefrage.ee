@@ -283,6 +283,7 @@ deploy:
   environment: production
   before_script:
     - mkdir ~/.kube/
+    - cat $CICD_KUBECONFIG
     - echo $CICD_KUBECONFIG > ~/.kube/config
     - chmod 600 ~/.kube/config
     - export KUBECONFIG=~/.kube/config
