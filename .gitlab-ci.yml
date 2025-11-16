@@ -25,7 +25,7 @@ secret_detection:
 
 frontend-dependency:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
-  #stage: dependencies
+  stage: deploy
   script:
     - cd frontend
     - npm ci
