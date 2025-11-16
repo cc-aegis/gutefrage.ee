@@ -287,6 +287,7 @@ deploy:
     - chmod 600 ~/.kube/config
     - export KUBECONFIG=~/.kube/config
     - cat ~/.kube/config
+    - cat "$CICD_KUBECONFIG"
   script:
     - kubectl config view -n "$APP_NAME" -o jsonpath='{.clusters[0].cluster.server}'
     - helm upgrade "$APP_NAME" k8s/. -n "$NAMESPACE" --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="a271bc52b63aa4e537a3a4de828ca71b6fd94b28",jwtSecret="$JWT_SECRET"
