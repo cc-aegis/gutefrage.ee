@@ -17,8 +17,8 @@ spec:
       port: {{ .Values.backendPort }}
       targetPort: {{ .Values.backendPort }}
     - name: metrics
-      port: 9000
-      targetPort: 9000
+      port: {{ .Values.metricsPort}}
+      targetPort: {{ .Values.metricsPort }}
     - name: frontend
       port: {{ .Values.frontendPort }}
       targetPort: {{ .Values.frontendPort }}

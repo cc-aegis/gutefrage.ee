@@ -20,7 +20,7 @@ spec:
           image: {{ .Values.imageRegistry }}{{ .Values.backendImage }}:{{ .Values.imageTag }}
           ports:
             - containerPort: {{ .Values.backendPort | int }}
-            - containerPort: 9000
+            - containerPort: {{ .Values.metricsPort | int }}
           env:
             - name: POSTGRES_USER
               valueFrom:
