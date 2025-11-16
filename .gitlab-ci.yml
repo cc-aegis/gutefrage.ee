@@ -284,7 +284,7 @@ deploy:
   before_script:
     - mkdir -p ~/.kube/
     - echo $CICD_KUBECONFIG > ~/.kube/config
-    - export KUBECONFIG= ~/.kube/config
+    - export KUBECONFIG=~/.kube/config
   script:
     - helm upgrade $APP_NAME k8s/. -n $NAMESPACE --install -f k8s/values.yaml --set minioUser=$MINIO_USER,minioPassword=$MINIO_PASSWORD,minioBucketName=$MINIO_BUCKET,dbUser=$PG_USER,dbPassword=$PG_PASSWORD,dbName=$PG_DB,imageTag=$CI_COMMIT_SHA,jwtSecret=JWT_SECRET
   after_script:
