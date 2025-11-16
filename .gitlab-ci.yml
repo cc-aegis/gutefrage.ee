@@ -42,6 +42,8 @@ frontend-dependency:
       - frontend/node_modules/
     expire_in: 1 hour
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - frontend/**/*
@@ -66,6 +68,8 @@ frontend-format:
       - frontend/.npm
     policy: pull
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - frontend/**/*
@@ -90,6 +94,8 @@ frontend-lint:
       - frontend/.npm
     policy: pull
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - frontend/**/*
@@ -105,6 +111,8 @@ backend-format:
     - rustup component add rustfmt
     - cargo fmt --check
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - backend/**/*
@@ -120,6 +128,8 @@ backend-migration-format:
     - rustup component add rustfmt
     - cargo fmt --check
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - backend/**/*
@@ -135,6 +145,8 @@ backend-lint:
     - rustup component add clippy
     - cargo clippy
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - backend/**/*
@@ -150,6 +162,8 @@ backend-migration-lint:
     - rustup component add clippy
     - cargo clippy
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - backend/migration/**/*
@@ -175,6 +189,8 @@ frontend-docker-build:
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - frontend/**/*
@@ -199,6 +215,8 @@ backend-docker-build:
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - backend/**/*
@@ -219,6 +237,8 @@ backend-test:
     - cd backend
     - cargo test
   rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
     - if: '$CI_PIPELINE_SOURCE == "push"'
       changes:
         - backend/**/*
@@ -230,8 +250,11 @@ backend-test-coverage:
   stage: test
   needs:
     - job: backend-format
+      optional: true
     - job: backend-lint
+      optional: true
     - job: backend-migration-format
+      optional: true
     - job: backend-migration-lint
       optional: true
   script:
@@ -249,16 +272,22 @@ backend-test-coverage:
       when: manual
 
 deploy:
-  image: bitnami/kubectl:latest
+  image: alpine/helm:3.19.0
   stage: deploy
+  variables:
+    APP_NAME: gutefrage
+    NAMESPACE: vertikal-rotierender-fisch-staging
   needs:
     - job: backend-docker-build
-      optional: true
     - job: frontend-docker-build
-      optional: true
   environment: production
+  before_script:
+    - echp $CICD_KUBECONFIG > ~/.kube/config
+    - export KUBECONFIG= ~/.kube/config
   script:
-    - echo "WIP"
+    - helm upgrade $APP_NAME k8s/. -n $NAMESPACE --install -f k8s/values.yaml --set minioUser=$MINIO_USER,minioPassword=$MINIO_PASSWORD,minioBucketName=$MINIO_BUCKET,dbUser=$PG_USER,dbPassword=$PG_PASSWORD,dbName=$PG_DB,imageTag=$CI_COMMIT_SHA,jwtSecret=JWT_SECRET
+  after_script:
+    - rm ~/.kube/config
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
