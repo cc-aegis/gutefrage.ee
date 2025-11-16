@@ -285,6 +285,7 @@ deploy:
     - mkdir ~/.kube/
     - cat $CICD_KUBECONFIG
     - echo $CICD_KUBECONFIG > ~/.kube/config
+    - cat ~/.kube/config
     - chmod 600 ~/.kube/config
     - export KUBECONFIG=~/.kube/config
   script:
