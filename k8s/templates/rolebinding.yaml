@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cicd-sa-rolebinding
+  namespace: {{ .Values.namespace}}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cicd-sa-role
+subjects:
+  - kind: ServiceAccount
+    name: cicd-sa
+    namespace: {{ .Values.namespace }}
