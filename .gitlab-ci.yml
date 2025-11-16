@@ -277,9 +277,9 @@ deploy:
   variables:
     APP_NAME: gutefrage
     NAMESPACE: vertikal-rotierender-fisch-staging
-  needs:
-    - job: backend-docker-build
-    - job: frontend-docker-build
+  #needs:
+  #  - job: backend-docker-build
+  #  - job: frontend-docker-build
   environment: production
   before_script:
     - mkdir ~/.kube/
@@ -287,7 +287,7 @@ deploy:
     - export KUBECONFIG=~/.kube/config
   script:
     - kubectl config view -n "$APP_NAME" -o jsonpath='{.clusters[0].cluster.server}'
-    - helm upgrade "$APP_NAME" k8s/. --kubeconfig $KUBECONFIG -n "$NAMESPACE" --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="$CI_COMMIT_SHA",jwtSecret="$JWT_SECRET"
+    - helm upgrade "$APP_NAME" k8s/. --kubeconfig $KUBECONFIG -n "$NAMESPACE" --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="a271bc52b63aa4e537a3a4de828ca71b6fd94b28",jwtSecret="$JWT_SECRET"
   after_script:
     - rm ~/.kube/config
   rules:
