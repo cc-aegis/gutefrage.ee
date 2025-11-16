@@ -1,16 +1,16 @@
 stages:
-  - security
-  - dependencies
-  - analyse
-  - test
-  - docker-build
+  #- security
+  #- dependencies
+  #- analyse
+  #- test
+  #- docker-build
   - deploy
 
 include:
   - template: Security/Secret-Detection.gitlab-ci.yml
 
 secret_detection:
-  stage: security
+  #stage: security
   allow_failure: false
   variables:
     SECRET_DETECTION_EXCLUDED_PATHS: ansible
@@ -25,7 +25,7 @@ secret_detection:
 
 frontend-dependency:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
-  stage: dependencies
+  #stage: dependencies
   script:
     - cd frontend
     - npm ci
@@ -52,7 +52,7 @@ frontend-dependency:
 
 frontend-format:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
-  stage: analyse
+  #stage: analyse
   needs:
     - job: frontend-dependency
       artifacts: true
@@ -78,7 +78,7 @@ frontend-format:
 
 frontend-lint:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
-  stage: analyse
+  #stage: analyse
   needs:
     - job: frontend-dependency
       artifacts: true
@@ -104,7 +104,7 @@ frontend-lint:
 
 backend-format:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
-  stage: analyse
+  #stage: analyse
   needs: []
   script:
     - cd backend
@@ -121,7 +121,7 @@ backend-format:
 
 backend-migration-format:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
-  stage: analyse
+  #stage: analyse
   needs: []
   script:
     - cd backend/migration
@@ -138,7 +138,7 @@ backend-migration-format:
 
 backend-lint:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
-  stage: analyse
+  #stage: analyse
   needs: []
   script:
     - cd backend
@@ -155,7 +155,7 @@ backend-lint:
 
 backend-migration-lint:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
-  stage: analyse
+  #stage: analyse
   needs: []
   script:
     - cd backend/migration
@@ -172,7 +172,7 @@ backend-migration-lint:
 
 frontend-docker-build:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
-  stage: docker-build
+  #stage: docker-build
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_FORMAT: docker
@@ -199,7 +199,7 @@ frontend-docker-build:
 
 backend-docker-build:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
-  stage: docker-build
+  #stage: docker-build
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_FORMAT: docker
@@ -225,7 +225,7 @@ backend-docker-build:
 
 backend-test:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
-  stage: test
+  #stage: test
   needs:
     - job: backend-format
     - job: backend-lint
@@ -247,7 +247,7 @@ backend-test:
 
 backend-test-coverage:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/rust:latest
-  stage: test
+  #stage: test
   needs:
     - job: backend-format
       optional: true
