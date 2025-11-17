@@ -5,8 +5,11 @@ metadata:
   namespace: {{ .Values.namespace}}
 rules:
   - apiGroups: [""]
-    resources: ["pods", "pods/log", "configmaps", "secrets", "serviceaccounts", "persistentvolumeclaims", "roles"]
+    resources: ["pods", "pods/log", "configmaps", "secrets", "serviceaccounts", "persistentvolumeclaims"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["apps", "extensions"]
     resources: ["deployments", "replicasets", "statefulsets"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["rbac.authorization.k8s.io/v1"]
+    resources: ["roles"]
+    verbs: ["get", "list", "watch"]
