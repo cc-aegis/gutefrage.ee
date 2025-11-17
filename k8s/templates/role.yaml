@@ -5,7 +5,7 @@ metadata:
   namespace: {{ .Values.namespace}}
 rules:
   - apiGroups: [""]
-    resources: ["pods", "pods/log", "configmaps", "secrets", "serviceaccounts", "persistentvolumeclaims"]
+    resources: ["pods", "pods/log", "configmaps", "secrets", "serviceaccounts", "persistentvolumeclaims", "roles"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["apps", "extensions"]
     resources: ["deployments", "replicasets", "statefulsets"]
