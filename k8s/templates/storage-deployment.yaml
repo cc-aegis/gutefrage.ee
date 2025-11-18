@@ -8,17 +8,17 @@ metadata:
 spec:
   selector:
     matchLabels:
-      app: {{ .Values.appName }}
+      app: {{ .Values.appName }}-cdn
   template:
     metadata:
       labels:
-        app: {{ .Values.appName }}
+        app: {{ .Values.appName }}-cdn
     spec:
       containers:
         - name: minio
           image: {{ .Values.imageRegistry }}minio:latest
           ports:
-            - containerPort: {{ .Values.minioPort }}
+            - containerPort: 9000
           volumeMounts:
             - mountPath: {{ .Values.minioDataDir }}
               name: data

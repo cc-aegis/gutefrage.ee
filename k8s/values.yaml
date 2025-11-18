@@ -3,7 +3,7 @@ appName: "gutefrage"
 namespace: "vertikal-rotierender-fisch-staging"
 minioUser: minioUser
 minioPassword:
-minioPort: "9000"
+minioPort: "9090"
 minioBucketName: "thought-bucket"
 minioDataDir: "/mnt/data"
 minioEndpoint: "cdn.gutefrage.kubernetes.devops.cs.ut.ee"
