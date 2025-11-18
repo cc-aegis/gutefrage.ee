@@ -12,6 +12,7 @@ mod socket;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crate::minio::Minio;
 use crate::prometheus::fairings::PrometheusFairing;
 use crate::prometheus::metrics::PrometheusMetrics;
 use crate::routes::change_password::change_password;
@@ -31,6 +32,7 @@ use rocket::futures::stream::SplitSink;
 use rocket::tokio::select;
 use rocket::tokio::sync::Mutex;
 use rocket::{Build, Config, Rocket, State, get, launch, routes};
+use rocket_cors::Cors;
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 use sea_orm::DatabaseConnection;
@@ -45,10 +47,12 @@ async fn ready(db: &State<DatabaseConnection>) {
     db.ping().await.unwrap()
 }
 
-async fn main_server(metrics: PrometheusMetrics) -> Rocket<Build> {
-    let db = set_up_db().await.unwrap();
-    let minio = set_up_storage().await;
-
+async fn main_server(
+    db: DatabaseConnection,
+    minio: Minio,
+    metrics: PrometheusMetrics,
+    cors: Cors,
+) -> Rocket<Build> {
     // this is a <number, ws_connection> map - we keep track of all websocket connections to update all listeners on like
     let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
 
@@ -75,13 +79,11 @@ async fn main_server(metrics: PrometheusMetrics) -> Rocket<Build> {
                 ready,
             ],
         )
-        .attach(get_cors())
+        .attach(cors)
         .attach(PrometheusFairing)
 }
 
-async fn metrics_server(metrics: PrometheusMetrics) -> Rocket<Build> {
-    let db = set_up_db().await.unwrap();
-
+async fn metrics_server(db: DatabaseConnection, metrics: PrometheusMetrics) -> Rocket<Build> {
     rocket::custom(Config::figment().merge(("port", 9000)))
         .manage(db)
         .manage(metrics)
@@ -92,9 +94,14 @@ async fn metrics_server(metrics: PrometheusMetrics) -> Rocket<Build> {
 async fn rocket() -> _ {
     let metrics = PrometheusMetrics::new();
 
+    let db_conn_1 = set_up_db().await.unwrap();
+    let db_conn_2 = set_up_db().await.unwrap();
+    let minio = set_up_storage().await;
+    let cors = get_cors();
+
     select! {
-        _ = main_server(metrics.clone()).await.launch() => {},
-        _ = metrics_server(metrics).await.launch() => {},
+        _ = main_server(db_conn_1, minio, metrics.clone(), cors).await.launch() => {},
+        _ = metrics_server(db_conn_2, metrics).await.launch() => {},
     }
 
     rocket::build()
@@ -103,7 +110,25 @@ async fn rocket() -> _ {
 #[cfg(test)]
 mod tests {
     use crate::entities::thought;
+    use crate::minio::Minio;
+    use crate::prometheus::metrics::PrometheusMetrics;
     use sea_orm::{DatabaseBackend, MockDatabase, entity::prelude::*};
+
+    #[async_std::test]
+    async fn test_main_server_construction_does_not_panic() {
+        let db = MockDatabase::new(DatabaseBackend::Postgres).into_connection();
+        let minio = Minio::mock();
+        let metrics = PrometheusMetrics::new();
+        let cors = rocket_cors::CorsOptions::default().to_cors().unwrap();
+        super::main_server(db, minio, metrics, cors).await;
+    }
+
+    #[async_std::test]
+    async fn test_metric_server_construction_does_not_panic() {
+        let db = MockDatabase::new(DatabaseBackend::Postgres).into_connection();
+        let metrics = PrometheusMetrics::new();
+        super::metrics_server(db, metrics).await;
+    }
 
     #[async_std::test]
     async fn find_thought_by_id() -> Result<(), DbErr> {
