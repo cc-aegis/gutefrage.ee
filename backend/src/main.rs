@@ -103,8 +103,8 @@ async fn rocket() -> _ {
 #[cfg(test)]
 mod tests {
     use crate::entities::thought;
-    use sea_orm::{DatabaseBackend, MockDatabase, entity::prelude::*};
     use crate::prometheus::metrics::PrometheusMetrics;
+    use sea_orm::{DatabaseBackend, MockDatabase, entity::prelude::*};
 
     #[async_std::test]
     async fn test_main_server_construction_does_not_panic() {
