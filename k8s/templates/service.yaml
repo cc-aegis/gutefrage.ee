@@ -5,7 +5,7 @@ metadata:
   namespace: {{ .Values.namespace }}
   annotations:
     prometheus.io/scrape: "true"
-    prometheus.io/port: "9000"
+    prometheus.io/port: "{{ .Values.metricsPort }}"
     prometheus.io/path: "/metrics"
   labels:
     app: {{ .Values.appName }}
@@ -14,11 +14,11 @@ spec:
     app: {{ .Values.appName }}
   ports:
     - name: backend
-      port: {{ .Values.backendPort }}
-      targetPort: {{ .Values.backendPort }}
+      port: {{ .Values.backendPort | int }}
+      targetPort: {{ .Values.backendPort | int }}
     - name: metrics
-      port: {{ .Values.metricsPort}}
-      targetPort: {{ .Values.metricsPort }}
+      port: {{ .Values.metricsPort | int }}
+      targetPort: {{ .Values.metricsPort | int }}
     - name: frontend
-      port: {{ .Values.frontendPort }}
-      targetPort: {{ .Values.frontendPort }}
+      port: {{ .Values.frontendPort | int }}
+      targetPort: {{ .Values.frontendPort | int }}

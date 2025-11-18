@@ -21,6 +21,18 @@ spec:
           ports:
             - containerPort: {{ .Values.backendPort | int }}
             - containerPort: {{ .Values.metricsPort | int }}
+          livenessProbe:
+            httpGet:
+              port: {{ .Values.backendPort | int }}
+              path: /healthz
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              port: {{ .Values.backendPort | int }}
+              path: /readyz
+            initialDelaySeconds: 20
+            periodSeconds: 5
           env:
             - name: POSTGRES_USER
               valueFrom:
