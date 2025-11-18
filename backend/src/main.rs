@@ -119,7 +119,8 @@ mod tests {
         let db = MockDatabase::new(DatabaseBackend::Postgres).into_connection();
         let minio = Minio::mock();
         let metrics = PrometheusMetrics::new();
-        super::main_server(db, minio, metrics).await;
+        let cors = rocket_cors::CorsOptions::default().to_cors().unwrap();
+        super::main_server(db, minio, metrics, cors).await;
     }
 
     #[async_std::test]
