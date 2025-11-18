@@ -8,8 +8,7 @@ metadata:
 data:
   minioUser: "{{ .Values.minioUser }}"
   minioPort: "{{ .Values.minioPort }}"
-  minioEndpoint: "http://{{ .Values.appName }}-storage-service:{{ .Values.minioPort }}"
+  minioEndpoint: "https://gutefrage.kubernetes.devops.cs.ut.ee/cdn"
   minioBucketName: "{{ .Values.minioBucketName }}"
   dbName: "{{ .Values.dbName }}"
   frontendUrl: "{{ .Values.frontendUrl }}"
-  backendUrl: "{{ .Values.backendUrl }}"
