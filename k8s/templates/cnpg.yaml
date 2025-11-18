@@ -7,7 +7,7 @@ spec:
   instances: 1
   bootstrap:
     initdb:
-      database: {{ .Values.dbName }}
+      database: {{ .Values.dbName | toString | b64dec }}
       owner: {{ .Values.dbUser | toString | b64dec }}
       secret:
         name: {{ .Values.appName }}-cnpg-secrets

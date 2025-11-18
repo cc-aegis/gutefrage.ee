@@ -38,8 +38,8 @@ spec:
     - host: {{ .Values.minioEndpoint }}
       http:
         paths:
-          - path: /
-            pathType: Prefix
+          - path: /?(.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: {{ .Values.appName}}-storage-service
