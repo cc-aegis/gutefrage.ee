@@ -14,6 +14,9 @@ spec:
     - hosts:
         - gutefrage.kubernetes.devops.cs.ut.ee
       secretName: ingress-cert
+    - hosts:
+        - {{ .Values.minioEndpoint }}
+      secretName: cdn-ingress-cert
   rules:
     - host: gutefrage.kubernetes.devops.cs.ut.ee
       http:
@@ -32,10 +35,13 @@ spec:
                 name: {{ .Values.appName }}-service
                 port:
                   number: {{ .Values.frontendPort }}
-          - path: /cdn?(.*)
-            pathType: ImplementationSpecific
+    - host: {{ .Values.minioEndpoint }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
             backend:
               service:
-                name: {{ .Values.appName}}-cluster-rw
+                name: {{ .Values.appName}}-storage-service
                 port:
                   number: {{ .Values.minioPort }}

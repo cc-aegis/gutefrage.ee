@@ -6,6 +6,7 @@ minioPassword:
 minioPort: "9000"
 minioBucketName: "thought-bucket"
 minioDataDir: "/mnt/data"
+minioEndpoint: "cdn.gutefrage.kubernetes.devops.cs.ut.ee"
 dbUser:
 dbPassword:
 dbName: "thoughts"
