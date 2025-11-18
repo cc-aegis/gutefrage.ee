@@ -32,6 +32,7 @@ use rocket::futures::stream::SplitSink;
 use rocket::tokio::select;
 use rocket::tokio::sync::Mutex;
 use rocket::{Build, Config, Rocket, State, get, launch, routes};
+use rocket_cors::Cors;
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 use sea_orm::DatabaseConnection;
@@ -50,6 +51,7 @@ async fn main_server(
     db: DatabaseConnection,
     minio: Minio,
     metrics: PrometheusMetrics,
+    cors: Cors,
 ) -> Rocket<Build> {
     // this is a <number, ws_connection> map - we keep track of all websocket connections to update all listeners on like
     let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
@@ -77,7 +79,7 @@ async fn main_server(
                 ready,
             ],
         )
-        .attach(get_cors())
+        .attach(cors)
         .attach(PrometheusFairing)
 }
 
@@ -95,9 +97,10 @@ async fn rocket() -> _ {
     let db_conn_1 = set_up_db().await.unwrap();
     let db_conn_2 = set_up_db().await.unwrap();
     let minio = set_up_storage().await;
+    let cors = get_cors();
 
     select! {
-        _ = main_server(db_conn_1, minio, metrics.clone()).await.launch() => {},
+        _ = main_server(db_conn_1, minio, metrics.clone(), cors).await.launch() => {},
         _ = metrics_server(db_conn_2, metrics).await.launch() => {},
     }
 
