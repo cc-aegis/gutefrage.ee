@@ -12,6 +12,7 @@ mod socket;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crate::minio::Minio;
 use crate::prometheus::fairings::PrometheusFairing;
 use crate::prometheus::metrics::PrometheusMetrics;
 use crate::routes::change_password::change_password;
@@ -34,7 +35,6 @@ use rocket::{Build, Config, Rocket, State, get, launch, routes};
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 use sea_orm::DatabaseConnection;
-use crate::minio::Minio;
 
 pub type ConnectionMapType = Arc<Mutex<HashMap<u64, Arc<Mutex<SplitSink<DuplexStream, Message>>>>>>;
 
@@ -46,8 +46,11 @@ async fn ready(db: &State<DatabaseConnection>) {
     db.ping().await.unwrap()
 }
 
-async fn main_server(db: DatabaseConnection, minio: Minio, metrics: PrometheusMetrics) -> Rocket<Build> {
-
+async fn main_server(
+    db: DatabaseConnection,
+    minio: Minio,
+    metrics: PrometheusMetrics,
+) -> Rocket<Build> {
     // this is a <number, ws_connection> map - we keep track of all websocket connections to update all listeners on like
     let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
 
@@ -104,9 +107,9 @@ async fn rocket() -> _ {
 #[cfg(test)]
 mod tests {
     use crate::entities::thought;
+    use crate::minio::Minio;
     use crate::prometheus::metrics::PrometheusMetrics;
     use sea_orm::{DatabaseBackend, MockDatabase, entity::prelude::*};
-    use crate::minio::Minio;
 
     #[async_std::test]
     async fn test_main_server_construction_does_not_panic() {
