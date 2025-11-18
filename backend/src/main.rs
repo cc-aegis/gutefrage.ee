@@ -104,6 +104,19 @@ async fn rocket() -> _ {
 mod tests {
     use crate::entities::thought;
     use sea_orm::{DatabaseBackend, MockDatabase, entity::prelude::*};
+    use crate::prometheus::metrics::PrometheusMetrics;
+
+    #[async_std::test]
+    async fn test_main_server_construction_does_not_panic() {
+        let metrics = PrometheusMetrics::new();
+        super::main_server(metrics.clone()).await;
+    }
+
+    #[async_std::test]
+    async fn test_metric_server_construction_does_not_panic() {
+        let metrics = PrometheusMetrics::new();
+        super::metrics_server(metrics).await;
+    }
 
     #[async_std::test]
     async fn find_thought_by_id() -> Result<(), DbErr> {
