@@ -176,6 +176,7 @@ frontend-docker-build:
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_FORMAT: docker
+    IMAGE_TAG: $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA
   needs:
     - job: frontend-format
     - job: frontend-lint
@@ -184,8 +185,8 @@ frontend-docker-build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd frontend
-    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA .
-    - buildah push $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $IMAGE_TAG .
+    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
@@ -203,6 +204,7 @@ backend-docker-build:
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_FORMAT: docker
+    IMAGE_TAG: $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA
   needs:
     - job: backend-test
     - job: backend-test-coverage
@@ -210,8 +212,8 @@ backend-docker-build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd backend
-    - buildah build -t $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA .
-    - buildah push $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    - buildah build -t $IMAGE_TAG .
+    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
   after_script:
     - buildah logout $CI_REGISTRY
   rules:

@@ -4,6 +4,7 @@ mod auth;
 #[cfg(not(tarpaulin_include))]
 mod entities;
 mod minio;
+mod prometheus;
 mod routes;
 mod setup;
 mod socket;
@@ -11,12 +12,15 @@ mod socket;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crate::prometheus::fairings::PrometheusFairing;
+use crate::prometheus::metrics::PrometheusMetrics;
 use crate::routes::change_password::change_password;
 use crate::routes::change_thought_visibility::change_thought_visibility;
 use crate::routes::get_thought_by_id::get_thought_by_id;
 use crate::routes::get_thoughts::get_thoughts;
 use crate::routes::login::login;
 use crate::routes::me::me;
+use crate::routes::metrics::metrics;
 use crate::routes::post_thought::post_thought;
 use crate::routes::request_presigned_url::request_presigned_url;
 use crate::routes::signup::signup;
@@ -24,25 +28,35 @@ use crate::routes::stream::stream;
 use crate::routes::vote::vote;
 use crate::setup::{get_cors, set_up_db, set_up_storage};
 use rocket::futures::stream::SplitSink;
+use rocket::tokio::select;
 use rocket::tokio::sync::Mutex;
-use rocket::{launch, routes};
+use rocket::{Build, Config, Rocket, State, get, launch, routes};
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
+use sea_orm::DatabaseConnection;
 
 pub type ConnectionMapType = Arc<Mutex<HashMap<u64, Arc<Mutex<SplitSink<DuplexStream, Message>>>>>>;
 
-#[launch]
-async fn rocket() -> _ {
+#[get("/healthz")]
+async fn health() {}
+
+#[get("/readyz")]
+async fn ready(db: &State<DatabaseConnection>) {
+    db.ping().await.unwrap()
+}
+
+async fn main_server(metrics: PrometheusMetrics) -> Rocket<Build> {
     let db = set_up_db().await.unwrap();
     let minio = set_up_storage().await;
 
     // this is a <number, ws_connection> map - we keep track of all websocket connections to update all listeners on like
     let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
 
-    rocket::build()
+    rocket::custom(Config::figment().merge(("port", 8000)))
         .manage(db)
         .manage(minio)
         .manage(connection_map)
+        .manage(metrics)
         .mount(
             "/",
             routes![
@@ -57,9 +71,33 @@ async fn rocket() -> _ {
                 signup,
                 change_password,
                 me,
+                health,
+                ready,
             ],
         )
         .attach(get_cors())
+        .attach(PrometheusFairing)
+}
+
+async fn metrics_server(metrics: PrometheusMetrics) -> Rocket<Build> {
+    let db = set_up_db().await.unwrap();
+
+    rocket::custom(Config::figment().merge(("port", 9000)))
+        .manage(db)
+        .manage(metrics)
+        .mount("/", routes![metrics])
+}
+
+#[launch]
+async fn rocket() -> _ {
+    let metrics = PrometheusMetrics::new();
+
+    select! {
+        _ = main_server(metrics.clone()).await.launch() => {},
+        _ = metrics_server(metrics).await.launch() => {},
+    }
+
+    rocket::build()
 }
 
 #[cfg(test)]

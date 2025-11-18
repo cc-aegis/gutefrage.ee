@@ -35,7 +35,7 @@ impl<'r> FromRequest<'r> for Auth {
             None => Outcome::Error((Status::Unauthorized, AuthenticationError::Missing)),
             Some(header) => match validate_jwt(token_from_authorization(header)) {
                 Err(_) => Outcome::Error((Status::Forbidden, AuthenticationError::Invalid)),
-                Ok(user_id) => Outcome::Success(Auth { user_id: user_id }),
+                Ok(user_id) => Outcome::Success(Auth { user_id }),
             },
         }
     }
