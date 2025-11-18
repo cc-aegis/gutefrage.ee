@@ -34,6 +34,7 @@ use rocket::{Build, Config, Rocket, State, get, launch, routes};
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 use sea_orm::DatabaseConnection;
+use crate::minio::Minio;
 
 pub type ConnectionMapType = Arc<Mutex<HashMap<u64, Arc<Mutex<SplitSink<DuplexStream, Message>>>>>>;
 
@@ -45,9 +46,7 @@ async fn ready(db: &State<DatabaseConnection>) {
     db.ping().await.unwrap()
 }
 
-async fn main_server(metrics: PrometheusMetrics) -> Rocket<Build> {
-    let db = set_up_db().await.unwrap();
-    let minio = set_up_storage().await;
+async fn main_server(db: DatabaseConnection, minio: Minio, metrics: PrometheusMetrics) -> Rocket<Build> {
 
     // this is a <number, ws_connection> map - we keep track of all websocket connections to update all listeners on like
     let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
@@ -79,9 +78,7 @@ async fn main_server(metrics: PrometheusMetrics) -> Rocket<Build> {
         .attach(PrometheusFairing)
 }
 
-async fn metrics_server(metrics: PrometheusMetrics) -> Rocket<Build> {
-    let db = set_up_db().await.unwrap();
-
+async fn metrics_server(db: DatabaseConnection, metrics: PrometheusMetrics) -> Rocket<Build> {
     rocket::custom(Config::figment().merge(("port", 9000)))
         .manage(db)
         .manage(metrics)
@@ -92,9 +89,13 @@ async fn metrics_server(metrics: PrometheusMetrics) -> Rocket<Build> {
 async fn rocket() -> _ {
     let metrics = PrometheusMetrics::new();
 
+    let db_conn_1 = set_up_db().await.unwrap();
+    let db_conn_2 = set_up_db().await.unwrap();
+    let minio = set_up_storage().await;
+
     select! {
-        _ = main_server(metrics.clone()).await.launch() => {},
-        _ = metrics_server(metrics).await.launch() => {},
+        _ = main_server(db_conn_1, minio, metrics.clone()).await.launch() => {},
+        _ = metrics_server(db_conn_2, metrics).await.launch() => {},
     }
 
     rocket::build()
@@ -105,17 +106,21 @@ mod tests {
     use crate::entities::thought;
     use crate::prometheus::metrics::PrometheusMetrics;
     use sea_orm::{DatabaseBackend, MockDatabase, entity::prelude::*};
+    use crate::minio::Minio;
 
     #[async_std::test]
     async fn test_main_server_construction_does_not_panic() {
+        let db = MockDatabase::new(DatabaseBackend::Postgres).into_connection();
+        let minio = Minio::mock();
         let metrics = PrometheusMetrics::new();
-        super::main_server(metrics.clone()).await;
+        super::main_server(db, minio, metrics).await;
     }
 
     #[async_std::test]
     async fn test_metric_server_construction_does_not_panic() {
+        let db = MockDatabase::new(DatabaseBackend::Postgres).into_connection();
         let metrics = PrometheusMetrics::new();
-        super::metrics_server(metrics).await;
+        super::metrics_server(db, metrics).await;
     }
 
     #[async_std::test]
