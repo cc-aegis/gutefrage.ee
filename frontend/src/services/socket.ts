@@ -10,8 +10,6 @@ export const state = reactive({
 
 const URL = import.meta.env.VITE_BACKEND_URL ?? 'ws://localhost:8000'
 
-export const socket = new WebSocket(URL + '/stream')
-
 type WebSocketMessage =
   | {
       message_id: 'vote_update'
@@ -75,21 +73,37 @@ const handlePostRemoval = (data: PostMessage) => {
   }
 }
 
-socket.addEventListener('message', (ev: MessageEvent<string>) => {
-  const data = JSON.parse(ev.data) as WebSocketMessage
+const connect = () => {
+  const socket = new WebSocket(URL + '/stream')
 
-  switch (data.message_id) {
-    case 'vote_update':
-      handleVoteUpdate(data.message_data)
-      break
-    case 'post_add':
-      handlePostAddition(data.message_data)
-      break
-    case 'post_remove':
-      handlePostRemoval(data.message_data)
-      break
+  socket.addEventListener('message', (ev: MessageEvent<string>) => {
+    const data = JSON.parse(ev.data) as WebSocketMessage
+
+    switch (data.message_id) {
+      case 'vote_update':
+        handleVoteUpdate(data.message_data)
+        break
+      case 'post_add':
+        handlePostAddition(data.message_data)
+        break
+      case 'post_remove':
+        handlePostRemoval(data.message_data)
+        break
+    }
+  })
+
+  socket.onclose = () => {
+    console.log('socket connection was closed, trying to reconnect')
+    connect()
   }
-})
+
+  socket.onerror = () => {
+    console.log('websocket error')
+    socket.close()
+  }
+}
+
+connect()
 
 export const resetPostOverrides = () => {
   state.removedPosts.length = 0
