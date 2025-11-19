@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.appName }}-configmap
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.appName }}
+data:
+  minioUser: "{{ .Values.minioUser | b64dec }}"
+  minioPort: "{{ .Values.minioPort }}"
+  minioEndpoint: "https://{{ .Values.minioEndpoint }}"
+  minioBucketName: "{{ .Values.minioBucketName | b64dec }}"
+  dbName: "{{ .Values.dbName | b64dec }}"
+  frontendUrl: "{{ .Values.frontendUrl }}"

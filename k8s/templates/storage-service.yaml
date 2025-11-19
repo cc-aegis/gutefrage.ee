@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.appName }}-storage-service
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.appName }}-cdn
+spec:
+  selector:
+    app: {{ .Values.appName }}-cdn
+  ports:
+    - name: http
+      port: {{ .Values.minioPort }}
+      targetPort: 9000

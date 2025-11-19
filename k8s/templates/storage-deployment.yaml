@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.appName }}-storage
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.appName }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Values.appName }}-cdn
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.appName }}-cdn
+    spec:
+      containers:
+        - name: minio
+          image: {{ .Values.imageRegistry }}minio:latest
+          ports:
+            - containerPort: 9000
+          volumeMounts:
+            - mountPath: {{ .Values.minioDataDir }}
+              name: data
+          command: ["minio"]
+          args:
+            - "server"
+            - "{{ .Values.minioDataDir}}"
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                configMapKeyRef:
+                  key: minioUser
+                  name: {{ .Values.appName }}-configmap
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: minioPassword
+                  name: {{ .Values.appName }}-secrets
+      imagePullSecrets:
+        - name: regcred
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data-pvc

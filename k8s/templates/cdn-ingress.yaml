@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Values.appName }}-cdn-ingress
+  namespace: {{ .Values.namespace}}
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/enable-cors: "false"
+    nginx.ingress.kubernetes.io/proxy-body-size: "5m"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+         - {{ .Values.minioEndpoint }}
+      secretName: cdn-ingress-cert
+  rules:
+    - host: {{ .Values.minioEndpoint }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.appName}}-storage-service
+                port:
+                  number: {{ .Values.minioPort }}

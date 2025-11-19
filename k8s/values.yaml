@@ -1,0 +1,22 @@
+#overriden in GitLab Pipeline
+appName: "gutefrage"
+namespace: "vertikal-rotierender-fisch-staging"
+minioUser: minioUser
+minioPassword:
+minioPort: "9090"
+minioBucketName: "thought-bucket"
+minioDataDir: "/mnt/data"
+minioEndpoint: "cdn.gutefrage.kubernetes.devops.cs.ut.ee"
+dbUser:
+dbPassword:
+dbName: "thoughts"
+dbPort: "5432"
+imageTag: "3e29abdfd103dc206bf3922a709c111c0838e060"
+imageRegistry: "registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/"
+backendImage: "backend"
+frontendImage: "frontend"
+backendPort: "8000"
+metricsPort: "9000"
+frontendPort: "80"
+frontendUrl: "https://gutefrage.kubernetes.devops.cs.ut.ee/"
+jwtSecret:
