@@ -12,17 +12,17 @@ const URL = import.meta.env.VITE_BACKEND_URL ?? 'ws://localhost:8000'
 
 type WebSocketMessage =
   | {
-    message_id: 'vote_update'
-    message_data: UpdateVoteMessage
-  }
+      message_id: 'vote_update'
+      message_data: UpdateVoteMessage
+    }
   | {
-    message_id: 'post_add'
-    message_data: PostMessage
-  }
+      message_id: 'post_add'
+      message_data: PostMessage
+    }
   | {
-    message_id: 'post_remove'
-    message_data: PostMessage
-  }
+      message_id: 'post_remove'
+      message_data: PostMessage
+    }
 
 type UpdateVoteMessage = {
   post_id: number
@@ -93,12 +93,12 @@ const connect = () => {
   })
 
   socket.onclose = () => {
-    console.log("socket connection was closed, trying to reconnect")
+    console.log('socket connection was closed, trying to reconnect')
     connect()
   }
 
   socket.onerror = () => {
-    console.log("websocket error")
+    console.log('websocket error')
     socket.close()
   }
 }
