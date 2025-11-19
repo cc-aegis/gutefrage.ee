@@ -10,7 +10,7 @@ import { EllipsisIcon } from 'lucide-vue-next'
 import type { thoughtType } from './types'
 import http from '@/services/http'
 import { ref } from 'vue'
-import { addPostById } from '../../services/socket'
+import { addPostById } from '@/services/socket'
 
 const loading = ref(false)
 const changeVisibility = (target: 'private' | 'public') => {
