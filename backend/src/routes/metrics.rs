@@ -19,10 +19,9 @@ gutefrage_user_count {user_count}
 # HELP gutefrage_average_latency_seconds derived from last {0:.1} minutes of data.
 gutefrage_average_latency_seconds {average_latency_seconds}
 # HELP gutefrage_total_recent_traffic derived from last {0:.1} minutes of data.
-gutefrage_total_recent_traffic[{1}m] {total_recent_traffic}
+gutefrage_total_recent_traffic {total_recent_traffic}
 # HELP gutefrage_total_recent_errors derived from last {0:.1} minutes of data.
-gutefrage_total_recent_errors[{1}m] {total_recent_errors}",
+gutefrage_total_recent_errors {total_recent_errors}",
         METRIC_RETENTION.as_secs_f32() / 60.0,
-        (METRIC_RETENTION.as_secs_f32() / 60.0).round() as usize,
     )
 }
