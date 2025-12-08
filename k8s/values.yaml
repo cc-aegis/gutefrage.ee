@@ -20,3 +20,4 @@ metricsPort: "9000"
 frontendPort: "80"
 frontendUrl: "https://gutefrage.kubernetes.devops.cs.ut.ee/"
 jwtSecret:
+redisPort: "6379"

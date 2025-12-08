@@ -22,3 +22,6 @@ spec:
     - name: frontend
       port: {{ .Values.frontendPort | int }}
       targetPort: {{ .Values.frontendPort | int }}
+    - name: redis
+      port: {{ .Values.redisPort | int }}
+      targetPort: {{ .Values.redisPort | int }}
