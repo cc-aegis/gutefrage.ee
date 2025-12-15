@@ -1,0 +1,19 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ .Values.appName }}-scaled-object
+  namespace: {{ .Release.Namespace }}
+spec:
+  scaleTargetRef:
+    kind: Deployment
+    name: {{ .Values.appName }}-deployment # name of the deployment, must be in the same namespace as ScaledObject
+  minReplicaCount: 1
+  maxReplicaCount: 10
+  pollingInterval: 10
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://gutefrage-service:9000
+        metricName: gutefrage_total_recent_traffic
+        threshold: '100'
+        query: gutefrage_total_recent_traffic
