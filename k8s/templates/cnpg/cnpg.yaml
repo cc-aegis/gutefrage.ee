@@ -2,7 +2,7 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: {{ .Values.appName }}-cluster
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
 spec:
   instances: 1
   bootstrap:

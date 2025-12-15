@@ -278,13 +278,13 @@ deploy:
   stage: deploy
   variables:
     APP_NAME: gutefrage
-    NAMESPACE: vertikal-rotierender-fisch-staging
+    NAMESPACE: vertikal-rotierender-fisch-prod
   needs:
    - job: backend-docker-build
    - job: frontend-docker-build
   environment: production
   script:
-    - helm upgrade "$APP_NAME" k8s/. -n "$NAMESPACE" --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="$CI_COMMIT_SHA",jwtSecret="$JWT_SECRET"
+    - helm upgrade "$APP_NAME" k8s/. -n "$NAMESPACE" --rollback-on-failure --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="$CI_COMMIT_SHA",jwtSecret="$JWT_SECRET"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
