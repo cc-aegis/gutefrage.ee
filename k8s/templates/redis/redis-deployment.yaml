@@ -4,7 +4,7 @@ metadata:
   name: {{ .Values.appName }}-redis
   namespace: {{ .Release.Namespace | default .Values.namespace }}
   labels:
-    app: {{ .Values.appName }}
+    app: {{ .Values.appName }}-redis
 spec:
   replicas: 1
   selector:
