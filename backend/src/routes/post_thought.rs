@@ -57,7 +57,7 @@ pub async fn post_thought(
     minio: &State<Minio>,
     input: Json<NewThought>,
     auth: Auth,
-    redis_conn: &State<Mutex<Connection>>,
+    #[cfg(not(test))] redis_conn: &State<Mutex<Connection>>,
 ) -> Result<(), BadRequest<&'static str>> {
     let NewThought {
         is_anonymous,
@@ -110,6 +110,7 @@ pub async fn post_thought(
         .await
         .unwrap();
 
+    #[cfg(not(test))]
     store_new_message_id(redis_conn.lock().await.deref_mut(), created_thought.id).await;
 
     Ok(())

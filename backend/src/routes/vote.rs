@@ -41,7 +41,7 @@ pub async fn vote(
     db: &State<DatabaseConnection>,
     input: Json<VoteBody>,
     auth: Auth,
-    redis_conn: &State<Mutex<Connection>>,
+    #[cfg(not(test))] redis_conn: &State<Mutex<Connection>>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VoteBody { post_id, vote_type } = input.into_inner();
 
@@ -87,7 +87,8 @@ pub async fn vote(
         .await
         .unwrap() as i32;
 
-    let _ = store_vote(
+    #[cfg(not(test))]
+    store_vote(
         redis_conn.lock().await.deref_mut(),
         &VoteUpdateMessage::new(post_id, total_upvotes, total_downvotes),
     )
