@@ -1,11 +1,8 @@
-use crate::ConnectionMapType;
 use crate::auth::request::Auth;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
-use crate::socket::post::{stream_post_addition, stream_post_removal};
 use crate::socket::redis::{store_new_message_id, store_removed_message_id};
 use redis::Connection;
-use redis::cluster_async::ClusterConnection;
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};

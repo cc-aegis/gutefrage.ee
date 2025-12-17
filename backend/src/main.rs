@@ -25,9 +25,7 @@ use crate::routes::signup::signup;
 use crate::routes::stream::stream;
 use crate::routes::vote::vote;
 use crate::setup::{get_cors, set_up_db, set_up_storage};
-use redis::cluster::ClusterClient;
-use redis::cluster_async::ClusterConnection;
-use redis::{Client, Connection, RedisResult};
+use redis::{Client, Connection};
 use rocket::futures::stream::SplitSink;
 use rocket::tokio::sync::Mutex;
 use rocket::tokio::{select, task};
@@ -109,7 +107,7 @@ async fn setup_redis(mut conn_map: ConnectionMapType) {
         }
     });
 
-    forever.await;
+    let _ = forever.await;
 }
 
 #[launch]

@@ -1,11 +1,9 @@
-use crate::ConnectionMapType;
 use crate::auth::request::Auth;
 use crate::entities::prelude::{Thought, Vote};
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::socket::redis::store_vote;
-use crate::socket::vote::{VoteUpdateMessage, stream_like_data};
+use crate::socket::vote::VoteUpdateMessage;
 use redis::Connection;
-use redis::cluster_async::ClusterConnection;
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};

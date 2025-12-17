@@ -1,6 +1,5 @@
 use crate::ConnectionMapType;
 use crate::routes::stream::{WebSocketMessage, ws_message};
-use rocket::State;
 use rocket::futures::SinkExt;
 use rocket::serde::{self};
 use serde::Serialize;
