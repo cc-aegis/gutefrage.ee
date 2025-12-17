@@ -19,3 +19,6 @@ rules:
   - apiGroups: ["postgresql.cnpg.io"]
     resources: ["clusters"]
     verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
+  - apiGroups: ["keda.sh"]
+    resources: ["scaledobjects"]
+    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
