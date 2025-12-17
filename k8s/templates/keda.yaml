@@ -8,12 +8,12 @@ spec:
     kind: Deployment
     name: {{ .Values.appName }}-deployment # name of the deployment, must be in the same namespace as ScaledObject
   minReplicaCount: 1
-  maxReplicaCount: 10
+  maxReplicaCount: {{ .Values.maxReplicas }}
   pollingInterval: 10
   triggers:
     - type: prometheus
       metadata:
-        serverAddress: http://gutefrage-service:9000
+        serverAddress: http://prometheus-server.prometheus-stack.svc.cluster.local:9090
         metricName: gutefrage_total_recent_traffic
-        threshold: '100'
+        threshold: '5'
         query: gutefrage_total_recent_traffic

@@ -1,6 +1,7 @@
 #overriden in GitLab Pipeline
 appName: "gutefrage"
 namespace: "vertikal-rotierender-fisch-staging"
+maxReplicas: 10
 minioUser: minioUser
 minioPassword:
 minioPort: "9090"
