@@ -53,8 +53,7 @@ async fn main_server(
     minio: Minio,
     metrics: PrometheusMetrics,
     cors: Cors,
-    #[cfg(not(test))]
-    connection_map: ConnectionMapType,
+    #[cfg(not(test))] connection_map: ConnectionMapType,
 ) -> Rocket<Build> {
     let redis_conn = Mutex::new(redis_conn());
 
