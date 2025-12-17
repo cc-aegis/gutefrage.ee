@@ -225,7 +225,6 @@ backend-docker-build:
     BUILDAH_FORMAT: docker
   needs:
     - job: backend-test
-    - job: backend-test-coverage
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
@@ -244,12 +243,13 @@ backend-docker-build:
       when: manual
 
 frontend-image-check:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
   stage: image-scan
   needs:
     - frontend-docker-build
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - apk add trivy
   script:
     - trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code $FRONTEND_IMAGE
   after_script:
@@ -264,12 +264,13 @@ frontend-image-check:
       when: manual
 
 backend-image-check:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
   stage: image-scan
   needs:
     - job: backend-docker-build
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - apk add trivy
   script:
     - trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code $BACKEND_IMAGE
   after_script:
