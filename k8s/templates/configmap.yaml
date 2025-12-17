@@ -12,3 +12,4 @@ data:
   minioBucketName: "{{ .Values.minioBucketName | b64dec }}"
   dbName: "{{ .Values.dbName | b64dec }}"
   frontendUrl: "{{ ternary .Values.frontendUrl .Values.frontedDev .Values.isProd }}"
+  redisUrl: "redis://{{ .Values.appName}}-redis-service:{{ .Values.redisPort }}"

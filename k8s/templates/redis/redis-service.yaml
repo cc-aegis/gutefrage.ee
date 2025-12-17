@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.appName }}-redis-service
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
+  labels:
+    app: {{ .Values.appName }}-redis
+spec:
+  selector:
+    app: {{ .Values.appName }}-redis
+  ports:
+    - name: http
+      port: {{ .Values.redisPort | int }}
+      targetPort: {{ .Values.redisPort | int }}
