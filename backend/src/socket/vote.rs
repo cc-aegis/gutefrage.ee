@@ -45,3 +45,23 @@ pub async fn stream_like_data(
         Err(_) => panic!("couldn't send vote update"),
     };
 }
+
+#[cfg(test)]
+mod tests {
+    use std::{collections::HashMap, sync::Arc};
+
+    use rocket::{State, tokio::sync::Mutex};
+
+    use crate::ConnectionMapType;
+    use crate::socket::vote::{VoteUpdateMessage, stream_like_data};
+
+    #[async_std::test]
+    async fn test_empty_stream_voting() {
+        let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
+        stream_like_data(
+            State::from(&connection_map),
+            VoteUpdateMessage::new(1, 2, 3),
+        )
+        .await;
+    }
+}
