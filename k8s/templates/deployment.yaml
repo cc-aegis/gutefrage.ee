@@ -89,6 +89,11 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.appName }}-secrets
                   key: jwtSecret
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ .Values.appName }}-configmap
+                  key: redisUrl
 
         - name: "frontend"
           image: {{ .Values.imageRegistry }}{{ .Values.frontendImage }}:{{ .Values.imageTag }}
