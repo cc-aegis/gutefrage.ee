@@ -1,17 +1,23 @@
-use crate::ConnectionMapType;
 use crate::auth::request::Auth;
 use crate::entities::prelude::{Thought, Vote};
 use crate::entities::sea_orm_active_enums::VoteType;
-use crate::socket::vote::{VoteUpdateMessage, stream_like_data};
+use crate::socket::redis::store_vote;
+use crate::socket::vote::VoteUpdateMessage;
+#[cfg(not(test))]
+use redis::Connection;
+#[cfg(test)]
+type Connection = ();
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};
+use rocket::tokio::sync::Mutex;
 use rocket::{State, patch};
 use sea_orm::PaginatorTrait;
 use sea_orm::QueryFilter;
 use sea_orm::{ColumnTrait, Set};
 use sea_orm::{DatabaseConnection, EntityTrait};
 use serde::Serialize;
+use std::ops::DerefMut;
 
 const RESPONSE_THOUGHT_DOES_NOT_EXIST: &str = "thought-does-not-exist";
 
@@ -38,7 +44,7 @@ pub async fn vote(
     db: &State<DatabaseConnection>,
     input: Json<VoteBody>,
     auth: Auth,
-    connection_map: &State<ConnectionMapType>,
+    redis_conn: &State<Mutex<Connection>>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VoteBody { post_id, vote_type } = input.into_inner();
 
@@ -84,9 +90,10 @@ pub async fn vote(
         .await
         .unwrap() as i32;
 
-    let _ = stream_like_data(
-        connection_map,
-        VoteUpdateMessage::new(post_id, total_upvotes, total_downvotes),
+    #[cfg(not(test))]
+    store_vote(
+        redis_conn.lock().await.deref_mut(),
+        &VoteUpdateMessage::new(post_id, total_upvotes, total_downvotes),
     )
     .await;
 

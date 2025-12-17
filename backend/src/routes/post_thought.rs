@@ -1,17 +1,21 @@
-use crate::ConnectionMapType;
 use crate::auth::request::Auth;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::minio::Minio;
-use crate::socket::post::stream_post_addition;
+use crate::socket::redis::store_new_message_id;
+#[cfg(not(test))]
+use redis::Connection;
+#[cfg(test)]
+type Connection = ();
 use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
+use rocket::tokio::sync::Mutex;
 use rocket::{State, post};
 use sanitize_html::rules::Rules;
 use sanitize_html::sanitize_str;
 use sea_orm::{ActiveValue, DatabaseConnection, EntityTrait};
-use std::ops::RangeInclusive;
+use std::ops::{DerefMut, RangeInclusive};
 
 const ACCEPTED_TITLE_LENGTH: RangeInclusive<usize> = 1..=80;
 const ACCEPTED_THOUGHT_LENGTH_WITHOUT_ATTACHMENTS: RangeInclusive<usize> = 1..=480;
@@ -56,7 +60,7 @@ pub async fn post_thought(
     minio: &State<Minio>,
     input: Json<NewThought>,
     auth: Auth,
-    connection_map: &State<ConnectionMapType>,
+    redis_conn: &State<Mutex<Connection>>,
 ) -> Result<(), BadRequest<&'static str>> {
     let NewThought {
         is_anonymous,
@@ -109,7 +113,8 @@ pub async fn post_thought(
         .await
         .unwrap();
 
-    let _ = stream_post_addition(connection_map, created_thought.id).await;
+    #[cfg(not(test))]
+    store_new_message_id(redis_conn.lock().await.deref_mut(), created_thought.id).await;
 
     Ok(())
 }

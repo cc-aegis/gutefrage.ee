@@ -9,9 +9,6 @@ mod routes;
 mod setup;
 mod socket;
 
-use std::collections::HashMap;
-use std::sync::Arc;
-
 use crate::minio::Minio;
 use crate::prometheus::fairings::PrometheusFairing;
 use crate::prometheus::metrics::PrometheusMetrics;
@@ -28,14 +25,18 @@ use crate::routes::signup::signup;
 use crate::routes::stream::stream;
 use crate::routes::vote::vote;
 use crate::setup::{get_cors, set_up_db, set_up_storage};
+use redis::{Client, Connection};
 use rocket::futures::stream::SplitSink;
-use rocket::tokio::select;
 use rocket::tokio::sync::Mutex;
+use rocket::tokio::{select, task};
 use rocket::{Build, Config, Rocket, State, get, launch, routes};
 use rocket_cors::Cors;
 use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 use sea_orm::DatabaseConnection;
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::Duration;
 
 pub type ConnectionMapType = Arc<Mutex<HashMap<u64, Arc<Mutex<SplitSink<DuplexStream, Message>>>>>>;
 
@@ -52,15 +53,20 @@ async fn main_server(
     minio: Minio,
     metrics: PrometheusMetrics,
     cors: Cors,
+    connection_map: ConnectionMapType,
 ) -> Rocket<Build> {
-    // this is a <number, ws_connection> map - we keep track of all websocket connections to update all listeners on like
-    let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
+    #[cfg(not(test))]
+    let redis_conn = Mutex::new(redis_conn());
+
+    #[cfg(test)]
+    let redis_conn = Mutex::new(());
 
     rocket::custom(Config::figment().merge(("port", 8000)))
         .manage(db)
         .manage(minio)
         .manage(connection_map)
         .manage(metrics)
+        .manage(redis_conn)
         .mount(
             "/",
             routes![
@@ -90,6 +96,24 @@ async fn metrics_server(db: DatabaseConnection, metrics: PrometheusMetrics) -> R
         .mount("/", routes![metrics])
 }
 
+fn redis_conn() -> Connection {
+    let client = Client::open("redis://127.0.0.1/").unwrap();
+    client.get_connection().unwrap()
+}
+
+async fn setup_redis(mut conn_map: ConnectionMapType) {
+    let forever = task::spawn(async move {
+        let mut offset = None;
+        loop {
+            rocket::tokio::time::sleep(Duration::from_millis(100)).await;
+            offset =
+                Some(socket::redis::send_updates(&mut redis_conn(), &mut conn_map, offset).await);
+        }
+    });
+
+    let _ = forever.await;
+}
+
 #[launch]
 async fn rocket() -> _ {
     let metrics = PrometheusMetrics::new();
@@ -99,9 +123,13 @@ async fn rocket() -> _ {
     let minio = set_up_storage().await;
     let cors = get_cors();
 
+    // this is a <number, ws_connection> map - we keep track of all websocket connections to update all listeners on like
+    let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
+
     select! {
-        _ = main_server(db_conn_1, minio, metrics.clone(), cors).await.launch() => {},
+        _ = main_server(db_conn_1, minio, metrics.clone(), cors, Arc::clone(&connection_map)).await.launch() => {},
         _ = metrics_server(db_conn_2, metrics).await.launch() => {},
+        _ = setup_redis(connection_map) => {},
     }
 
     rocket::build()
@@ -109,10 +137,14 @@ async fn rocket() -> _ {
 
 #[cfg(test)]
 mod tests {
+    use crate::ConnectionMapType;
     use crate::entities::thought;
     use crate::minio::Minio;
     use crate::prometheus::metrics::PrometheusMetrics;
+    use rocket::tokio::sync::Mutex;
     use sea_orm::{DatabaseBackend, MockDatabase, entity::prelude::*};
+    use std::collections::HashMap;
+    use std::sync::Arc;
 
     #[async_std::test]
     async fn test_main_server_construction_does_not_panic() {
@@ -120,7 +152,8 @@ mod tests {
         let minio = Minio::mock();
         let metrics = PrometheusMetrics::new();
         let cors = rocket_cors::CorsOptions::default().to_cors().unwrap();
-        super::main_server(db, minio, metrics, cors).await;
+        let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
+        super::main_server(db, minio, metrics, cors, connection_map).await;
     }
 
     #[async_std::test]

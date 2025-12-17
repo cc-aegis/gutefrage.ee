@@ -1,6 +1,5 @@
 use crate::ConnectionMapType;
 use crate::routes::stream::{WebSocketMessage, ws_message};
-use rocket::State;
 use rocket::futures::SinkExt;
 use rocket::serde::{self};
 use serde::Serialize;
@@ -9,11 +8,11 @@ use serde::Serialize;
 #[serde(crate = "rocket::serde")]
 pub struct VoteUpdateMessage {
     #[serde(alias = "post_id")]
-    post_id: i32,
+    pub post_id: i32,
     #[serde(alias = "upvotes")]
-    upvotes: i32,
+    pub upvotes: i32,
     #[serde(alias = "downvotes")]
-    downvotes: i32,
+    pub downvotes: i32,
 }
 
 impl VoteUpdateMessage {
@@ -27,7 +26,7 @@ impl VoteUpdateMessage {
 }
 
 pub async fn stream_like_data(
-    connection_map: &State<ConnectionMapType>,
+    connection_map: &ConnectionMapType,
     updated_thought: VoteUpdateMessage,
 ) {
     match connection_map.try_lock() {
@@ -45,4 +44,24 @@ pub async fn stream_like_data(
         }
         Err(_) => panic!("couldn't send vote update"),
     };
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{collections::HashMap, sync::Arc};
+
+    use rocket::{State, tokio::sync::Mutex};
+
+    use crate::ConnectionMapType;
+    use crate::socket::vote::{VoteUpdateMessage, stream_like_data};
+
+    #[async_std::test]
+    async fn test_empty_stream_voting() {
+        let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
+        stream_like_data(
+            State::from(&connection_map),
+            VoteUpdateMessage::new(1, 2, 3),
+        )
+        .await;
+    }
 }
