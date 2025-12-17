@@ -9,11 +9,11 @@ use serde::Serialize;
 #[serde(crate = "rocket::serde")]
 pub struct VoteUpdateMessage {
     #[serde(alias = "post_id")]
-    post_id: i32,
+    pub post_id: i32,
     #[serde(alias = "upvotes")]
-    upvotes: i32,
+    pub upvotes: i32,
     #[serde(alias = "downvotes")]
-    downvotes: i32,
+    pub downvotes: i32,
 }
 
 impl VoteUpdateMessage {
@@ -27,7 +27,7 @@ impl VoteUpdateMessage {
 }
 
 pub async fn stream_like_data(
-    connection_map: &State<ConnectionMapType>,
+    connection_map: &ConnectionMapType,
     updated_thought: VoteUpdateMessage,
 ) {
     match connection_map.try_lock() {

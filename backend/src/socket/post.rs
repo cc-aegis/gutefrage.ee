@@ -9,10 +9,10 @@ use serde::Serialize;
 #[serde(crate = "rocket::serde")]
 pub struct PostMessage {
     #[serde(alias = "post_id")]
-    post_id: i32,
+    pub post_id: i32,
 }
 
-pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, post_id: i32) {
+pub async fn stream_post_addition(connection_map: &ConnectionMapType, post_id: i32) {
     match connection_map.try_lock() {
         Ok(mut map) => {
             for connection in map.values_mut() {
@@ -30,7 +30,7 @@ pub async fn stream_post_addition(connection_map: &State<ConnectionMapType>, pos
     };
 }
 
-pub async fn stream_post_removal(connection_map: &State<ConnectionMapType>, post_id: i32) {
+pub async fn stream_post_removal(connection_map: &ConnectionMapType, post_id: i32) {
     match connection_map.try_lock() {
         Ok(mut map) => {
             for connection in map.values_mut() {

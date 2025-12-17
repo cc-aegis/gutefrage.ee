@@ -3,14 +3,19 @@ use crate::auth::request::Auth;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::socket::post::{stream_post_addition, stream_post_removal};
+use crate::socket::redis::{store_new_message_id, store_removed_message_id};
+use redis::Connection;
+use redis::cluster_async::ClusterConnection;
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};
+use rocket::tokio::sync::Mutex;
 use rocket::{State, patch};
 use sea_orm::{ActiveModelTrait, ColumnTrait, QueryFilter};
 use sea_orm::{DatabaseConnection, EntityTrait};
 use sea_orm::{QuerySelect, Set};
 use serde::Serialize;
+use std::ops::DerefMut;
 
 const RESPONSE_THOUGHT_DOES_NOT_EXIST: &str = "thought-does-not-exist";
 
@@ -34,7 +39,7 @@ pub async fn change_thought_visibility(
     db: &State<DatabaseConnection>,
     input: Json<VisibilityBody>,
     auth: Auth,
-    connection_map: &State<ConnectionMapType>,
+    redis_conn: &State<Mutex<Connection>>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VisibilityBody {
         post_id,
@@ -60,9 +65,9 @@ pub async fn change_thought_visibility(
         .map_err(|_| BadRequest(RESPONSE_THOUGHT_DOES_NOT_EXIST))?;
 
     if target_visibility == VisibilityType::Public {
-        let _ = stream_post_addition(connection_map, thought.id).await;
+        let _ = store_new_message_id(redis_conn.lock().await.deref_mut(), thought.id).await;
     } else {
-        let _ = stream_post_removal(connection_map, thought.id).await;
+        let _ = store_removed_message_id(redis_conn.lock().await.deref_mut(), thought.id).await;
     }
 
     Ok(())
