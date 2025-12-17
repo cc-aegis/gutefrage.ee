@@ -56,7 +56,7 @@ frontend-dependency:
       when: manual
 
 frontend-format:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:slim
   stage: analyse
   needs:
     - job: frontend-dependency
@@ -82,7 +82,7 @@ frontend-format:
       when: manual
 
 frontend-lint:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:slim
   stage: analyse
   needs:
     - job: frontend-dependency
