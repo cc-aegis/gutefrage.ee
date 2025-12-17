@@ -3,7 +3,10 @@ use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::minio::Minio;
 use crate::socket::redis::store_new_message_id;
+#[cfg(not(test))]
 use redis::Connection;
+#[cfg(test)]
+type Connection = ();
 use rocket::response::status::BadRequest;
 use rocket::serde::Deserialize;
 use rocket::serde::json::Json;
@@ -57,8 +60,7 @@ pub async fn post_thought(
     minio: &State<Minio>,
     input: Json<NewThought>,
     auth: Auth,
-    #[cfg(not(test))] redis_conn: &State<Mutex<Connection>>,
-    #[cfg(test)] redis_conn: &State<()>,
+    redis_conn: &State<Mutex<Connection>>,
 ) -> Result<(), BadRequest<&'static str>> {
     let NewThought {
         is_anonymous,

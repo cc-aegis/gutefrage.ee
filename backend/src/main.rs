@@ -59,7 +59,7 @@ async fn main_server(
     let redis_conn = Mutex::new(redis_conn());
 
     #[cfg(test)]
-    let redis_conn = ();
+    let redis_conn = Mutex::new(());
 
     rocket::custom(Config::figment().merge(("port", 8000)))
         .manage(db)

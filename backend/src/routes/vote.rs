@@ -3,7 +3,10 @@ use crate::entities::prelude::{Thought, Vote};
 use crate::entities::sea_orm_active_enums::VoteType;
 use crate::socket::redis::store_vote;
 use crate::socket::vote::VoteUpdateMessage;
+#[cfg(not(test))]
 use redis::Connection;
+#[cfg(test)]
+type Connection = ();
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};
@@ -41,8 +44,7 @@ pub async fn vote(
     db: &State<DatabaseConnection>,
     input: Json<VoteBody>,
     auth: Auth,
-    #[cfg(not(test))] redis_conn: &State<Mutex<Connection>>,
-    #[cfg(test)] redis_conn: &State<()>,
+    redis_conn: &State<Mutex<Connection>>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VoteBody { post_id, vote_type } = input.into_inner();
 

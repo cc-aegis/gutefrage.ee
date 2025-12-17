@@ -2,7 +2,10 @@ use crate::auth::request::Auth;
 use crate::entities::prelude::Thought;
 use crate::entities::thought;
 use crate::socket::redis::{store_new_message_id, store_removed_message_id};
+#[cfg(not(test))]
 use redis::Connection;
+#[cfg(test)]
+type Connection = ();
 use rocket::response::status::BadRequest;
 use rocket::serde::json::Json;
 use rocket::serde::{self, Deserialize};
@@ -36,8 +39,7 @@ pub async fn change_thought_visibility(
     db: &State<DatabaseConnection>,
     input: Json<VisibilityBody>,
     auth: Auth,
-    #[cfg(not(test))] redis_conn: &State<Mutex<Connection>>,
-    #[cfg(test)] redis_conn: &State<()>,
+    redis_conn: &State<Mutex<Connection>>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VisibilityBody {
         post_id,
