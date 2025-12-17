@@ -249,9 +249,7 @@ frontend-image-check:
     - frontend-docker-build
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - sudo apt-get install wget
-    - wget https://github.com/aquasecurity/trivy/releases/download/v0.68.2/trivy_0.68.2_Linux-64bit.deb
-    - sudo dpkg -i trivy_0.68.2_Linux-64bit.deb
+    - rpm -ivh https://github.com/aquasecurity/trivy/releases/download/v0.68.2/trivy_0.68.2_Linux-64bit.rpm
   script:
     - trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code $FRONTEND_IMAGE
   after_script:
@@ -272,9 +270,7 @@ backend-image-check:
     - job: backend-docker-build
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - sudo apt-get install wget
-    - wget https://github.com/aquasecurity/trivy/releases/download/v0.68.2/trivy_0.68.2_Linux-64bit.deb
-    - sudo dpkg -i trivy_0.68.2_Linux-64bit.deb
+    - rpm -ivh https://github.com/aquasecurity/trivy/releases/download/v0.68.2/trivy_0.68.2_Linux-64bit.rpm
   script:
     - trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code $BACKEND_IMAGE
   after_script:
