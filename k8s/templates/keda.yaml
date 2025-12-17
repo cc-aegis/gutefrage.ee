@@ -2,7 +2,7 @@ apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
 metadata:
   name: {{ .Values.appName }}-scaled-object
-  namespace: {{ .Release.Namespace }}
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
 spec:
   scaleTargetRef:
     kind: Deployment
@@ -15,5 +15,5 @@ spec:
       metadata:
         serverAddress: http://prometheus-stack-kube-prom-prometheus.prometheus-stack.svc.cluster.local:9090
         metricName: gutefrage_total_recent_traffic
-        threshold: '30'
-        query: gutefrage_total_recent_traffic
+        threshold: '100'
+        query: sum(gutefrage_total_recent_traffic{namespace="{{ .Release.Namespace }}"})
