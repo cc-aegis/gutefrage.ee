@@ -36,6 +36,7 @@ pub async fn change_thought_visibility(
     db: &State<DatabaseConnection>,
     input: Json<VisibilityBody>,
     auth: Auth,
+    #[cfg(not(test))]
     redis_conn: &State<Mutex<Connection>>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VisibilityBody {
@@ -61,6 +62,7 @@ pub async fn change_thought_visibility(
         .await
         .map_err(|_| BadRequest(RESPONSE_THOUGHT_DOES_NOT_EXIST))?;
 
+    #[cfg(not(test))]
     if target_visibility == VisibilityType::Public {
         let _ = store_new_message_id(redis_conn.lock().await.deref_mut(), thought.id).await;
     } else {

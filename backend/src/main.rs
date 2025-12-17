@@ -53,9 +53,13 @@ async fn main_server(
     minio: Minio,
     metrics: PrometheusMetrics,
     cors: Cors,
+    #[cfg(not(test))]
     connection_map: ConnectionMapType,
 ) -> Rocket<Build> {
     let redis_conn = Mutex::new(redis_conn());
+
+    #[cfg(test)]
+    let connection_map = ();
 
     rocket::custom(Config::figment().merge(("port", 8000)))
         .manage(db)
@@ -148,8 +152,7 @@ mod tests {
         let minio = Minio::mock();
         let metrics = PrometheusMetrics::new();
         let cors = rocket_cors::CorsOptions::default().to_cors().unwrap();
-        let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
-        super::main_server(db, minio, metrics, cors, connection_map).await;
+        super::main_server(db, minio, metrics, cors).await;
     }
 
     #[async_std::test]
