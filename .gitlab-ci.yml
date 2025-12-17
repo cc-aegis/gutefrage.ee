@@ -8,8 +8,8 @@ stages:
   - deploy
 
 variables:
-  BACKEND_IMAGE: $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA
-  FRONTEND_IMAGE: $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA
+  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+  FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
 
 include:
   - template: Security/Secret-Detection.gitlab-ci.yml
@@ -204,8 +204,8 @@ frontend-docker-build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd frontend
-    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $FRONTEND_IMAGE .
-    - buildah push $FRONTEND_IMAGE $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $CI_COMMIT_SHA .
+    - buildah push $CI_COMMIT_SHA "$FRONTEND_IMAGE"
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
@@ -229,8 +229,8 @@ backend-docker-build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd backend
-    - buildah build -t $BACKEND_IMAGE .
-    - buildah push $BACKEND_IMAGE $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    - buildah build -t $CI_COMMIT_SHA .
+    - buildah push $CI_COMMIT_SHA $BACKEND_IMAGE
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
