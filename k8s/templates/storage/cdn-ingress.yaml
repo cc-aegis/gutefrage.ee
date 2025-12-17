@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ .Values.appName }}-cdn-ingress
-  namespace: {{ .Values.namespace}}
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/enable-cors: "false"
@@ -11,10 +11,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-         - {{ .Values.minioEndpoint }}
+         - {{ ternary .Values.minioEndpoint .Values.minioDevEndpoint .Values.isProd }}
       secretName: cdn-ingress-cert
   rules:
-    - host: {{ .Values.minioEndpoint }}
+    - host: {{ ternary .Values.minioEndpoint .Values.minioDevEndpoint .Values.isProd }}
       http:
         paths:
           - path: /

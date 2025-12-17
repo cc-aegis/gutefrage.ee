@@ -1,4 +1,4 @@
-FROM registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24 AS builder
+FROM registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:slim AS builder
 
 WORKDIR /usr/app
 RUN chown -R node:node ./
@@ -13,7 +13,7 @@ COPY --chown=node:node ./ ./
 
 RUN npm run build
 
-FROM registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/nginx:stable-alpine AS production
+FROM registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/nginx:alpine AS production
 
 COPY --from=builder /usr/app/dist /usr/share/nginx/html
 COPY --from=builder /usr/app/nginx/default.conf /etc/nginx/conf.d/default.conf

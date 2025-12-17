@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.appName }}-redis
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
+  labels:
+    app: {{ .Values.appName }}-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.appName }}-redis
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.appName }}-redis
+    spec:
+      containers:
+        - name: redis
+          image: {{ .Values.imageRegistry}}redis:alpine
+          ports:
+            - containerPort: {{ .Values.redisPort | int }}
+          command:
+            - redis-server
+            - "/redis-master/redis.conf"
+          volumeMounts:
+            - mountPath: /redis-master
+              name: config
+            - mountPath: /data
+              name: data
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: redis-configmap
+            items:
+              - key: redis-config
+                path: redis.conf
+      imagePullSecrets:
+        - name: regcred

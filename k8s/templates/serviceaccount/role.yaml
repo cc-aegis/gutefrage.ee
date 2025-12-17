@@ -2,7 +2,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: cicd-sa-role
-  namespace: {{ .Values.namespace}}
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
 rules:
   - apiGroups: [""]
     resources: ["pods", "pods/log", "configmaps", "secrets", "serviceaccounts", "persistentvolumeclaims", "services"]

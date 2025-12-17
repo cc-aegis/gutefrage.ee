@@ -2,7 +2,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: cicd-sa-rolebinding
-  namespace: {{ .Values.namespace}}
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role

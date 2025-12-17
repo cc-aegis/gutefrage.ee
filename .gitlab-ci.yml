@@ -4,7 +4,12 @@ stages:
   - analyse
   - test
   - docker-build
+  - image-scan
   - deploy
+
+variables:
+  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+  FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
 
 include:
   - template: Security/Secret-Detection.gitlab-ci.yml
@@ -24,7 +29,7 @@ secret_detection:
       fi
 
 frontend-dependency:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:slim
   stage: dependencies
   script:
     - cd frontend
@@ -51,7 +56,7 @@ frontend-dependency:
       when: manual
 
 frontend-format:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:slim
   stage: analyse
   needs:
     - job: frontend-dependency
@@ -77,7 +82,7 @@ frontend-format:
       when: manual
 
 frontend-lint:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:24
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:slim
   stage: analyse
   needs:
     - job: frontend-dependency
@@ -170,13 +175,27 @@ backend-migration-lint:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
+helm-lint:
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
+  stage: analyse
+  needs: []
+  script:
+    - trivy fs ./k8s/
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - k8s/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
 frontend-docker-build:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
   stage: docker-build
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_FORMAT: docker
-    IMAGE_TAG: $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA
   needs:
     - job: frontend-format
     - job: frontend-lint
@@ -185,8 +204,8 @@ frontend-docker-build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd frontend
-    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $IMAGE_TAG .
-    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $CI_COMMIT_SHA .
+    - buildah push $CI_COMMIT_SHA "$FRONTEND_IMAGE"
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
@@ -204,18 +223,56 @@ backend-docker-build:
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_FORMAT: docker
-    IMAGE_TAG: $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA
   needs:
     - job: backend-test
-    - job: backend-test-coverage
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd backend
-    - buildah build -t $IMAGE_TAG .
-    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    - buildah build -t $CI_COMMIT_SHA .
+    - buildah push $CI_COMMIT_SHA $BACKEND_IMAGE
   after_script:
     - buildah logout $CI_REGISTRY
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
+frontend-image-check:
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
+  stage: image-scan
+  needs:
+    - frontend-docker-build
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | trivy registry login --username "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+  script:
+    - trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 "$FRONTEND_IMAGE"
+  after_script:
+    - trivy registry logout $CI_REGISTRY
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
+backend-image-check:
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
+  stage: image-scan
+  needs:
+    - job: backend-docker-build
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | trivy registry login --username "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+  script:
+    - trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$BACKEND_IMAGE"
+  after_script:
+    - trivy registry logout $CI_REGISTRY
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
@@ -278,13 +335,14 @@ deploy:
   stage: deploy
   variables:
     APP_NAME: gutefrage
-    NAMESPACE: vertikal-rotierender-fisch-staging
+    NAMESPACE: vertikal-rotierender-fisch-prod
   needs:
-   - job: backend-docker-build
-   - job: frontend-docker-build
+   - job: helm-lint
+   - job: frontend-image-check
+   - job: backend-image-check
   environment: production
   script:
-    - helm upgrade "$APP_NAME" k8s/. -n "$NAMESPACE" --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="$CI_COMMIT_SHA",jwtSecret="$JWT_SECRET"
+    - helm upgrade "$APP_NAME" k8s/. -n "$NAMESPACE" --atomic --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="$CI_COMMIT_SHA",jwtSecret="$JWT_SECRET",isProd=true
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always

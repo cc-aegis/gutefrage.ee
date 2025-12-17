@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ .Values.appName }}-ingress
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/rewrite-target: /$1
@@ -11,13 +11,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - gutefrage.kubernetes.devops.cs.ut.ee
+        - {{ ternary .Values.ingressProd .Values.ingressDev .Values.isProd }}
       secretName: ingress-cert
-    - hosts:
-        - {{ .Values.minioEndpoint }}
-      secretName: cdn-ingress-cert
   rules:
-    - host: gutefrage.kubernetes.devops.cs.ut.ee
+    - host: {{ ternary .Values.ingressProd .Values.ingressDev .Values.isProd }}
       http:
         paths:
           - path: /api(.*)
