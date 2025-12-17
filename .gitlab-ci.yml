@@ -342,7 +342,7 @@ deploy:
    - job: backend-image-check
   environment: production
   script:
-    - helm upgrade "$APP_NAME" k8s/. -n "$NAMESPACE" --atomic --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="$CI_COMMIT_SHA",jwtSecret="$JWT_SECRET"
+    - helm upgrade "$APP_NAME" k8s/. -n "$NAMESPACE" --atomic --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="$CI_COMMIT_SHA",jwtSecret="$JWT_SECRET",isProd=true
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
