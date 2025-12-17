@@ -243,18 +243,16 @@ backend-docker-build:
       when: manual
 
 frontend-image-check:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
   stage: image-scan
   needs:
     - frontend-docker-build
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - rpm -ivh https://github.com/aquasecurity/trivy/releases/download/v0.68.2/trivy_0.68.2_Linux-64bit.rpm
+    - echo "$CI_REGISTRY_PASSWORD" | trivy registry login --username "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
-    - buildah pull "$FRONTEND_IMAGE"
     - trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$FRONTEND_IMAGE"
   after_script:
-    - buildah logout $CI_REGISTRY
+    - trivy logout $CI_REGISTRY
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
@@ -265,18 +263,16 @@ frontend-image-check:
       when: manual
 
 backend-image-check:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
   stage: image-scan
   needs:
     - job: backend-docker-build
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - rpm -ivh https://github.com/aquasecurity/trivy/releases/download/v0.68.2/trivy_0.68.2_Linux-64bit.rpm
+    - echo "$CI_REGISTRY_PASSWORD" | trivy registry login --username "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
-    - buildah pull "$BACKEND_IMAGE"
     - trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 "$BACKEND_IMAGE"
   after_script:
-    - buildah logout $CI_REGISTRY
+    - trivy logout $CI_REGISTRY
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
