@@ -29,7 +29,7 @@ secret_detection:
       fi
 
 frontend-dependency:
-  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:alpine
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:slim
   stage: dependencies
   script:
     - cd frontend

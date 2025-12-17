@@ -1,4 +1,4 @@
-FROM registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:alpine AS builder
+FROM registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/node:slim AS builder
 
 WORKDIR /usr/app
 RUN chown -R node:node ./
