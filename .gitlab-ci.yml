@@ -4,6 +4,7 @@ stages:
   - analyse
   - test
   - docker-build
+  - image-scan
   - deploy
 
 variables:
@@ -244,7 +245,7 @@ backend-docker-build:
 
 frontend-image-check:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
-  stage: analyse
+  stage: image-scan
   needs:
     - frontend-docker-build
   script:
@@ -260,7 +261,7 @@ frontend-image-check:
 
 backend-image-check:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
-  stage: analyse
+  stage: image-scan
   needs:
     - job: backend-docker-build
   script:
