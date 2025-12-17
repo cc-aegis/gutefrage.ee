@@ -15,5 +15,5 @@ spec:
       metadata:
         serverAddress: http://prometheus-stack-kube-prom-prometheus.prometheus-stack.svc.cluster.local:9090
         metricName: gutefrage_total_recent_traffic
-        threshold: '20'
+        threshold: '30'
         query: gutefrage_total_recent_traffic
