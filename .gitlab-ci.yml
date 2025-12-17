@@ -6,6 +6,10 @@ stages:
   - docker-build
   - deploy
 
+variables:
+  BACKEND_IMAGE: $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA
+  FRONTEND_IMAGE: $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA
+
 include:
   - template: Security/Secret-Detection.gitlab-ci.yml
 
@@ -170,13 +174,27 @@ backend-migration-lint:
     - if: '$CI_PIPELINE_SOURCE == "web"'
       when: manual
 
+helm-lint:
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
+  stage: analyse
+  needs: []
+  script:
+    - trivy fs ./k8s/
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - k8s/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
 frontend-docker-build:
   image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/buildah:latest
   stage: docker-build
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_FORMAT: docker
-    IMAGE_TAG: $CI_PROJECT_NAME-frontend:$CI_COMMIT_SHA
   needs:
     - job: frontend-format
     - job: frontend-lint
@@ -185,8 +203,8 @@ frontend-docker-build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd frontend
-    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $IMAGE_TAG .
-    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
+    - buildah build --build-arg BACKEND_URL="$BACKEND_URL" -t  $FRONTEND_IMAGE .
+    - buildah push $FRONTEND_IMAGE $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHA
   after_script:
     - buildah logout $CI_REGISTRY
   rules:
@@ -204,7 +222,6 @@ backend-docker-build:
   variables:
     STORAGE_DRIVER: vfs
     BUILDAH_FORMAT: docker
-    IMAGE_TAG: $CI_PROJECT_NAME-backend:$CI_COMMIT_SHA
   needs:
     - job: backend-test
     - job: backend-test-coverage
@@ -212,10 +229,42 @@ backend-docker-build:
     - echo "$CI_REGISTRY_PASSWORD" | buildah login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
   script:
     - cd backend
-    - buildah build -t $IMAGE_TAG .
-    - buildah push $IMAGE_TAG $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
+    - buildah build -t $BACKEND_IMAGE .
+    - buildah push $BACKEND_IMAGE $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHA
   after_script:
     - buildah logout $CI_REGISTRY
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
+frontend-image-check:
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
+  stage: analyse
+  needs:
+    - frontend-docker-build
+  script:
+    - trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code $FRONTEND_IMAGE
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      changes:
+        - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: manual
+
+backend-image-check:
+  image: registry.gitlab.cs.ut.ee/devops/teams/vertikal-rotierender-fisch/gutefrage.ee/trivy:0.68.2
+  stage: analyse
+  needs:
+    - job: backend-docker-build
+  script:
+    - trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code $BACKEND_IMAGE
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
@@ -280,8 +329,9 @@ deploy:
     APP_NAME: gutefrage
     NAMESPACE: vertikal-rotierender-fisch-prod
   needs:
-   - job: backend-docker-build
-   - job: frontend-docker-build
+   - job: helm-lint
+   - job: frontend-image-check
+   - job: backend-image-check
   environment: production
   script:
     - helm upgrade "$APP_NAME" k8s/. -n "$NAMESPACE" --rollback-on-failure --install -f k8s/values.yaml --set minioUser="$MINIO_USER",minioPassword="$MINIO_PASSWORD",minioBucketName="$MINIO_BUCKET",dbUser="$PG_USER",dbPassword="$PG_PASSWORD",dbName="$PG_DB",imageTag="$CI_COMMIT_SHA",jwtSecret="$JWT_SECRET"
