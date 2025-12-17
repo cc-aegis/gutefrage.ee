@@ -1,4 +1,5 @@
 #overriden in GitLab Pipeline
+isProd: false
 appName: "gutefrage"
 namespace: "vertikal-rotierender-fisch-staging"
 maxReplicas: 10
@@ -8,6 +9,9 @@ minioPort: "9090"
 minioBucketName: "thought-bucket"
 minioDataDir: "/mnt/data"
 minioEndpoint: "cdn.gutefrage.kubernetes.devops.cs.ut.ee"
+minioDevEndpoint: "cdn.gutefrage.dev.kubernetes.devops.cs.ut.ee"
+ingressDev: "gutefrage.dev.kubernetes.devops.cs.ut.ee"
+ingressProd: "gutefrage.kubernetes.devops.cs.ut.ee"
 dbUser:
 dbPassword:
 dbName: "thoughts"
@@ -20,5 +24,6 @@ backendPort: "8000"
 metricsPort: "9000"
 frontendPort: "80"
 frontendUrl: "https://gutefrage.kubernetes.devops.cs.ut.ee/"
+frontedDev: "https://gutefrage.dev.kubernetes.devops.cs.ut.ee/"
 jwtSecret:
 redisPort: "6379"

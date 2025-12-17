@@ -11,4 +11,4 @@ data:
   minioEndpoint: "https://{{ .Values.minioEndpoint }}"
   minioBucketName: "{{ .Values.minioBucketName | b64dec }}"
   dbName: "{{ .Values.dbName | b64dec }}"
-  frontendUrl: "{{ .Values.frontendUrl }}"
+  frontendUrl: "{{ ternary .Values.frontendUrl .Values.frontedDev .Values.isProd }}"

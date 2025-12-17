@@ -11,13 +11,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - gutefrage.kubernetes.devops.cs.ut.ee
+        - {{ ternary .Values.ingressProd .Values.ingressDev .Values.isProd }}
       secretName: ingress-cert
-    - hosts:
-        - {{ .Values.minioEndpoint }}
-      secretName: cdn-ingress-cert
   rules:
-    - host: gutefrage.kubernetes.devops.cs.ut.ee
+    - host: {{ ternary .Values.ingressProd .Values.ingressDev .Values.isProd }}
       http:
         paths:
           - path: /api(.*)
