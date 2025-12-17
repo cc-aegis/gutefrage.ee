@@ -35,6 +35,7 @@ use rocket_ws::Message;
 use rocket_ws::stream::DuplexStream;
 use sea_orm::DatabaseConnection;
 use std::collections::HashMap;
+use std::env;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -97,7 +98,9 @@ async fn metrics_server(db: DatabaseConnection, metrics: PrometheusMetrics) -> R
 }
 
 fn redis_conn() -> Connection {
-    let client = Client::open("redis://127.0.0.1/").unwrap();
+    dotenv::dotenv().ok();
+    let url = env::var("REDIS_URL").unwrap();
+    let client = Client::open(url).unwrap();
     client.get_connection().unwrap()
 }
 
