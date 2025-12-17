@@ -37,6 +37,7 @@ pub async fn change_thought_visibility(
     input: Json<VisibilityBody>,
     auth: Auth,
     #[cfg(not(test))] redis_conn: &State<Mutex<Connection>>,
+    #[cfg(test)] redis_conn: &State<()>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VisibilityBody {
         post_id,

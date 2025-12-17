@@ -121,6 +121,7 @@ pub fn set_up_mock_client(
         .manage(DatabaseConnection::MockDatabaseConnection(Arc::clone(&db)))
         .manage(minio)
         .manage(connection_map)
+        .manage(())
         .mount("/", routes);
     let client = rocket::local::blocking::Client::tracked(rocket).unwrap();
     (client, DatabaseConnection::MockDatabaseConnection(db))

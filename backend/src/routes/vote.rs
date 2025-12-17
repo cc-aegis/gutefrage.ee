@@ -42,6 +42,7 @@ pub async fn vote(
     input: Json<VoteBody>,
     auth: Auth,
     #[cfg(not(test))] redis_conn: &State<Mutex<Connection>>,
+    #[cfg(test)] redis_conn: &State<()>,
 ) -> Result<(), BadRequest<&'static str>> {
     let VoteBody { post_id, vote_type } = input.into_inner();
 

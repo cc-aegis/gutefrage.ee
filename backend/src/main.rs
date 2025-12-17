@@ -152,7 +152,8 @@ mod tests {
         let minio = Minio::mock();
         let metrics = PrometheusMetrics::new();
         let cors = rocket_cors::CorsOptions::default().to_cors().unwrap();
-        super::main_server(db, minio, metrics, cors).await;
+        let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
+        super::main_server(db, minio, metrics, cors, connection_map).await;
     }
 
     #[async_std::test]

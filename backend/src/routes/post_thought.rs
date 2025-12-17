@@ -58,6 +58,7 @@ pub async fn post_thought(
     input: Json<NewThought>,
     auth: Auth,
     #[cfg(not(test))] redis_conn: &State<Mutex<Connection>>,
+    #[cfg(test)] redis_conn: &State<()>,
 ) -> Result<(), BadRequest<&'static str>> {
     let NewThought {
         is_anonymous,
