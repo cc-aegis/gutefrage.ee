@@ -7,7 +7,7 @@ spec:
   scaleTargetRef:
     kind: Deployment
     name: {{ .Values.appName }}-deployment # name of the deployment, must be in the same namespace as ScaledObject
-  minReplicaCount: 1
+  minReplicaCount: 2
   maxReplicaCount: {{ .Values.maxReplicas }}
   pollingInterval: 10
   triggers:
@@ -16,4 +16,4 @@ spec:
         serverAddress: http://prometheus-stack-kube-prom-prometheus.prometheus-stack.svc.cluster.local:9090
         metricName: gutefrage_total_recent_traffic
         threshold: '100'
-        query: sum(gutefrage_total_recent_traffic{namespace="{{ .Release.Namespace }}"})
+        query: sum(gutefrage_total_recent_traffic{namespace="{{ .Release.Namespace }}"}) * 0.2
