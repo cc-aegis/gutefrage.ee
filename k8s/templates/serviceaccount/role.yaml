@@ -22,3 +22,6 @@ rules:
   - apiGroups: ["keda.sh"]
     resources: ["scaledobjects"]
     verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
+  - apiGroups: [ "minio.min.io" ]
+    resources: [ "tenants" ]
+    verbs: [ "get", "list", "watch", "create", "update", "patch", "delete" ]
