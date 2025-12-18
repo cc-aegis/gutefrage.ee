@@ -57,7 +57,7 @@ async fn main_server(
     connection_map: ConnectionMapType,
 ) -> Rocket<Build> {
     #[cfg(not(test))]
-    let redis_conn = Mutex::new(redis_conn());
+    let redis_conn = Mutex::new(redis_conn().expect("redis not available"));
 
     #[cfg(test)]
     let redis_conn = Mutex::new(());
