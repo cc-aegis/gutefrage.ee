@@ -4,7 +4,7 @@ appName: "gutefrage"
 namespace: "vertikal-rotierender-fisch-staging"
 maxReplicas: 10
 minioUser: minioUser
-minioPassword:
+minioPassword: glpat-123456789123456789123456789
 minioPort: "9090"
 minioBucketName: "thought-bucket"
 minioDataDir: "/mnt/data"
