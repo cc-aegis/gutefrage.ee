@@ -21,8 +21,14 @@ spec:
             - weight: 100
               podAffinityTerm:
                 labelSelector:
-                  matchLabels:
-                    app: {{ .Values.appName }}
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - {{ .Values.appName }}
+                        - {{ .Values.appName }}-cdn
+                        - {{ .Values.appName }}-redis
+                        - {{ .Values.appName }}-cluster
                 topologyKey: "kubernetes.io/hostname"
       containers:
         - name: "backend"
