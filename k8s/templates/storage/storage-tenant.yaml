@@ -18,7 +18,7 @@ spec:
         metadata:
           name: data
         spec:
-          storageClassName: standard
+          storageClassName: longhorn-single
           accessModes:
             - ReadWriteOnce
           resources:
