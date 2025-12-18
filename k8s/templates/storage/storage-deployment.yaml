@@ -14,6 +14,21 @@ spec:
       labels:
         app: {{ .Values.appName }}-cdn
     spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - {{ .Values.appName }}
+                        - {{ .Values.appName }}-cdn
+                        - {{ .Values.appName }}-redis
+                        - {{ .Values.appName }}-cluster
+                topologyKey: "kubernetes.io/hostname"
       containers:
         - name: minio
           image: {{ .Values.imageRegistry }}minio:latest

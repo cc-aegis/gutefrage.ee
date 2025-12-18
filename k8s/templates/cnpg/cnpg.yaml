@@ -4,7 +4,7 @@ metadata:
   name: {{ .Values.appName }}-cluster
   namespace: {{ .Release.Namespace | default .Values.namespace }}
 spec:
-  instances: 1
+  instances: 2
   bootstrap:
     initdb:
       database: {{ .Values.dbName | toString | b64dec }}
