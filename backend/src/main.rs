@@ -28,7 +28,7 @@ use crate::setup::{get_cors, set_up_db, set_up_storage};
 use redis::{Client, Connection, RedisResult};
 use rocket::futures::stream::SplitSink;
 use rocket::tokio::sync::Mutex;
-use rocket::tokio::{self, select, task};
+use rocket::tokio::{self, task};
 use rocket::{Build, Config, Rocket, State, get, launch, routes};
 use rocket_cors::Cors;
 use rocket_ws::Message;
@@ -93,7 +93,7 @@ async fn main_server(
 
 async fn metrics_server(db: DatabaseConnection, metrics: PrometheusMetrics) -> Rocket<Build> {
     println!("launching metrics_server");
-    rocket::custom(Config::figment().merge(("port", 9000)))
+    rocket::custom(Config::figment().merge(("port", 9009)))
         .manage(db)
         .manage(metrics)
         .mount("/", routes![metrics])
@@ -150,13 +150,10 @@ async fn rocket() -> _ {
     let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
 
     tokio::spawn(setup_redis(Arc::clone(&connection_map)));
+    tokio::spawn(metrics_server(db_conn_2, metrics.clone()).await.launch());
 
-    select! {
-        _ = main_server(db_conn_1, minio, metrics.clone(), cors, connection_map).await.launch() => {},
-        _ = metrics_server(db_conn_2, metrics).await.launch() => {},
-    }
-
-    rocket::build()
+    println!("running rocket build");
+    main_server(db_conn_1, minio, metrics, cors, connection_map).await
 }
 
 #[cfg(test)]
