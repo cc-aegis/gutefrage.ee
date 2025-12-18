@@ -25,7 +25,7 @@ use crate::routes::signup::signup;
 use crate::routes::stream::stream;
 use crate::routes::vote::vote;
 use crate::setup::{get_cors, set_up_db, set_up_storage};
-use redis::{Client, Connection};
+use redis::{Client, Connection, RedisResult};
 use rocket::futures::stream::SplitSink;
 use rocket::tokio::sync::Mutex;
 use rocket::tokio::{select, task};
@@ -97,11 +97,20 @@ async fn metrics_server(db: DatabaseConnection, metrics: PrometheusMetrics) -> R
         .mount("/", routes![metrics])
 }
 
-fn redis_conn() -> Connection {
+fn redis_conn() -> RedisResult<Connection> {
     dotenv::dotenv().ok();
-    let url = env::var("REDIS_URL").unwrap();
-    let client = Client::open(url).unwrap();
-    client.get_connection().unwrap()
+
+    let url = env::var("REDIS_URL").map_err(|_| {
+        redis::RedisError::from((
+            redis::ErrorKind::InvalidClientConfig,
+            "Missing REDIS_URL environment variable",
+        ))
+    })?;
+
+    let client = Client::open(url)?;
+    let conn = client.get_connection()?;
+
+    Ok(conn)
 }
 
 async fn setup_redis(mut conn_map: ConnectionMapType) {
@@ -109,8 +118,15 @@ async fn setup_redis(mut conn_map: ConnectionMapType) {
         let mut offset = None;
         loop {
             rocket::tokio::time::sleep(Duration::from_millis(100)).await;
-            offset =
-                Some(socket::redis::send_updates(&mut redis_conn(), &mut conn_map, offset).await);
+            let mut conn = match redis_conn() {
+                Ok(c) => c,
+                Err(_e) => {
+                    eprintln!("Redis connection failed");
+                    continue;
+                }
+            };
+
+            offset = Some(socket::redis::send_updates(&mut conn, &mut conn_map, offset).await);
         }
     });
 
