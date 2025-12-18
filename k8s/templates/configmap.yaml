@@ -8,7 +8,7 @@ metadata:
 data:
   minioUser: "{{ .Values.minioUser | b64dec }}"
   minioPort: "{{ .Values.minioPort }}"
-  minioEndpoint: "https://{{ .Values.minioEndpoint }}"
+  minioEndpoint: "https://{{ ternary .Values.minioEndpoint .Values.minioDevEndpoint .Values.isProd }}"
   minioBucketName: "{{ .Values.minioBucketName | b64dec }}"
   dbName: "{{ .Values.dbName | b64dec }}"
   frontendUrl: "{{ ternary .Values.frontendUrl .Values.frontedDev .Values.isProd }}"

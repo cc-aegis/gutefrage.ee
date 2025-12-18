@@ -1,0 +1,31 @@
+apiVersion: minio.min.io/v2
+kind: Tenant
+metadata:
+  name: {{ .Values.appName }}-storage-tenant
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
+  labels:
+    app: {{ .Values.appName }}-cdn
+  annotations:
+    prometheus.io/path: /minio/v2/metrics/cluster
+    prometheus.io/port: "9000"
+    prometheus.io/scrape: "true"
+spec:
+  selector:
+    app: {{ .Values.appName }}-cdn
+  configuration:
+    name: {{ .Values.appName }}-minio-secrets
+  pools:
+    - name: pool-0
+      servers: 3
+      volumesPerServer: 4
+      volumeClaimTemplate:
+        metadata:
+          name: data
+        spec:
+          storageClassName: longhorn
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi
+  requestAutoCert: false

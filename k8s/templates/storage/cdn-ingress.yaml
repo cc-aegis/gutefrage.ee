@@ -21,6 +21,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: {{ .Values.appName}}-storage-service
+                name: minio
                 port:
                   number: {{ .Values.minioPort }}
