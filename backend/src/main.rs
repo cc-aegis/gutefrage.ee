@@ -28,7 +28,7 @@ use crate::setup::{get_cors, set_up_db, set_up_storage};
 use redis::{Client, Connection, RedisResult};
 use rocket::futures::stream::SplitSink;
 use rocket::tokio::sync::Mutex;
-use rocket::tokio::{select, task};
+use rocket::tokio::{self, select, task};
 use rocket::{Build, Config, Rocket, State, get, launch, routes};
 use rocket_cors::Cors;
 use rocket_ws::Message;
@@ -56,6 +56,7 @@ async fn main_server(
     cors: Cors,
     connection_map: ConnectionMapType,
 ) -> Rocket<Build> {
+    println!("launching main_server");
     #[cfg(not(test))]
     let redis_conn = Mutex::new(redis_conn().expect("redis not available"));
 
@@ -91,6 +92,7 @@ async fn main_server(
 }
 
 async fn metrics_server(db: DatabaseConnection, metrics: PrometheusMetrics) -> Rocket<Build> {
+    println!("launching metrics_server");
     rocket::custom(Config::figment().merge(("port", 9000)))
         .manage(db)
         .manage(metrics)
@@ -114,6 +116,7 @@ fn redis_conn() -> RedisResult<Connection> {
 }
 
 async fn setup_redis(mut conn_map: ConnectionMapType) {
+    println!("setup_redis");
     let forever = task::spawn(async move {
         let mut offset = None;
         loop {
@@ -131,6 +134,7 @@ async fn setup_redis(mut conn_map: ConnectionMapType) {
     });
 
     let _ = forever.await;
+    println!("exiting redis");
 }
 
 #[launch]
@@ -145,10 +149,11 @@ async fn rocket() -> _ {
     // this is a <number, ws_connection> map - we keep track of all websocket connections to update all listeners on like
     let connection_map: ConnectionMapType = Arc::new(Mutex::new(HashMap::new()));
 
+    tokio::spawn(setup_redis(Arc::clone(&connection_map)));
+
     select! {
-        _ = main_server(db_conn_1, minio, metrics.clone(), cors, Arc::clone(&connection_map)).await.launch() => {},
+        _ = main_server(db_conn_1, minio, metrics.clone(), cors, connection_map).await.launch() => {},
         _ = metrics_server(db_conn_2, metrics).await.launch() => {},
-        _ = setup_redis(connection_map) => {},
     }
 
     rocket::build()
