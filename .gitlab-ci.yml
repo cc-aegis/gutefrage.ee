@@ -180,7 +180,7 @@ helm-lint:
   stage: analyse
   needs: []
   script:
-    - trivy fs ./k8s/
+    - trivy fs --exit-code 1 ./k8s/
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
