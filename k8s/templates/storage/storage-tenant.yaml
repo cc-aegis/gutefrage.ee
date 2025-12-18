@@ -1,0 +1,26 @@
+apiVersion: minio.min.io/v2
+kind: Tenant
+metadata:
+  name: {{ .Values.appName }}-storage-tenant
+  namespace: {{ .Release.Namespace | default .Values.namespace }}
+  labels:
+    app: {{ .Values.appName }}-cdn
+spec:
+  selector:
+    app: {{ .Values.appName }}-cdn
+  configuration:
+    name: {{ .Values.appName }}-minio-secrets
+  pools:
+    - name: pool-0
+      servers: 4
+      volumesPerServer: 4
+      volumeClaimTemplate:
+        metadata:
+          name: data
+        spec:
+          storageClassName: standard
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 10Gi
