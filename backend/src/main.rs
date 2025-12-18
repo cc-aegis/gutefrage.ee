@@ -93,7 +93,7 @@ async fn main_server(
 
 async fn metrics_server(db: DatabaseConnection, metrics: PrometheusMetrics) -> Rocket<Build> {
     println!("launching metrics_server");
-    rocket::custom(Config::figment().merge(("port", 9009)))
+    rocket::custom(Config::figment().merge(("port", 9000)))
         .manage(db)
         .manage(metrics)
         .mount("/", routes![metrics])
